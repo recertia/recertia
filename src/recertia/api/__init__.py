@@ -40,10 +40,9 @@ else:
         V1HTTPError,
         envelope_http_exception,
         recertia_error_response,
-        v1_error,
     )
 
-from recertia.api.quotas import QuotaExceeded, QuotaStore
+from recertia.api.quotas import QuotaStore
 from recertia.api.schemas import RunCreate as RunCreate
 from recertia.api.schemas import RunRecord
 from recertia.bootstrap import build_default_orchestrator as build_default_orchestrator
@@ -487,17 +486,6 @@ def create_app(
     app.state.recertia = state
     include_routes(app, state)
     return app
-
-
-def _quota_error(exc: QuotaExceeded, *, run_id: str | None = None) -> Any:
-    message = str(exc)
-    if "max_in_flight" in message or "max_queue_depth" in message:
-        return v1_error(
-            429, code="worker_busy", message=message, run_id=run_id, retryable=True
-        )
-    return v1_error(
-        429, code="budget_exhausted", message=message, run_id=run_id, retryable=False
-    )
 
 
 def _record_from_state(

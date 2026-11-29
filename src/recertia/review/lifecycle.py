@@ -116,31 +116,6 @@ def maybe_advance_shadow_to_candidate(
     return candidate
 
 
-def maybe_auto_promote_from_shadow(
-    store: SkillStore,
-    skill_id: str,
-    version: int,
-    *,
-    eval_store: EvalStore,
-    config: AutonomyConfig = DEFAULT_AUTONOMY,
-    ledger: HashChainLedger | None = None,
-) -> SkillStatus:
-    """Deprecated alias for :func:`maybe_advance_shadow_to_candidate`.
-
-    Prefer ``maybe_advance_shadow_to_candidate`` — this advances shadow → candidate only;
-    golden-gated ``promote_to_approved`` remains required for ``approved``.
-    """
-
-    return maybe_advance_shadow_to_candidate(
-        store,
-        skill_id,
-        version,
-        eval_store=eval_store,
-        config=config,
-        ledger=ledger,
-    )
-
-
 def quarantine_on_failures(
     store: SkillStore,
     skill_id: str,
