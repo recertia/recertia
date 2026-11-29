@@ -12,6 +12,7 @@ permissions:
 jobs:
   gitleaks-full-history:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -29,6 +30,7 @@ jobs:
 
   metrics-report:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     env:
@@ -100,6 +102,7 @@ jobs:
 
   postgres-soak:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     services:

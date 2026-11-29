@@ -60,7 +60,7 @@ jobs:
         with:
           name: ruff-preview
           path: ruff-preview.txt
-          if-no-files-found: ignore
+          if-no-files-found: error
 
       - name: Import contracts
         run: lint-imports
