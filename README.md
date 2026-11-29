@@ -67,7 +67,7 @@ recertia run --goal goal.json
 
 # inspect / resume / verify
 recertia runs show <run_id>
-recertia resume
+recertia resume <run_id>
 recertia ledger verify
 
 # library

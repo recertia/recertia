@@ -378,5 +378,5 @@ Milestones MUST add tests that lock:
 ## 10. CLI parity
 
 Console features SHOULD gain CLI twins when useful for operators without a browser
-(`recertia proposals queue`, `recertia review decide`, …), but CLI parity is not a gate for
+(`recertia proposals queue`, `recertia review approve`, …), but CLI parity is not a gate for
 C0–C2 HTTP+UI delivery.
