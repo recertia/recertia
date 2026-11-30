@@ -73,7 +73,7 @@ recertia ledger verify
 # library
 recertia skills search <query>
 recertia skills lint
-recertia skills promote <skill_id> --version N
+recertia skills promote <skill_id> --version N --golden-dir PATH
 ```
 
 HTTP API: `POST /v1/runs` (install with `pip install -e ".[api]"`). Issue keys with `recertia keys`.
