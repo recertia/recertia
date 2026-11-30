@@ -22,23 +22,6 @@ def _packaged_policy_text() -> str:
     return resource.read_text(encoding="utf-8")
 
 
-def default_policy_path() -> Path:
-    """Return the override path, or the packaged default when it is on disk."""
-
-    from recertia.settings import load_settings
-
-    override = load_settings().policy_path.strip()
-    if override:
-        return Path(override)
-    resource = files("recertia").joinpath(_PACKAGED_POLICY)
-    if not resource.is_file():
-        raise FileNotFoundError(
-            "packaged default policy is missing from the install; "
-            "set RECERTIA_POLICY_PATH or reinstall recertia with package data"
-        )
-    return Path(str(resource))
-
-
 def load_policy(path: Path | str | None = None) -> Policy:
     """Read the versioned Policy document. Missing path raises; do not invent flags.
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable, Sequence
 
-from contracts.skill import InputBinding, SkillVersion, step_dependencies
+from contracts.skill import InputBinding, SkillVersion
 
 
 @dataclass(frozen=True)
@@ -194,9 +194,3 @@ def edges_failing_threshold(
     counts = binding_failure_counts(skill, transcripts)
     by_key = {edge.key: edge for edge in iter_bound_outputs(skill)}
     return [by_key[key] for key, n in counts.items() if n >= threshold and key in by_key]
-
-
-def declared_edge_count(skill: SkillVersion) -> int:
-    """Number of declared dependency edges implied by input bindings."""
-
-    return sum(len(step_dependencies(step)) for step in skill.steps)
