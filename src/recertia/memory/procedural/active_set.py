@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
 from contracts.eval import BinomialSample
@@ -210,7 +209,3 @@ def _apply_active_bits(
             store.write_status(new_status)
         updated.append(new_status)
     return updated
-
-
-def now() -> datetime:
-    return datetime.now(timezone.utc)
