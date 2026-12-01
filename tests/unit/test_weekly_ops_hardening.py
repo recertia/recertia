@@ -89,6 +89,16 @@ def test_workflow_glob_covers_every_workflow() -> None:
     assert {"ci.yml", "nightly.yml", "weekly-ops.yml"} <= names
 
 
+def test_nightly_uses_node24_action_majors() -> None:
+    """ci.yml moved to checkout/setup-python @v7; nightly was left on v4/v5."""
+
+    text = (REPO / ".github/workflows/nightly.yml").read_text(encoding="utf-8")
+    assert "actions/checkout@v7" in text
+    assert "actions/setup-python@v7" in text
+    assert "actions/checkout@v4" not in text
+    assert "actions/setup-python@v5" not in text
+
+
 @pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)
 def test_scanner_flags_an_injected_expression(path: Path) -> None:
     """Self-test: injecting ``${{ github.event.* }}`` into a run: (block or flow style) is caught."""
