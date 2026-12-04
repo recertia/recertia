@@ -190,3 +190,20 @@ def test_architecture2_includes_architecture_and_specifications():
     assert "architecture/overview.md" in text
     assert "specifications/core-entities.md" in text
     assert "adr/0001-graph-with-loops.md" in text
+
+
+def test_architecture2_compiles_every_spec_topic_file() -> None:
+    """New specifications/*.md files must be added to generate_architecture2 SECTIONS."""
+
+    sys.path.insert(0, str(REPO_ROOT))
+    from scripts.generate_architecture2 import SECTIONS
+
+    on_disk = {
+        path.relative_to(REPO_ROOT / "docs").as_posix()
+        for path in (REPO_ROOT / "docs" / "specifications").glob("*.md")
+    }
+    compiled: set[str] = set()
+    for _title, files in SECTIONS:
+        compiled.update(files)
+    missing = sorted(on_disk - compiled)
+    assert missing == [], f"spec topic files not in generate_architecture2 SECTIONS: {missing}"
