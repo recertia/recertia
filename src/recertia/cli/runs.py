@@ -143,6 +143,15 @@ def run_cmd(
         "--verifier",
         help="Optional verifier model id (same provider family), e.g. anthropic:claude-…",
     ),
+    max_attempts: Optional[int] = typer.Option(
+        None, "--max-attempts", help="Override Budget.max_attempts (default 4)."
+    ),
+    max_cost_usd: Optional[float] = typer.Option(
+        None, "--max-cost", help="Override Budget.max_cost_usd (default None)."
+    ),
+    max_wall_clock_s: Optional[int] = typer.Option(
+        None, "--max-wall-clock", help="Override Budget.max_wall_clock_s (default 900)."
+    ),
 ) -> None:
     """Start a run and drive it to completion (or to the first unrecoverable stop)."""
 
@@ -168,6 +177,9 @@ def run_cmd(
                 ablation=ablation,
                 model=model,
                 verifier=verifier,
+                max_attempts=max_attempts,
+                max_cost_usd=max_cost_usd,
+                max_wall_clock_s=max_wall_clock_s,
             )
         except RecertiaError as exc:
             raise_exit(exc)
@@ -188,6 +200,9 @@ def _execute_run(
     ablation: bool,
     model: Optional[str],
     verifier: Optional[str],
+    max_attempts: Optional[int] = None,
+    max_cost_usd: Optional[float] = None,
+    max_wall_clock_s: Optional[int] = None,
 ) -> None:
     try:
         model_config = load_model_config(model=model, verifier=verifier)
@@ -236,6 +251,18 @@ def _execute_run(
     if not criteria and task_goal is not None:
         criteria = compile_goal(task_goal)
     budget = Budget(**data["budget"]) if "budget" in data else Budget()
+    if max_attempts is not None or max_cost_usd is not None or max_wall_clock_s is not None:
+        budget = budget.model_copy(
+            update={
+                k: v
+                for k, v in {
+                    "max_attempts": max_attempts,
+                    "max_cost_usd": max_cost_usd,
+                    "max_wall_clock_s": max_wall_clock_s,
+                }.items()
+                if v is not None
+            }
+        )
     script = data.get("script")
     if workspace_id:
         from recertia.paths import HostRootError, resolve_under_host_root
