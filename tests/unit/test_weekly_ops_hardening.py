@@ -90,7 +90,7 @@ def test_workflow_glob_covers_every_workflow() -> None:
 
 
 def test_nightly_uses_node24_action_majors() -> None:
-    """ci.yml moved to checkout/setup-python @v7; nightly was left on v4/v5."""
+    """nightly.yml checkout and setup-python stay on the Node 24 majors (v7)."""
 
     text = (REPO / ".github/workflows/nightly.yml").read_text(encoding="utf-8")
     assert "actions/checkout@v7" in text
