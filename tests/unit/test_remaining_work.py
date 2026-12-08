@@ -1,4 +1,4 @@
-"""Remaining-work CI gates RW-1…RW-8 (docs/specifications/remaining-work.md)."""
+"""Remaining-work CI gates RW-1…RW-8 (docs/architecture/remaining-work.md)."""
 
 from __future__ import annotations
 
