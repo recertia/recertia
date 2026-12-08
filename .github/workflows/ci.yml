@@ -1,8 +1,7 @@
 name: ci
 
 # Validates contracts/ (ADR-0009: the Pydantic models that are the normative structural
-# source of truth, and everything generated from it) and src/recertia/ (M0–M9 per
-# docs/archive/2026-Q3/implementation-plan.md).
+# source of truth, and everything generated from it) and src/recertia/.
 
 on:
   push:
@@ -470,7 +469,7 @@ jobs:
           print(f"guard: {summary}")
           PY
 
-  # Control-plane image only (no push, no compose, no REL-3 probe skip changes).
+  # Control-plane image only (no push, no compose).
   image-build:
     name: app image build
     runs-on: ubuntu-latest
