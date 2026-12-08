@@ -82,8 +82,8 @@ def test_cross_refs_flags_incomplete_split_index(tmp_path: Path) -> None:
 def test_architecture2_compiles_every_adr() -> None:
     """A new ``docs/adr/*.md`` file must be listed in generate_architecture2 SECTIONS.
 
-    Spec topic files are a sibling ratchet (open audit PR). Architecture remaining-work-sr
-    and remaining-work-rc are still a fold decision, not guessed here.
+    Spec topic files are a sibling ratchet. Architecture remaining-work-sr
+    and remaining-work-rc stay siblings until a fold PR, not guessed here.
     """
 
     from scripts.generate_architecture2 import SECTIONS

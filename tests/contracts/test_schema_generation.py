@@ -207,3 +207,35 @@ def test_architecture2_compiles_every_spec_topic_file() -> None:
         compiled.update(files)
     missing = sorted(on_disk - compiled)
     assert missing == [], f"spec topic files not in generate_architecture2 SECTIONS: {missing}"
+
+
+def test_architecture2_compiles_every_architecture_topic_file() -> None:
+    """New architecture/*.md files must be added to generate_architecture2 SECTIONS.
+
+    remaining-work-sr.md and remaining-work-rc.md stay siblings until a fold PR
+    regenerates architecture2 from remaining-work.md only (remaining-work.md §15).
+    """
+
+    sys.path.insert(0, str(REPO_ROOT))
+    from scripts.generate_architecture2 import SECTIONS
+
+    on_disk = {
+        path.relative_to(REPO_ROOT / "docs").as_posix()
+        for path in (REPO_ROOT / "docs" / "architecture").glob("*.md")
+    }
+    compiled: set[str] = set()
+    for _title, files in SECTIONS:
+        compiled.update(files)
+    allowed_uncompiled = {
+        "architecture/remaining-work-sr.md",
+        "architecture/remaining-work-rc.md",
+    }
+    missing = sorted(on_disk - compiled - allowed_uncompiled)
+    assert missing == [], (
+        "architecture topic files not in generate_architecture2 SECTIONS: "
+        f"{missing}"
+    )
+    assert allowed_uncompiled <= on_disk, (
+        "fold-pending architecture files missing on disk: "
+        f"{sorted(allowed_uncompiled - on_disk)}"
+    )
