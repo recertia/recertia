@@ -123,7 +123,7 @@ recertia keys issue|revoke|list
 recertia jobs run curator --dry-run
 recertia jobs run practice
 recertia jobs run recertify
-recertia jobs run mine --hint "docs/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 recertia jobs run fail_cluster
 recertia jobs run hex|compress   # no-op unless enablement predicates pass
 recertia metrics --task-class repo-chore
