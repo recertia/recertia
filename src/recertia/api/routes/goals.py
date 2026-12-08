@@ -15,10 +15,7 @@ from recertia.errors import NotFound
 def register_goals_routes(app: FastAPI, rs: RouteState) -> None:
     ctx = rs.ctx
     require_runs = rs.require_runs
-    _optional_console_user = rs.optional_console_user
     _resolve_tenant = rs.resolve_tenant
-    _require_library_write = rs.require_library_write
-    _public_user = rs.public_user
 
     @app.post("/v1/goals/preview")
     def goals_preview(body: GoalPreview, principal=Depends(require_runs)) -> dict[str, Any]:

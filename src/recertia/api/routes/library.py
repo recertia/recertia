@@ -61,10 +61,7 @@ def _confine_memory_workdir(runs_root: Path, requested: str | None) -> Path:
 def register_library_routes(app: FastAPI, rs: RouteState) -> None:
     ctx = rs.ctx
     require_runs = rs.require_runs
-    _optional_console_user = rs.optional_console_user
     _resolve_tenant = rs.resolve_tenant
-    _require_library_write = rs.require_library_write
-    _public_user = rs.public_user
 
     @app.get("/v1/ledger/verify")
     def ledger_verify(
