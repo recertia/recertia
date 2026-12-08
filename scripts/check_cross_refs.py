@@ -51,6 +51,8 @@ SPLIT_DOCS: dict[str, tuple[str, ...]] = {
         "specifications/failure-isolation-and-fanout.md",
         "specifications/evaluation-improvement-and-governance.md",
         "specifications/library-authoring-and-concurrency.md",
+        "specifications/registered-workspaces.md",
+        "specifications/trajectory-and-replay.md",
     ),
 }
 
