@@ -77,3 +77,20 @@ def test_cross_refs_flags_incomplete_split_index(tmp_path: Path) -> None:
     (docs / "architecture.md").write_text("# Architecture\n", encoding="utf-8")
     errors = check_cross_refs(docs)
     assert any("missing split-document topic" in error for error in errors)
+
+
+def test_architecture2_compiles_every_adr() -> None:
+    """A new ``docs/adr/*.md`` file must be listed in generate_architecture2 SECTIONS.
+
+    Spec topic files are a sibling ratchet (open audit PR). Architecture remaining-work-sr
+    and remaining-work-rc are still a fold decision, not guessed here.
+    """
+
+    from scripts.generate_architecture2 import SECTIONS
+
+    listed = {rel for _part, files in SECTIONS for rel in files if rel.startswith("adr/")}
+    on_disk = {f"adr/{path.name}" for path in (REPO_ROOT / "docs" / "adr").glob("*.md")}
+    assert listed == on_disk, (
+        "architecture2 SECTIONS drifted from docs/adr/: "
+        f"missing={sorted(on_disk - listed)} extra={sorted(listed - on_disk)}"
+    )
