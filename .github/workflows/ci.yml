@@ -340,8 +340,9 @@ jobs:
 
   # REC-058: run the root-lock tests against the real
   # kernel32 on Windows, which a fake kernel32 on Linux cannot prove. A separate job, so
-  # the required `ci` check keeps its name; no secrets, read-only token, SHA-pinned actions
-  # (the same pins as weekly-ops.yml and heldout-operator.yml).
+  # the required `ci` check keeps its name; no secrets, read-only token. Checkout and
+  # setup-python are SHA-pinned to the same Node 24 majors as the other ci.yml jobs
+  # (v7). weekly-ops.yml and heldout-operator.yml still pin checkout v4 / setup-python v5.
   windows-root-lock:
     name: root lock (windows-latest)
     runs-on: windows-latest
