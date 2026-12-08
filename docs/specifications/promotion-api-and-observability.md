@@ -107,6 +107,7 @@ Error envelope (used on `/v1/*` `HTTPException` including budget/in-flight `POST
 ### Implemented
 
 ```bash
+recertia run --goal goal.json [--runs-root .recertia] [--run-id ...] [--local-exec]
 recertia run --spec task.json [--runs-root .recertia] [--run-id ...] [--ablation]
 recertia resume <run_id> [--runs-root .recertia] [--spec task.json]
 recertia runs show <run_id> [--route-log]
@@ -123,6 +124,7 @@ recertia jobs run curator --dry-run
 recertia jobs run practice
 recertia jobs run recertify
 recertia jobs run mine --hint "docs/runbook.md" --submit
+recertia jobs run fail_cluster
 recertia jobs run hex|compress   # no-op unless enablement predicates pass
 recertia metrics --task-class repo-chore
 recertia probes run --probes evals/probes/repo-chore.json
