@@ -90,6 +90,7 @@ def test_workflow_glob_covers_every_workflow() -> None:
     names = {p.name for p in WORKFLOWS}
     assert names == {
         "ci.yml",
+        "env-guard.yml",
         "heldout-operator.yml",
         "nightly.yml",
         "weekly-ops.yml",
