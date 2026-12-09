@@ -30,27 +30,52 @@ jobs:
       - name: Fail if any commit adds an env file
         run: |
           set -u -o pipefail
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-            RANGE="$HEAD_SHA~1..$HEAD_SHA"
-          else
-            RANGE="$BASE..$HEAD_SHA"
+          # Fail closed (M1): if BASE or HEAD_SHA is empty or does not resolve to a commit in this
+          # checkout (for example github.event.before after a force-push to main), the range is
+          # unknown, so the step fails instead of reporting "no env file added".
+          fail_closed() {
+            echo "::error::env guard: $1 (SHAs and paths only, contents never printed)"
+            exit 1
+          }
+          if [ -z "$BASE" ]; then
+            fail_closed "BASE is empty"
           fi
+          if [ -z "$HEAD_SHA" ]; then
+            fail_closed "HEAD_SHA is empty"
+          fi
+          if ! BASE_COMMIT=$(git rev-parse --verify --quiet "${BASE}^{commit}"); then
+            fail_closed "BASE does not resolve to a commit: $BASE"
+          fi
+          if ! HEAD_COMMIT=$(git rev-parse --verify --quiet "${HEAD_SHA}^{commit}"); then
+            fail_closed "HEAD_SHA does not resolve to a commit: $HEAD_SHA"
+          fi
+          RANGE="${BASE_COMMIT}..${HEAD_COMMIT}"
           # Paths ADDED by any non-merge commit in the range (so an add that a later commit
           # deletes still fails: the public history keeps it), plus the net added paths.
           # Rule on the basename: `.env`, `.env.<anything>` and `<anything>.env` are blocked;
           # the documentation templates .env.example/.env.sample/.env.template/.env.dist pass.
-          bad=$(
-            {
-              git -c core.quotepath=off log --no-merges --no-renames --diff-filter=A --name-only --format= "$RANGE"
-              git -c core.quotepath=off diff --no-renames --diff-filter=A --name-only "$RANGE"
-            } | sort -u | while IFS= read -r path; do
+          # Each git listing is captured on its own and its exit status checked, so a failed git
+          # command cannot turn into an empty (passing) list. No temp files.
+          if ! log_paths=$(git -c core.quotepath=off log --no-merges --no-renames --diff-filter=A --name-only --format= "$RANGE"); then
+            fail_closed "git log failed for range $RANGE"
+          fi
+          if ! net_paths=$(git -c core.quotepath=off diff --no-renames --diff-filter=A --name-only "$RANGE"); then
+            fail_closed "git diff failed for range $RANGE"
+          fi
+          # Merge and de-duplicate first, checking the status, then loop in this shell so the
+          # matches are kept.
+          if ! paths=$(printf '%s\n%s\n' "$log_paths" "$net_paths" | sort -u); then
+            fail_closed "sort failed while merging added paths for range $RANGE"
+          fi
+          bad=""
+          while IFS= read -r path; do
               [ -n "$path" ] || continue
               case "${path##*/}" in
+                # Documentation templates. .envrc is intentionally not matched (review nit N4).
                 .env.example | .env.sample | .env.template | .env.dist) ;;
-                .env | .env.* | *.env) printf '%s\n' "$path" ;;
+                .env | .env.* | *.env) bad="${bad:+$bad$'\n'}$path" ;;
               esac
-            done
-          )
+          done <<< "$paths"
           if [ -n "$bad" ]; then
             echo "::error::env file(s) added in $RANGE (paths only, contents never printed):"
             printf '%s\n' "$bad"
