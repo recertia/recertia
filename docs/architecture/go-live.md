@@ -204,7 +204,7 @@ recertia jobs run curator --dry-run
 recertia jobs run practice                 # eligible fail-clusters first
 recertia jobs run practice --one-off "lockfile drift"
 recertia jobs run recertify                # stale certs + revoke drain
-recertia jobs run mine --hint "docs/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 recertia gc --older-than-days 14 --dry-run
 recertia gc --older-than-days 14
 ```
@@ -218,7 +218,7 @@ Prefer containers for anything beyond local demos:
 
 ```bash
 export RECERTIA_EXECUTION_BACKEND=container
-# or: recertia run … --local-exec   # sets backend=local for this process
+# or: recertia run … --local-exec   # per-invocation local backend; does not mutate process env
 ```
 
 See [container-sandbox.md](container-sandbox.md).

@@ -923,7 +923,7 @@ recertia jobs run mine --arxiv-id 2605.22148 --distill-paper --submit \
 Human-artifact mining is unchanged:
 
 ```bash
-recertia jobs run mine --hint "docs/ops/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 ```
 
 ## Distill heuristics (deterministic)
@@ -1561,7 +1561,7 @@ recertia jobs run curator --dry-run
 recertia jobs run practice                 # eligible fail-clusters first
 recertia jobs run practice --one-off "lockfile drift"
 recertia jobs run recertify                # stale certs + revoke drain
-recertia jobs run mine --hint "docs/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 recertia gc --older-than-days 14 --dry-run
 recertia gc --older-than-days 14
 ```
@@ -1575,7 +1575,7 @@ Prefer containers for anything beyond local demos:
 
 ```bash
 export RECERTIA_EXECUTION_BACKEND=container
-# or: recertia run … --local-exec   # sets backend=local for this process
+# or: recertia run … --local-exec   # per-invocation local backend; does not mutate process env
 ```
 
 See [container-sandbox.md](architecture/container-sandbox.md).
@@ -3403,7 +3403,7 @@ recertia keys issue|revoke|list
 recertia jobs run curator --dry-run
 recertia jobs run practice
 recertia jobs run recertify
-recertia jobs run mine --hint "docs/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 recertia jobs run fail_cluster
 recertia jobs run hex|compress   # no-op unless enablement predicates pass
 recertia metrics --task-class repo-chore

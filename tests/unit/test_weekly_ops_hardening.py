@@ -85,8 +85,16 @@ def test_no_inline_expressions_in_any_workflow_run(path: Path) -> None:
 
 
 def test_workflow_glob_covers_every_workflow() -> None:
+    """A new ``.github/workflows/*.yml`` file must be added to this set."""
+
     names = {p.name for p in WORKFLOWS}
-    assert {"ci.yml", "nightly.yml", "weekly-ops.yml"} <= names
+    assert names == {
+        "ci.yml",
+        "env-guard.yml",
+        "heldout-operator.yml",
+        "nightly.yml",
+        "weekly-ops.yml",
+    }
 
 
 def test_nightly_uses_node24_action_majors() -> None:
