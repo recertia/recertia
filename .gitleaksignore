@@ -6,3 +6,7 @@ a5e947a9c8ac9d9233f87ba14cc72fbb69f427c5:tests/unit/memory/test_hygiene.py:priva
 # PBKDF2 rehash fixture. The current test uses a low-entropy stand-in; this
 # fingerprint covers the historical line in that commit only.
 efa88bf3d2b941a601ab921a116615199a6a45d9:tests/security/test_sec9_api_keys.py:generic-api-key:29
+# Revoked OpenRouter key (revoked 2026-12-10 (Rob)). Fingerprints only; reachable only via PR refs.
+c22f9df3f32431047215d466ad8c5d7b9ecfc7e5:.env:generic-api-key:3
+8ecc43560805a035a86ef489a4f1ba7cf219556b:.env:generic-api-key:3
+c747c91dcd5c4e37c57de1bf8602d0ff55c60910:.env:generic-api-key:3
