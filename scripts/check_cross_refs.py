@@ -138,6 +138,7 @@ def check(docs_root: Path = DOCS) -> list[str]:
         if not index.exists():
             continue
         text = index.read_text(encoding="utf-8")
+        listed = set(topics)
         for topic in topics:
             if not (docs_root / topic).exists():
                 errors.append(f"docs/{topic}: missing split-document topic")
@@ -145,6 +146,16 @@ def check(docs_root: Path = DOCS) -> list[str]:
                 errors.append(
                     f"docs/{index_name}: missing index link to {topic}"
                 )
+        folder = index_name.removesuffix(".md")
+        on_disk = {
+            f"{folder}/{path.name}"
+            for path in (docs_root / folder).glob("*.md")
+        }
+        extra = sorted(on_disk - listed)
+        if extra:
+            errors.append(
+                f"docs/{index_name}: split index omits {extra}"
+            )
     return errors
 
 
