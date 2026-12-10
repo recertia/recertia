@@ -6,7 +6,20 @@ a5e947a9c8ac9d9233f87ba14cc72fbb69f427c5:tests/unit/memory/test_hygiene.py:priva
 # PBKDF2 rehash fixture. The current test uses a low-entropy stand-in; this
 # fingerprint covers the historical line in that commit only.
 efa88bf3d2b941a601ab921a116615199a6a45d9:tests/security/test_sec9_api_keys.py:generic-api-key:29
-# Revoked OpenRouter key (revoked 2026-12-10 (Rob)). Fingerprints only; reachable only via PR refs.
+# Revoked OpenRouter key (Rob confirmed revocation: t846s3114, 2026-12-10). Fingerprints only; reachable only via PR refs.
+# c22f9df3 fires in the configured scan (--log-opts="--all"); 8ecc4356 and c747c91d are merges that only fire under -m (merge diffs).
 c22f9df3f32431047215d466ad8c5d7b9ecfc7e5:.env:generic-api-key:3
 8ecc43560805a035a86ef489a4f1ba7cf219556b:.env:generic-api-key:3
 c747c91dcd5c4e37c57de1bf8602d0ff55c60910:.env:generic-api-key:3
+# Same synthetic scanner fixtures as above, in older commits reachable only via PR refs (7 github-pat, 4 private-key).
+3595b7de590bd3832f72e8ec9a37c574a4e644b8:tests/contracts/test_security_review.py:github-pat:88
+4bc5fde4e93cbf3554ea50cd70b65200ecd5945d:tests/contracts/test_security_review.py:github-pat:88
+4f6a6277542b9fb37e991387e75190df1f789745:tests/contracts/test_security_review.py:github-pat:88
+4bc5fde4e93cbf3554ea50cd70b65200ecd5945d:tests/unit/memory/test_hygiene.py:github-pat:67
+4bc5fde4e93cbf3554ea50cd70b65200ecd5945d:tests/unit/memory/test_hygiene.py:private-key:65
+2fd68b5d4a87b22f8cef2bba7aa12769bf40e0d1:tests/unit/memory/test_hygiene.py:github-pat:67
+2fd68b5d4a87b22f8cef2bba7aa12769bf40e0d1:tests/unit/memory/test_hygiene.py:private-key:65
+585b80a17d9a9bbed2820b4530045a5a1409b8b0:tests/unit/memory/test_hygiene.py:github-pat:67
+585b80a17d9a9bbed2820b4530045a5a1409b8b0:tests/unit/memory/test_hygiene.py:private-key:65
+748ee243298fdc0eed91c6f3ff7292fc1a9e3db9:tests/unit/memory/test_hygiene.py:github-pat:67
+748ee243298fdc0eed91c6f3ff7292fc1a9e3db9:tests/unit/memory/test_hygiene.py:private-key:65

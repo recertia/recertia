@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
+      # Any PR, including from a fork, can add secret-looking text to a head ref and turn this scan red; that is the intended signal.
       - name: Fetch pull-request heads (so --all scans refs/pull/*/head too)
         run: git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pr/*'
       - name: Secret scan (gitleaks v8.21.2, full history)
