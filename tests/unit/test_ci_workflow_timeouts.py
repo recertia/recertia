@@ -38,14 +38,14 @@ def _job_timeouts(path: Path = CI_YML) -> dict[str, int | None]:
 
 
 def test_ci_yml_has_jobs() -> None:
-    assert {
+    assert set(_job_timeouts()) == {
         "ci",
         "commit-emails",
         "package-smoke",
         "container-smoke",
         "windows-root-lock",
         "image-build",
-    } <= set(_job_timeouts())
+    }
 
 
 def test_every_ci_job_has_a_bounded_timeout() -> None:
