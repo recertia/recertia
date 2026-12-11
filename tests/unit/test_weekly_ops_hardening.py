@@ -74,7 +74,7 @@ def test_no_eval_output_artifact() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "upload-artifact" not in text
     assert "scripts/weekly_ops_summary.py" in text and "$GITHUB_STEP_SUMMARY" in text
-    assert len(_run_blocks(_load(WORKFLOW))) >= 8
+    assert len(_run_blocks(_load(WORKFLOW))) == 13
 
 
 @pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)
@@ -97,10 +97,18 @@ def test_workflow_glob_covers_every_workflow() -> None:
     }
 
 
-def test_nightly_uses_node24_action_majors() -> None:
-    """nightly.yml checkout and setup-python stay on the Node 24 majors (v7)."""
+@pytest.mark.parametrize(
+    "workflow",
+    ("nightly.yml", "ci.yml"),
+)
+def test_required_workflows_use_node24_action_majors(workflow: str) -> None:
+    """nightly.yml and ci.yml checkout / setup-python stay on the Node 24 majors (v7).
 
-    text = (REPO / ".github/workflows/nightly.yml").read_text(encoding="utf-8")
+    weekly-ops.yml and heldout-operator.yml still pin checkout v4 / setup-python v5
+    on purpose (documented in ci.yml).
+    """
+
+    text = (REPO / ".github/workflows" / workflow).read_text(encoding="utf-8")
     assert "actions/checkout@v7" in text
     assert "actions/setup-python@v7" in text
     assert "actions/checkout@v4" not in text
