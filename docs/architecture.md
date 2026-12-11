@@ -41,7 +41,7 @@
 - [2026-08-24 landing extract](plans/2026-08-24-todays-work-refactor.md) — dual-path extract after today's stack; landed, not a GA gate
 - [Recuris record (2026-08-26)](plans/2026-08-26-recuris.md) — Yu et al. arXiv:2608.24876; closest published sibling; cite, do not reshape T3
 - [Store receipts (2026-09-23)](plans/2026-09-23-store-receipts.md) — ADR-0020 Proposed; P1 index+CLI landed; `backup --receipts` still off until P4 after one counted soak week compares tar vs receipt restore
-- [Multi-tenant remediation](plans/remediation/README.md) — [ADR-0021](adr/0021-deployment-model.md) accepted. Phase 0 (#68) and Phase 1 (#69) shipped. Phases 2–5 remain (services, queue, control plane, guardrails).
+- [Multi-tenant remediation](plans/remediation/README.md) — [ADR-0021](adr/0021-deployment-model.md) accepted. Phase 0–2 shipped. Phases 3–5 remain (queue, control plane, guardrails).
 
 Normative requirements are in the [specifications index](specifications.md).
 Forward work is in the
