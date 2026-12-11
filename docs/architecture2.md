@@ -2100,7 +2100,7 @@ time.
 | **RW-TM** | ops + docs | Signed threat model; NIST AI RMF if tenant GA proceeds | single-operator §5 deltas accepted-with-owner; tenant signature open |
 | **RW-HY** | hygiene | Spec/README drift (license, "aspirational" API table) | shipped |
 | **RW-HCI** | engineering | Ye/Zhao high-confidence review fixes (honest faithfulness scorer, paired lift gap, exact applicability, writer, curator proposal log) | P0+P1+leftovers landed; `a9` under evaluation |
-| **RW-SR** | engineering | Store Receipts — published durability unit (ADR-0020) | P0 contract shipped; P1–P5 open; not a GA gate |
+| **RW-SR** | engineering | Store Receipts — published durability unit (ADR-0020) | P1 shipped; P2–P5 open; not a GA gate |
 | **RW-RC** | docs + gated | Recuris extracts (checked WM, blame taxonomy, three-arm lift, miner candidate). **Do not build.** | open, deferred |
 | **RW-REM** | engineering | Multi-tenant remediation (ADR-0021): services, queue, control plane, guardrails | Phase 0–2 shipped; Phases 3–5 remaining |
 
@@ -2360,9 +2360,9 @@ regenerates [`architecture2.md`](architecture2.md) from this document only.
 
 Index: [`remaining-work-sr.md`](architecture/remaining-work-sr.md). Plan:
 [`plans/2026-09-23-store-receipts.md`](plans/2026-09-23-store-receipts.md).
-P0 (`StoreReceipt` contract, `close_receipt` ledger action) is on `main`. P1
-puts `receipts.jsonl` in the existing tar and adds `recertia receipt`; P2–P3
-are engineering; P4 flips `backup --receipts` only after one counted soak
+P0 (`StoreReceipt` contract, `close_receipt` ledger action) and P1
+(`receipts.jsonl` in the existing tar plus `recertia receipt`) are on `main`.
+P2–P3 are engineering; P4 flips `backup --receipts` only after one counted soak
 week compares tar vs receipt restore; P5 is sleep/Curator closers. HEX stays
 gated. Not a GA gate.
 
@@ -2376,14 +2376,14 @@ skill accretion.
 ### RW-REM — Multi-tenant remediation (ADR-0021)
 
 Plan: [`plans/remediation/README.md`](plans/remediation/README.md).
-Phase 0 hotfixes (#68) and Phase 1 foundations (#69) shipped. Remaining:
+Phase 0–2 shipped (hotfixes #68, foundations #69; Phase 2 engineering is closed:
+ARCH-4/5/6, SEC-2/3/5/7/8/10, REL-3). Remaining:
 
-- **Phase 2** — services, PDP action table, run ownership (ARCH-4/6, SEC-2/3/5/7/8/10, REL-3). Shipped: ARCH-5 PR-5.1–5.5 (`RunService`, `JobService`, `PromotionService` / `EvalService`, library/programs/workspaces/keys/ops, `AppState`, `cli/exit.py`); REL-3 incarnation, `run_leases`, fenced checkpoints/operations/hash-chain, and `rel3_runtime_db` (legacy `checkpoints.db` / `operations.db` import into `runtime.db`). Phase 2 engineering is closed.
 - **Phase 3** — durable `RunQueue` (REL-4 shipped: create/resume enqueue-and-wait, fair claim, cancel between hops; eval/job kinds still request-thread), outbox (`commit_hop` / F16 shipped as REL-5a; REL-5b eval deliverer and REL-5c quota/affordance/program remain), ledger repair/signing (repair CLI shipped)
 - **Phase 4** — paging/SSE, `/ready`, backup/GC, Postgres+RLS, tenant lifecycle, executor service, secrets
 - **Phase 5** — supply-chain review, security-review automation, blocking guardrails
 
-Do not treat Phase 0–1 as operator GA. Soak (RW-GA) is still the ops gate.
+Do not treat Phase 0–2 as operator GA. Soak (RW-GA) is still the ops gate.
 
 <a id="ch-architecture-incident-tabletop"></a>
 

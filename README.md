@@ -189,7 +189,7 @@ Copyright (c) 2026 Robert Schmidt. See [`NOTICE`](NOTICE).
 | [`docs/architecture/app-containers.md`](docs/architecture/app-containers.md) | Digest-pinned API/worker image and compose |
 | [`docs/specifications/goal-objects.md`](docs/specifications/goal-objects.md) | Goal as primary input |
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
-| [`docs/plans/remediation/README.md`](docs/plans/remediation/README.md) | Multi-tenant remediation ([ADR-0021](docs/adr/0021-deployment-model.md)); Phase 0 (#68) and Phase 1 (#69) shipped, Phases 2–5 remain |
+| [`docs/plans/remediation/README.md`](docs/plans/remediation/README.md) | Multi-tenant remediation ([ADR-0021](docs/adr/0021-deployment-model.md)); Phase 0–2 shipped, Phases 3–5 remain |
 | [`contracts/`](contracts) | Normative Pydantic models |
 | [`docs/references.md`](docs/references.md) | Literature grounding |
 | [`docs/assumptions.md`](docs/assumptions.md) | Empirical claims still under test |

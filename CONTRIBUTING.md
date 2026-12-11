@@ -49,6 +49,8 @@ These match [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
 ```bash
 ruff check contracts/ src/ scripts/ tests/ conftest.py
 mypy contracts/ src/recertia/
+python3 scripts/mypy_ratchet.py
+lint-imports
 python3 scripts/generate_schemas.py --check
 python3 scripts/export_examples.py --check
 recertia skills lint --skills-root skills
