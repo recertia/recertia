@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import shlex
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO / ".github/workflows/weekly-ops.yml"
+PR_HEAD_REFSPEC = "+refs/pull/*/head:refs/remotes/origin/pr/*"
 
 
 def _summary_module():
@@ -74,7 +76,30 @@ def test_no_eval_output_artifact() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "upload-artifact" not in text
     assert "scripts/weekly_ops_summary.py" in text and "$GITHUB_STEP_SUMMARY" in text
-    assert len(_run_blocks(_load(WORKFLOW))) >= 8
+    assert len(_run_blocks(_load(WORKFLOW))) == 13
+
+
+def test_gitleaks_scan_fetches_pr_heads_before_scanning() -> None:
+    """#388: the full-history scan must see refs/pull/*/head, so the fetch precedes gitleaks.
+
+    The run-block count ratchet above only notices a missing step; this pins what the
+    fetch and the scan actually do.
+    """
+
+    steps = _load(WORKFLOW)["jobs"]["gitleaks-full-history"]["steps"]
+    runs = [str(step.get("run", "")) for step in steps]
+    fetches = [i for i, run in enumerate(runs) if "git fetch" in run]
+    scans = [i for i, run in enumerate(runs) if "gitleaks git" in run]
+    assert len(fetches) == 1 and len(scans) == 1
+    assert fetches[0] < scans[0]
+
+    fetch_tokens = shlex.split(runs[fetches[0]])
+    assert fetch_tokens[:2] == ["git", "fetch"]
+    assert PR_HEAD_REFSPEC in fetch_tokens
+
+    scan_line = next(line for line in runs[scans[0]].splitlines() if "gitleaks git" in line)
+    assert '--log-opts="--all"' in scan_line
+    assert "--redact" in shlex.split(scan_line)
 
 
 @pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)
@@ -97,10 +122,18 @@ def test_workflow_glob_covers_every_workflow() -> None:
     }
 
 
-def test_nightly_uses_node24_action_majors() -> None:
-    """nightly.yml checkout and setup-python stay on the Node 24 majors (v7)."""
+@pytest.mark.parametrize(
+    "workflow",
+    ("nightly.yml", "ci.yml"),
+)
+def test_required_workflows_use_node24_action_majors(workflow: str) -> None:
+    """nightly.yml and ci.yml checkout / setup-python stay on the Node 24 majors (v7).
 
-    text = (REPO / ".github/workflows/nightly.yml").read_text(encoding="utf-8")
+    weekly-ops.yml and heldout-operator.yml still pin checkout v4 / setup-python v5
+    on purpose (documented in ci.yml).
+    """
+
+    text = (REPO / ".github/workflows" / workflow).read_text(encoding="utf-8")
     assert "actions/checkout@v7" in text
     assert "actions/setup-python@v7" in text
     assert "actions/checkout@v4" not in text
