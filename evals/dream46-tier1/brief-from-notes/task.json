@@ -1,0 +1,18 @@
+{
+  "goal_id": "brief-from-notes-001",
+  "task_class": "research-synthesis",
+  "context": "Using only the provided notes.md, produce a short brief. Every claim must be supported by a quoted span from the notes. Reject or flag any uncited assertion.",
+  "desired": [
+    {
+      "id": "brief_exists",
+      "kind": "file_exists",
+      "path": "brief.md"
+    },
+    {
+      "id": "quotes_notes",
+      "kind": "file_contains",
+      "path": "brief.md",
+      "pattern": "control baseline only from real measurements"
+    }
+  ]
+}
