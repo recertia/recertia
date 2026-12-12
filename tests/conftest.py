@@ -24,17 +24,17 @@ os.environ.setdefault("RECERTIA_IMPORT_LOCK_TIMEOUT_S", "0.25")
 # RECERTIA_NO_NETWORK=1); locally, RECERTIA_NO_NETWORK=0 opts out for ad-hoc debugging.
 # Loopback and AF_UNIX stay allowed (TestClient, local servers, Docker socket).
 
-import functools  # noqa: E402
-import ipaddress  # noqa: E402
-import socket  # noqa: E402
-import sys  # noqa: E402
-import threading  # noqa: E402
-import time  # noqa: E402
-import weakref  # noqa: E402
-from collections.abc import Generator  # noqa: E402
-from typing import Any  # noqa: E402
+import functools
+import ipaddress
+import socket
+import sys
+import threading
+import time
+import weakref
+from collections.abc import Generator
+from typing import Any
 
-import pytest  # noqa: E402
+import pytest
 
 _LOOPBACK_NAMES = {"localhost", "localhost.localdomain", "ip6-localhost", ""}
 _REAL: dict[str, Any] = {

@@ -11,6 +11,22 @@ import typer
 jobs_app = typer.Typer(help="Improvement-plane jobs (proposals only; never write approved).")
 
 
+def _registered_job_names() -> tuple[str, ...]:
+    """Canonical job ids from the shared table (CLI help and unknown-job text)."""
+
+    from recertia.app.jobs import known_job_names
+
+    return known_job_names()
+
+
+def _job_names_listed(*, sep: str) -> str:
+    return sep.join(_registered_job_names())
+
+
+def _job_names_help() -> str:
+    return "Job name: " + _job_names_listed(sep=" | ")
+
+
 def register_jobs_commands(app: typer.Typer) -> None:
     app.add_typer(jobs_app, name="jobs")
 
@@ -18,13 +34,7 @@ def register_jobs_commands(app: typer.Typer) -> None:
 @jobs_app.command("run")
 def jobs_run(
     ctx: typer.Context,
-    job: str = typer.Argument(
-        ...,
-        help=(
-            "Job name: mine | curator | practice | recertify | shadow | "
-            "parallelise | serialise | correction | hex | compress"
-        ),
-    ),
+    job: str = typer.Argument(..., help=_job_names_help()),
     skills_root: Path = typer.Option(Path("skills"), "--skills-root"),
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
     dry_run: bool = typer.Option(False, "--dry-run", help="Print proposals; do not persist."),
@@ -163,9 +173,7 @@ def jobs_run(
         except RecertiaError as exc:
             if exc.code == "not_found":
                 typer.echo(
-                    "unknown job "
-                    f"{job!r}; expected mine|curator|practice|recertify|shadow|"
-                    "parallelise|serialise|correction|fail_cluster|hex|compress",
+                    f"unknown job {job!r}; expected {_job_names_listed(sep='|')}",
                     err=True,
                 )
                 raise typer.Exit(code=2) from exc

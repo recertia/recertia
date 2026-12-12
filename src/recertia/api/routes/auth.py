@@ -58,8 +58,6 @@ def _reject_foreign_origin(request: Request) -> None:
 def register_auth_routes(app: FastAPI, rs: RouteState) -> None:
     ctx = rs.ctx
     _optional_console_user = rs.optional_console_user
-    _resolve_tenant = rs.resolve_tenant
-    _require_library_write = rs.require_library_write
     _public_user = rs.public_user
     trusted_proxies = parse_trusted_proxies(ctx.settings.trusted_proxies)
 

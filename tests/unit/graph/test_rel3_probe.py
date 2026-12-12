@@ -1,44 +1,18 @@
 """Wire the REL-3 adversarial probe into pytest (one test per scenario).
 
-Scenarios that need code from a later stacked PR are skipped here and enabled
-on that PR. Probe assertions are not edited, except I/L/M/M2/T1/T2, which
+Every scenario runs unconditionally now that the REL-3 stack (#88, #89, #90) has
+landed. Probe assertions are not edited, except I/L/M/M2/T1/T2, which
 ADR-0022 (REL-3 R4: typed RootBusy, no leftover overlay) rewrote by design.
 """
 
 from __future__ import annotations
 
-import inspect
-
 import pytest
 
-from recertia.graph.lease import RunLease
-from recertia.graph.store import CheckpointStore
 from tests.probes import rel3_probe as probe
 from tests.probes import rel3_probe_d as probe_d
 from tests.probes import rel3_probe_r3 as probe_r3
 from tests.probes import rel3_probe_r4 as probe_r4
-
-
-def _has_persisted_leases() -> bool:
-    return hasattr(RunLease, "_record_acquire")
-
-
-def _has_fencing() -> bool:
-    from recertia.graph import lease as lease_mod
-
-    return hasattr(lease_mod, "require_lease_token")
-
-
-def _has_lease_db_arg() -> bool:
-    return "lease_db" in inspect.signature(CheckpointStore.__init__).parameters
-
-
-def _has_legacy_import() -> bool:
-    try:
-        from recertia.persistence import import_legacy as _il
-    except ImportError:
-        return False
-    return hasattr(_il, "import_legacy_runtime")
 
 
 def _run(fn) -> list[tuple[str, bool, str]]:
@@ -66,18 +40,10 @@ def test_probe_b_eight_racers_one_holder() -> None:
     _run(probe.scen_race)
 
 
-@pytest.mark.skipif(
-    not _has_persisted_leases(),
-    reason="REL-3 PR #88: live lease row + lock inode (unlink must not split-brain)",
-)
 def test_probe_c_lock_file_unlink() -> None:
     _run(probe.scen_unlinked_lock)
 
 
-@pytest.mark.skipif(
-    not _has_fencing(),
-    reason="REL-3 PR #89: fencing token check must be in the same transaction as the write",
-)
 def test_probe_e_check_then_write_atomic() -> None:
     _run(probe.scen_toctou)
 
@@ -100,18 +66,10 @@ def test_probe_d_steal_after_release() -> None:
     _run_d("after-release")
 
 
-@pytest.mark.skipif(
-    not _has_persisted_leases(),
-    reason="REL-3 PR #88: fencing tokens must be seeded in runtime.db, not only locks/",
-)
 def test_probe_f_tokens_monotonic_across_restart() -> None:
     _run(probe.scen_token_reuse)
 
 
-@pytest.mark.skipif(
-    not _has_lease_db_arg(),
-    reason="REL-3 PR #89: missing runtime.db / run_leases must fail closed",
-)
 def test_probe_g_missing_lease_db_rejected() -> None:
     _run(probe.scen_fail_open)
 
@@ -120,18 +78,10 @@ def test_probe_h_ops_rebuild_resumable_after_crash() -> None:
     _run(probe.scen_ops_rebuild_crash)
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="owned by REL-3 PR #90: open_run_persistence(migrate=) and leftover import",
-)
 def test_probe_i_no_state_lost_across_concurrent_import() -> None:
     _run(probe.scen_import_split_brain)
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="owned by REL-3 PR #90: open_run_persistence(migrate=) and leftover import",
-)
 def test_probe_j_k_import_idempotent_and_rollback() -> None:
     _run(probe.scen_import_idempotent)
 
@@ -176,38 +126,22 @@ def _assert_named(rows: list[tuple[str, bool, str]], name: str) -> None:
     assert not failed, "; ".join(f"{n}: {detail}" for n, detail in failed)
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="owned by REL-3 PR #90: open_run_persistence(migrate=) and leftover import",
-)
 def test_probe_l_legacy_visible_while_lock_busy() -> None:
     _assert_named(
         _busy_records(), "L busy open is typed RootBusy, writes nothing; legacy state intact"
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="owned by REL-3 PR #90: open_run_persistence(migrate=) and leftover import",
-)
 def test_probe_m_import_after_busy_keeps_state() -> None:
     _assert_named(
         _busy_records(), "M import after the refused busy open keeps all legacy state exactly"
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="owned by REL-3 PR #90: open_run_persistence(migrate=) and leftover import",
-)
 def test_probe_m2_root_openable_after_conflict() -> None:
     _assert_named(_busy_records(), "M2 root still openable after conflict")
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="owned by REL-3 PR #90: open_run_persistence(migrate=) and leftover import",
-)
 def test_probe_n_api_sees_legacy_tenant_run() -> None:
     start = len(probe.RESULTS)
     import tests.probes.rel3_probe_api_busy  # noqa: F401
@@ -262,10 +196,6 @@ def test_probe_p4_reacquire_after_release() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_o_a_typed_busy_or_block() -> None:
     _run_r3_named(
         probe_r3.O_busy_ops_exactly_once,
@@ -273,10 +203,6 @@ def test_probe_o_a_typed_busy_or_block() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_o_b_nothing_written_during_busy() -> None:
     _run_r3_named(
         probe_r3.O_busy_ops_exactly_once,
@@ -284,10 +210,6 @@ def test_probe_o_b_nothing_written_during_busy() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_o_c_no_side_effect_or_double_run() -> None:
     _run_r3_named(
         probe_r3.O_busy_ops_exactly_once,
@@ -295,10 +217,6 @@ def test_probe_o_c_no_side_effect_or_double_run() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_o_d_after_release_exact_history() -> None:
     _run_r3_named(
         probe_r3.O_busy_ops_exactly_once,
@@ -306,10 +224,6 @@ def test_probe_o_d_after_release_exact_history() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_m3_a_typed_busy_or_block() -> None:
     _run_r3_named(
         probe_r3.M3_full_restart_conflict,
@@ -317,10 +231,6 @@ def test_probe_m3_a_typed_busy_or_block() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_m3_b_nothing_written_during_busy() -> None:
     _run_r3_named(
         probe_r3.M3_full_restart_conflict,
@@ -328,10 +238,6 @@ def test_probe_m3_b_nothing_written_during_busy() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_m3_c_no_side_effect_or_double_run() -> None:
     _run_r3_named(
         probe_r3.M3_full_restart_conflict,
@@ -339,10 +245,6 @@ def test_probe_m3_c_no_side_effect_or_double_run() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_m3_d_after_release_exact_history() -> None:
     _run_r3_named(
         probe_r3.M3_full_restart_conflict,
@@ -350,10 +252,6 @@ def test_probe_m3_d_after_release_exact_history() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_m4_a_typed_busy_or_block() -> None:
     _run_r3_named(
         probe_r3.M4_busy_write_overwritten,
@@ -361,10 +259,6 @@ def test_probe_m4_a_typed_busy_or_block() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_m4_b_nothing_written_during_busy() -> None:
     _run_r3_named(
         probe_r3.M4_busy_write_overwritten,
@@ -372,10 +266,6 @@ def test_probe_m4_b_nothing_written_during_busy() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_m4_c_no_side_effect_or_double_run() -> None:
     _run_r3_named(
         probe_r3.M4_busy_write_overwritten,
@@ -383,10 +273,6 @@ def test_probe_m4_c_no_side_effect_or_double_run() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: busy open must raise typed Busy or wait until release",
-)
 def test_probe_m4_d_after_release_exact_history() -> None:
     _run_r3_named(
         probe_r3.M4_busy_write_overwritten,
@@ -394,10 +280,6 @@ def test_probe_m4_d_after_release_exact_history() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: migrate=off after import must see post-import writes",
-)
 def test_probe_q_off_after_import_sees_new_writes() -> None:
     _run_r3_named(
         probe_r3.Q_off_after_import_sees_new_writes,
@@ -405,10 +287,6 @@ def test_probe_q_off_after_import_sees_new_writes() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: migrate=off after import must see post-import writes",
-)
 def test_probe_q2_roll_forward_after_off_writes() -> None:
     _run_r3_named(
         probe_r3.Q_off_after_import_sees_new_writes,
@@ -416,10 +294,6 @@ def test_probe_q2_roll_forward_after_off_writes() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: import completion is a runtime.db marker, not leftover files",
-)
 def test_probe_r_legacy_not_pending_after_import() -> None:
     _run_r3_named(
         probe_r3.R_reimport_every_open,
@@ -427,10 +301,6 @@ def test_probe_r_legacy_not_pending_after_import() -> None:
     )
 
 
-@pytest.mark.skipif(
-    not _has_legacy_import(),
-    reason="REL-3 PR #90: backup/restore must refuse while the API holds api.lock",
-)
 def test_probe_s_backup_refused_while_api_up() -> None:
     _run_r3_named(
         probe_r3.S_backup_refused_while_api_up,

@@ -400,7 +400,10 @@ def test_cli_run_from_a_wheel_reaches_distill_with_the_packaged_prior(
     import sqlite3
 
     con = sqlite3.connect(runs_root / "runtime.db")
-    routes = [json.loads(row[0]) for row in con.execute("select entry_json from route_entries")]
+    try:
+        routes = [json.loads(row[0]) for row in con.execute("select entry_json from route_entries")]
+    finally:
+        con.close()
     distill_routes = [r for r in routes if r.get("node") == "distill"]
     assert distill_routes, routes
     print("cli-distill-ok", proc.stdout.strip().splitlines()[-1], distill_routes[0]["route"])
@@ -457,18 +460,21 @@ def test_api_run_from_a_wheel_reaches_distill_with_the_packaged_prior(
         for db in db_candidates:
             con = sqlite3.connect(db)
             try:
-                routes = [json.loads(r[0]) for r in con.execute("select entry_json from route_entries")]
-            except Exception:
-                routes = []
-            try:
-                for _run_id, _seq, node, _next, state_json in con.execute(
-                    "select run_id, seq, node, next_node, state_json from checkpoints"
-                ):
-                    if node == "distill":
-                        st = json.loads(state_json)
-                        facts = len(st.get("facts_extracted") or [])
-            except Exception:
-                pass
+                try:
+                    routes = [json.loads(r[0]) for r in con.execute("select entry_json from route_entries")]
+                except Exception:
+                    routes = []
+                try:
+                    for _run_id, _seq, node, _next, state_json in con.execute(
+                        "select run_id, seq, node, next_node, state_json from checkpoints"
+                    ):
+                        if node == "distill":
+                            st = json.loads(state_json)
+                            facts = len(st.get("facts_extracted") or [])
+                except Exception:
+                    pass
+            finally:
+                con.close()
         distill_routes = [r for r in routes if r.get("node") == "distill"]
         print(
             json.dumps(

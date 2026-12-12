@@ -46,7 +46,7 @@ The claim that matters is lift: same task class, with memory vs without.
 
 ```bash
 pip install -e ".[dev]"
-recertia lift --task-class <name> --trials 10
+recertia lift --task-class <name>
 ```
 
 You should see success (and cost or step counts, when tracked) for the treatment arm and the control arm, plus a delta. The integrity ledger records both.
@@ -67,13 +67,13 @@ recertia run --goal goal.json
 
 # inspect / resume / verify
 recertia runs show <run_id>
-recertia resume
+recertia resume <run_id>
 recertia ledger verify
 
 # library
 recertia skills search <query>
 recertia skills lint
-recertia skills promote <skill_id>
+recertia skills promote <skill_id> --version N --golden-dir PATH
 ```
 
 HTTP API: `POST /v1/runs` (install with `pip install -e ".[api]"`). Issue keys with `recertia keys`.
@@ -186,9 +186,10 @@ Copyright (c) 2026 Robert Schmidt. See [`NOTICE`](NOTICE).
 | [`docs/architecture/overview.md`](docs/architecture/overview.md) | Planes, memory taxonomy, governance |
 | [`docs/architecture/go-live.md`](docs/architecture/go-live.md) | Model credentials, jobs, retention |
 | [`docs/architecture/container-sandbox.md`](docs/architecture/container-sandbox.md) | Docker/Podman setup and hardening |
+| [`docs/architecture/app-containers.md`](docs/architecture/app-containers.md) | Digest-pinned API/worker image and compose |
 | [`docs/specifications/goal-objects.md`](docs/specifications/goal-objects.md) | Goal as primary input |
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
-| [`docs/plans/remediation/README.md`](docs/plans/remediation/README.md) | Multi-tenant remediation plan ([ADR-0021](docs/adr/0021-deployment-model.md)); specifications only |
+| [`docs/plans/remediation/README.md`](docs/plans/remediation/README.md) | Multi-tenant remediation ([ADR-0021](docs/adr/0021-deployment-model.md)); Phase 0–2 shipped, Phases 3–5 remain |
 | [`contracts/`](contracts) | Normative Pydantic models |
 | [`docs/references.md`](docs/references.md) | Literature grounding |
 | [`docs/assumptions.md`](docs/assumptions.md) | Empirical claims still under test |

@@ -173,7 +173,7 @@ src/recertia/
   workers/             # async run worker (C2)
   proposals/           # durable proposal store (C1)
 console/               # frontend package (C0+) — SPA or SSR
-  # framework choice is an implementation detail; see implementation plan
+  # framework choice is an implementation detail
 ```
 
 The frontend MAY live in-repo under `console/` or in a sibling package; contracts and `/v1`

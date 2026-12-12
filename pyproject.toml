@@ -68,8 +68,8 @@ dev = [
     # stderr apart on click>=8.2; typer 0.13 alone would allow click 8.0/8.1.
     "click>=8.2",
     # tests/unit/test_wheel_install.py builds the wheel with --no-build-isolation, so the
-    # build backend has to be in the test environment. [build-system] asks for >=77; 77.0.0
-    # was never on PyPI, so the floor is 77.0.1 (the nightly lowest arm pins it).
+    # build backend has to be in the test environment. [build-system] asks for >=77.0.1;
+    # 77.0.0 was never on PyPI, so the floor is 77.0.1 (the nightly lowest arm pins it).
     "setuptools>=77.0.1",
 ]
 
@@ -221,7 +221,7 @@ ignore_missing_imports = true
 # several "strict" knobs as global and they leak into src/recertia.
 
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77.0.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

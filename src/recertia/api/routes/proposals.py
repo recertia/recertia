@@ -20,8 +20,6 @@ def register_proposals_routes(app: FastAPI, rs: RouteState) -> None:
     require_runs = rs.require_runs
     _optional_console_user = rs.optional_console_user
     _resolve_tenant = rs.resolve_tenant
-    _require_library_write = rs.require_library_write
-    _public_user = rs.public_user
 
     @app.get("/v1/proposals")
     def list_proposals(

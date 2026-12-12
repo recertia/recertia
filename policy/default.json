@@ -44,7 +44,7 @@
   },
   "notes": [
     "P0\u2033 default policy. HEX and compress remain off until a lift interval exists.",
-    "JobQuota spend lives in .recertia/job_quota.json (T0 sidecar), not this document.",
+    "JobQuota spend lives in .recertia/jobs/job_quota.json (T0 sidecar), not this document.",
     "min_independent_runs is the observation/trial floor before established lift language is allowed.",
     "faithfulness_interventions_enabled stays false on the production path; the eval CLI may still run tagged trials.",
     "state_management.idle_offload_enabled stays false until a golden-class RSS baseline exists (ADR-0018).",

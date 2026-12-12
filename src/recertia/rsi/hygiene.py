@@ -302,10 +302,3 @@ class HygieneGate:
 
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def reject_rate(world: World, reason: str) -> float:
-    total = sum(world.reject_counts.values())
-    if total == 0:
-        return 0.0
-    return world.reject_counts.get(reason, 0) / total

@@ -16,6 +16,8 @@
 - [Failure taxonomy, isolation, and fan-out](specifications/failure-isolation-and-fanout.md)
 - [Evaluation, improvement jobs, ledger, and governance](specifications/evaluation-improvement-and-governance.md)
 - [Library capacity, authoring, and concurrency](specifications/library-authoring-and-concurrency.md)
+- [Registered workspaces (Pilot workdir binding)](specifications/registered-workspaces.md)
+- [Trajectory events and counterfactual replay](specifications/trajectory-and-replay.md)
 - [Remaining work](architecture/remaining-work.md)
 
 Architecture rationale is in the [architecture index](architecture.md). Structural contracts are defined by [`contracts/`](../contracts) per [ADR-0009](adr/0009-contracts-as-code.md).

@@ -1,8 +1,7 @@
 name: ci
 
 # Validates contracts/ (ADR-0009: the Pydantic models that are the normative structural
-# source of truth, and everything generated from it) and src/recertia/ (M0–M9 per
-# docs/archive/2026-Q3/implementation-plan.md).
+# source of truth, and everything generated from it) and src/recertia/.
 
 on:
   push:
@@ -39,9 +38,9 @@ jobs:
       - name: Ruff version
         run: ruff --version
 
-      # mypy error counts are version-dependent (1.11.2 gives 196 where 2.4.0 gives
-      # 198) and the ratchet below compares them. Keep this pin, the pyproject dev
-      # extra and the mypy-baseline.txt header in step; re-seed with --write on a bump.
+      # mypy error counts are version-dependent; the ratchet below compares them.
+      # Keep this pin, the pyproject dev extra and the mypy-baseline.txt header in
+      # step; re-seed with --write on a bump.
       - name: Pin mypy
         run: pip install mypy==2.4.0 && mypy --version
 
@@ -50,7 +49,9 @@ jobs:
 
       - name: Lint preview (report-only)
         continue-on-error: true
-        run: ruff check --select B,C90,TID251,RUF100,SIM,UP contracts/ src/ scripts/ tests/ conftest.py
+        run: |
+          set -o pipefail
+          ruff check --select B,C90,TID251,RUF100,SIM,UP contracts/ src/ scripts/ tests/ conftest.py 2>&1 | tee ruff-preview.txt
 
       - name: Upload ruff preview
         if: always()
@@ -58,7 +59,7 @@ jobs:
         with:
           name: ruff-preview
           path: ruff-preview.txt
-          if-no-files-found: ignore
+          if-no-files-found: error
 
       - name: Import contracts
         run: lint-imports
@@ -339,8 +340,9 @@ jobs:
 
   # REC-058: run the root-lock tests against the real
   # kernel32 on Windows, which a fake kernel32 on Linux cannot prove. A separate job, so
-  # the required `ci` check keeps its name; no secrets, read-only token, SHA-pinned actions
-  # (the same pins as weekly-ops.yml and heldout-operator.yml).
+  # the required `ci` check keeps its name; no secrets, read-only token. Checkout and
+  # setup-python are SHA-pinned to the same Node 24 majors as the other ci.yml jobs
+  # (v7). weekly-ops.yml and heldout-operator.yml still pin checkout v4 / setup-python v5.
   windows-root-lock:
     name: root lock (windows-latest)
     runs-on: windows-latest
@@ -356,7 +358,7 @@ jobs:
       ROOT_LOCK_MIN_PASSED: "132"
       # Same rule for the `-m windows` run (test_root_lock_windows_real.py), so a
       # real-Windows test cannot drop out of the selection unnoticed.
-      WINDOWS_MARKED_MIN_PASSED: "20"
+      WINDOWS_MARKED_MIN_PASSED: "39"
     defaults:
       run:
         shell: bash
@@ -467,3 +469,64 @@ jobs:
               sys.exit(f"guard: {counts['passed']} windows-marked tests passed, fewer than {minimum}: {summary}")
           print(f"guard: {summary}")
           PY
+
+  # Control-plane image only (no push, no compose).
+  image-build:
+    name: app image build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether to build
+        id: decide
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          range=""
+          if [ -n "${BASE:-}" ]; then
+            git fetch --no-tags origin "$BASE" || true
+            if git rev-parse --verify "${BASE}^{commit}" >/dev/null 2>&1; then
+              range="${BASE}..${SHA}"
+            fi
+          elif [ -n "${BEFORE:-}" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            git fetch --no-tags origin "$BEFORE" || true
+            if git rev-parse --verify "${BEFORE}^{commit}" >/dev/null 2>&1; then
+              range="${BEFORE}..${SHA}"
+            fi
+          fi
+          if [ -z "$range" ]; then
+            echo "build=1" >> "$GITHUB_OUTPUT"
+            echo "no compare range; building"
+            exit 0
+          fi
+          echo "range=$range"
+          if ! files=$(git diff --name-only "$range"); then
+            echo "build=1" >> "$GITHUB_OUTPUT"
+            echo "git diff failed; building"
+            exit 0
+          fi
+          printf '%s\n' "$files"
+          if printf '%s\n' "$files" | grep -Eq \
+            '^(Dockerfile|\.dockerignore|docker-compose\.app\.yml|docker-compose\.app\.sandbox\.yml|docker/entrypoint\.sh)$'; then
+            echo "build=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=0" >> "$GITHUB_OUTPUT"
+            echo "Docker files unchanged; skipping docker build"
+          fi
+
+      - name: Build image (no push)
+        if: steps.decide.outputs.build == '1'
+        run: |
+          set -euo pipefail
+          docker build -t recertia:ci .
+          # Config.User is empty: the entrypoint starts as root and drops to 65532.
+          docker image inspect recertia:ci --format 'id={{.Id}} cmd={{json .Config.Cmd}}'
+          docker run --rm --entrypoint python recertia:ci -c "import recertia,sys; print('import_ok', sys.version.split()[0])"

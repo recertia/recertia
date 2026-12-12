@@ -95,7 +95,7 @@ Seventeen small PRs. Each one closes a hole on the current tree. The phase that 
 | 0.14 | On API startup, recompute each tenant's in-flight count from runs that are actually queued or running. A crash today leaves `inflight.count` high and admits nothing. | `api/quotas.py` | REL-4 |
 | 0.15 | Log unhandled exceptions that become HTTP 500, with traceback and request id, before the generic body is returned. The `raise … from None` in create and resume drops the traceback. | `api/__init__.py` | REL-7 logging |
 | 0.16 | `/health` is `async` and returns `{"status": "ok"}` without opening SQLite, the ledger, or the container runtime. | `api/__init__.py` `health` | REL-7 (`/ready` is the deep check) |
-| 0.17 | `AGENTS.md` names the quota sidecar `{runs_root}/job_quota.json`, the path `build_job_runner` writes (`jobs/__init__.py`). Spend stays out of `policy/default.json`. | `AGENTS.md` | none (docs) |
+| 0.17 | `AGENTS.md` names the quota sidecar `{runs_root}/jobs/job_quota.json`, the path `build_job_runner` writes (`jobs/__init__.py`). Spend stays out of `policy/default.json`. | `AGENTS.md` | none (docs) |
 
 ---
 
@@ -389,7 +389,7 @@ One base type. HTTP bodies stay `{"error": {code, message, retryable, run_id?, d
 | `deployment_mode` | ARCH-2, ADR-0021 | `single_node` is the development default. `multi_node` refuses local exec, `fast` durability, faults, a missing session secret, a non-Postgres database, a non-S3 blob store, a database URL that uses the owner role, and `RECERTIA_TENANT_ENCRYPTION` other than `required`. |
 | Local backend | D2 | `RECERTIA_API_ALLOW_LOCAL_EXEC` works only in `single_node`. In `multi_node` the process exits 7 `execution_unavailable`. |
 | Custom images | 0.9 | `RECERTIA_ALLOW_CUSTOM_IMAGE` must be the string `1`. Other truthy values no longer opt in. |
-| Quota sidecar | 0.11, 0.17 | A corrupt sidecar fails the job. The file is `{runs_root}/job_quota.json` as written by `build_job_runner`. `AGENTS.md` is updated to that path. `policy/default.json` is still not a spend ledger. |
+| Quota sidecar | 0.11, 0.17 | A corrupt sidecar fails the job. The file is `{runs_root}/jobs/job_quota.json` as written by `build_job_runner`. `AGENTS.md` is updated to that path. `policy/default.json` is still not a spend ledger. |
 | Ledger | 0.10, REL-2 | Two writers block on `flock` instead of forking. Repair is a CLI under `platform_admin` (D5), not an automatic truncate. |
 | Durability | D3 | Default `normal`. `fast` will not start in `multi_node`. |
 | CLI identity | D5 | Ledger `actor` becomes `cli:<user>@<host>` with `platform_admin`. Tenant admin commands take `--tenant`. |

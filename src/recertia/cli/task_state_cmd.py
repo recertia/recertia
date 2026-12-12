@@ -1,4 +1,4 @@
-"""CLI: recertia task-state show / verify (Phase 0 remaining + Phase 3 surface)."""
+"""CLI: recertia task-state show / verify (MEA AuditedTaskState)."""
 
 from __future__ import annotations
 

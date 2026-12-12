@@ -51,12 +51,12 @@ jobs:
           - python-version: "3.13"
             deps: newest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The suite runs PyPI code; keep the job token out of .git/config (REC-057).
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
 

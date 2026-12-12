@@ -7,12 +7,15 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from typer.testing import CliRunner
 
 from recertia.app.jobs import JobDispatch, JobService, canonical_job, known_job_names
+from recertia.cli.main import app
 from recertia.errors import Forbidden, NotFound
 from recertia.ports.identity import Principal
 
 ROOT = Path(__file__).resolve().parents[3]
+runner = CliRunner()
 
 
 def test_cli_and_api_share_one_registry() -> None:
@@ -32,6 +35,23 @@ def test_cli_and_api_share_one_registry() -> None:
     assert "mine" in known_job_names()
     assert "shadow" in known_job_names()
     assert "fail_cluster" in known_job_names()
+    assert "known_job_names" in cli
+    assert "mine | curator | practice | recertify | shadow |" not in cli
+    assert "fail_cluster|hex|compress" not in cli
+
+
+def test_cli_job_help_and_unknown_error_list_registered_names() -> None:
+    names = known_job_names()
+    assert "fail_cluster" in names
+    help_result = runner.invoke(app, ["jobs", "run", "--help"])
+    assert help_result.exit_code == 0, help_result.output
+    for name in names:
+        assert name in help_result.stdout
+    unknown = runner.invoke(app, ["jobs", "run", "not-a-job"])
+    assert unknown.exit_code == 2
+    listed = unknown.stderr or unknown.output
+    for name in names:
+        assert name in listed
 
 
 def test_unknown_job_is_not_found() -> None:

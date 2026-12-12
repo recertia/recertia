@@ -16,8 +16,8 @@ from recertia.nodes._util import now
 from recertia.nodes.context import NodeContext, NodeOutcome
 from recertia.ports.execution import CommandRequest, CommandResult
 from recertia.validation.criteria import CriterionRunner, JudgeContext
-from recertia.validation.criteria import PathEscapeError as PathEscapeError  # noqa: F401
-from recertia.validation.criteria import _resolve_path as _resolve_path  # noqa: F401
+from recertia.validation.criteria import PathEscapeError as PathEscapeError
+from recertia.validation.criteria import _resolve_path as _resolve_path
 from recertia.validation.judge import assert_distinct_lenses
 
 CriterionLike = TaskCriterion | SkillCertificationCriterion

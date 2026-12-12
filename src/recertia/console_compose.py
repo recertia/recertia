@@ -11,8 +11,6 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
-from contracts.goal import DesiredState, Goal
-
 DraftSource = Literal["heuristic", "model", "template"]
 
 
@@ -615,31 +613,3 @@ def suggest_criteria(
         if modeled is not None:
             return modeled
     return heuristic_suggest(context=context, task_class=task_class)
-
-
-def drafts_to_goal(
-    result: SuggestResult,
-    *,
-    only_selected: bool = True,
-    goal_id: str | None = None,
-) -> Goal:
-    """Build a Goal from accepted drafts (for server-side validation helpers)."""
-
-    desired_src = [d for d in result.desired if d.selected] if only_selected else list(result.desired)
-    if not desired_src and result.pack:
-        # Use first pack item if top-level empty
-        desired_src = list(result.pack[0].desired)
-    desired = [DesiredState.model_validate(d.to_desired_dict()) for d in desired_src]
-    from contracts.goal import Constraint
-
-    cons_src = (
-        [c for c in result.constraints if c.selected] if only_selected else list(result.constraints)
-    )
-    constraints = [Constraint.model_validate(c.to_constraint_dict()) for c in cons_src]
-    return Goal(
-        goal_id=goal_id or "compose-draft",
-        desired=desired,
-        constraints=constraints,
-        context=result.context or None,
-        task_class=result.task_class,
-    )

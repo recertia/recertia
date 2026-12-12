@@ -1,0 +1,86 @@
+name: env-guard
+
+# Fails a PR or a push to main whose commits add an env file (see the case statement below for
+# the exact rule). Read-only; reports paths only, never file contents.
+# The scheduled full-history gitleaks scan already lives in weekly-ops.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  env-file-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0  # the guard needs the whole commit range
+          persist-credentials: false
+
+      - name: Fail if any commit adds an env file
+        run: |
+          set -u -o pipefail
+          # Fail closed (M1): if BASE or HEAD_SHA is empty or does not resolve to a commit in this
+          # checkout (for example github.event.before after a force-push to main), the range is
+          # unknown, so the step fails instead of reporting "no env file added".
+          fail_closed() {
+            echo "::error::env guard: $1 (SHAs and paths only, contents never printed)"
+            exit 1
+          }
+          if [ -z "$BASE" ]; then
+            fail_closed "BASE is empty"
+          fi
+          if [ -z "$HEAD_SHA" ]; then
+            fail_closed "HEAD_SHA is empty"
+          fi
+          if ! BASE_COMMIT=$(git rev-parse --verify --quiet "${BASE}^{commit}"); then
+            fail_closed "BASE does not resolve to a commit: $BASE"
+          fi
+          if ! HEAD_COMMIT=$(git rev-parse --verify --quiet "${HEAD_SHA}^{commit}"); then
+            fail_closed "HEAD_SHA does not resolve to a commit: $HEAD_SHA"
+          fi
+          RANGE="${BASE_COMMIT}..${HEAD_COMMIT}"
+          # Paths ADDED by any non-merge commit in the range (so an add that a later commit
+          # deletes still fails: the public history keeps it), plus the net added paths.
+          # Rule on the basename: `.env`, `.env.<anything>` and `<anything>.env` are blocked;
+          # the documentation templates .env.example/.env.sample/.env.template/.env.dist pass.
+          # Each git listing is captured on its own and its exit status checked, so a failed git
+          # command cannot turn into an empty (passing) list. No temp files.
+          if ! log_paths=$(git -c core.quotepath=off log --no-merges --no-renames --diff-filter=A --name-only --format= "$RANGE"); then
+            fail_closed "git log failed for range $RANGE"
+          fi
+          if ! net_paths=$(git -c core.quotepath=off diff --no-renames --diff-filter=A --name-only "$RANGE"); then
+            fail_closed "git diff failed for range $RANGE"
+          fi
+          # Merge and de-duplicate first, checking the status, then loop in this shell so the
+          # matches are kept.
+          if ! paths=$(printf '%s\n%s\n' "$log_paths" "$net_paths" | sort -u); then
+            fail_closed "sort failed while merging added paths for range $RANGE"
+          fi
+          bad=""
+          while IFS= read -r path; do
+              [ -n "$path" ] || continue
+              case "${path##*/}" in
+                # Documentation templates. .envrc is intentionally not matched (review nit N4).
+                .env.example | .env.sample | .env.template | .env.dist) ;;
+                .env | .env.* | *.env) bad="${bad:+$bad$'\n'}$path" ;;
+              esac
+          done <<< "$paths"
+          if [ -n "$bad" ]; then
+            echo "::error::env file(s) added in $RANGE (paths only, contents never printed):"
+            printf '%s\n' "$bad"
+            echo "Use an untracked .env and commit a .env.example template instead."
+            exit 1
+          fi
+          echo "no env file added in $RANGE"
+

@@ -163,10 +163,6 @@ def _assert_no_leak(text: str) -> None:
         assert re.fullmatch(r"heldout: (PASS|FAIL|VERIFIED)( [a-z_0-9-]+(=[a-z_0-9]+)?)*", line), line
 
 
-def _records(tmp_path: Path) -> list[dict]:
-    return [json.loads(p.read_text()) for p in sorted((tmp_path / "audit").glob("*/record.json"))]
-
-
 # ------------------------------------------------------------------ order and good path
 
 

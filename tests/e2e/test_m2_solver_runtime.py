@@ -1,4 +1,4 @@
-"""M2 done-when criteria (docs/archive/2026-Q3/implementation-plan.md M2)."""
+"""M2 solver-runtime done-when criteria."""
 
 from __future__ import annotations
 

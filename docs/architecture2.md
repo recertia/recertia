@@ -38,6 +38,7 @@ the chapter text itself is inlined here so this file is readable offline.
 - [arXiv paper ingestion (Miner)](#ch-architecture-arxiv-ingest) — `architecture/arxiv-ingest.md`
 - [Recertia Architecture: 9. Storage choices](#ch-architecture-operations) — `architecture/operations.md`
 - [Container sandbox setup](#ch-architecture-container-sandbox) — `architecture/container-sandbox.md`
+- [Packaged API and worker containers](#ch-architecture-app-containers) — `architecture/app-containers.md`
 - [Single-user go-live](#ch-architecture-go-live) — `architecture/go-live.md`
 - [Architecture: OpenAI-compatible gateways (OpenRouter)](#ch-architecture-openai-compat-gateways) — `architecture/openai-compat-gateways.md`
 - [Recertia Architecture: 11. Measurement integrity](#ch-architecture-measurement-integrity) — `architecture/measurement-integrity.md`
@@ -878,7 +879,7 @@ The checked-in T2 document is [`policy/default.json`](../policy/default.json)
 the `JobQuota` **caps**. Flags MUST NOT grow `contracts.graph.NODES`.
 
 Weekly spend (`tokens_spent`, HEX counters) is a T0 sidecar next to the job runs root
-(`.recertia/job_quota.json` or `{runs_root}/jobs/job_quota.json`). ISO-week rollover in UTC
+(`.recertia/jobs/job_quota.json` or `{runs_root}/jobs/job_quota.json`). ISO-week rollover in UTC
 resets spend. The policy file is never rewritten to record consumption.
 
 Admit order: recertifier → curator retire → fail-cluster author → practice band →
@@ -922,7 +923,7 @@ recertia jobs run mine --arxiv-id 2605.22148 --distill-paper --submit \
 Human-artifact mining is unchanged:
 
 ```bash
-recertia jobs run mine --hint "docs/ops/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 ```
 
 ## Distill heuristics (deterministic)
@@ -1169,6 +1170,9 @@ daemon file-sharing settings before changing sandbox policy.
   `container-smoke` job).
 - **Do not set `RECERTIA_ALLOW_CUSTOM_IMAGE`** outside a reviewed change.
 - Prefer Docker Engine or Podman on the host; do not weaken `--network=none` or run as root.
+- The **product** API/worker image is a different artifact (control plane, non-root,
+  digest-pinned `python:3.12-slim` base). Do not set `RECERTIA_CONTAINER_IMAGE` to that
+  app image. See [app-containers.md](architecture/app-containers.md).
 
 ## Smoke test
 
@@ -1180,6 +1184,172 @@ pytest -v tests/e2e/test_container_smoke.py
 
 Success criteria: exit 0, `terminal=solved`, and `SMOKE_OK` written in the workdir via the
 container path (not `--local-exec`).
+
+<a id="ch-architecture-app-containers"></a>
+
+> Source: [`architecture/app-containers.md`](architecture/app-containers.md)
+
+# Packaged API and worker containers
+
+Digest-pinned image for Recertia’s HTTP API (product console at `/console`) and
+the `recertia worker` process. This is **not** the execution sandbox image
+(stock `python:3.12-slim`, allowlisted in `recertia.solver.container`) and not
+the `skills/pin-dockerfile-base` practice skill.
+
+Companion: [container-sandbox.md](architecture/container-sandbox.md), [go-live.md](architecture/go-live.md).
+
+## What is in the image
+
+| Item | Choice |
+| --- | --- |
+| Base | `python:3.12-slim` index digest (Python 3.12.16, debian trixie slim) |
+| User | uid/gid `65532` (`recertia`), distinct from sandbox nobody `65534` |
+| Deps | `pip install ".[api,postgres]"` from `pyproject.toml` |
+| Lockfile | **None in this repo** (no `uv.lock` / `poetry.lock` / `requirements.txt`). Direct floors are the pin; transitives resolve from PyPI at build time |
+| Secrets | None. Compose passes them via host env / `.env` |
+| Sandbox CLI | **Not** installed. The image is the control plane, not an OCI runtime |
+
+Pinned base (resolved 2026-11-17 from `registry-1.docker.io`,
+`Docker-Content-Digest` on `manifests/3.12-slim`):
+
+```text
+python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+```
+
+The held-out operator workflow pins an older index digest of the same tag for
+the **sandbox** image. That pin is independent; do not retarget
+`RECERTIA_CONTAINER_IMAGE` at the Recertia app image.
+
+## Build
+
+From the repository root (BuildKit not required):
+
+```bash
+docker build -t recertia:local .
+```
+
+Do not `docker push`. This tree does not define a registry.
+
+Confirm the base:
+
+```bash
+docker image inspect recertia:local --format '{{.Config.User}} {{json .Config.Cmd}}'
+docker run --rm --entrypoint python recertia:local -c 'import recertia,sys; print(sys.version)'
+```
+
+## Run (compose)
+
+```bash
+cp docker/app.env.example .env   # gitignored; fill POSTGRES_PASSWORD and any model keys
+docker compose -f docker-compose.app.yml up --build
+# console: http://127.0.0.1:8080/console
+# liveness: http://127.0.0.1:8080/health
+```
+
+Uvicorn inside the container listens on `0.0.0.0:8080` so the port mapping
+works, and **must** keep `--no-proxy-headers` (see [go-live.md](architecture/go-live.md)).
+Compose publishes `127.0.0.1:8080:8080` and `127.0.0.1:5432:5432`.
+
+| Service | Process | Data |
+| --- | --- | --- |
+| `api` | `python -m uvicorn recertia.api.app:app --host 0.0.0.0 --port 8080 --no-proxy-headers` | bind `./.recertia` |
+| `worker` | `recertia worker --root /home/recertia/.recertia --concurrency 1` | same bind |
+| `postgres` | `pgvector/pgvector:pg16` digest-pinned; `pg_isready` healthcheck | volume `recertia_soak_pg` (same name as `docker-compose.soak.yml`) |
+
+`DATABASE_URL` is optional. Empty keeps sqlite under `.recertia/` (`single_node`).
+Set it to `postgresql://recertia:<password>@postgres:5432/recertia` to use the
+compose Postgres. Migrations: `docker compose -f docker-compose.app.yml run --rm api python3 /opt/recertia/scripts/soak_postgres.py --recertia-root /home/recertia/.recertia`.
+
+To reuse an already-initialized soak volume, `POSTGRES_PASSWORD` must match
+whatever created it. `docker-compose.soak.yml` currently commits a local
+placeholder password; do not copy that value into git as an app default.
+
+Console auth stays **off** unless you set `RECERTIA_CONSOLE_AUTH` in `.env`.
+Dev login still needs `RECERTIA_CONSOLE_AUTH=dev` and `RECERTIA_CONSOLE_DEV_LOGIN=1`.
+
+## Worker / sandbox design
+
+The production execution backend is `container` (`RECERTIA_EXECUTION_BACKEND`,
+default). From **inside** a worker container that is not an extra choice:
+
+| Approach | What it does | Verdict here |
+| --- | --- | --- |
+| Privileged Docker-in-Docker | Worker daemon in the container, usually `--privileged` | Rejected. Weakens isolation of everything on the node |
+| Docker socket + CLI (sibling containers) | Worker talks to the **host** daemon; sandboxes are siblings | Opt-in overlay only. Socket access is host-root equivalent for the worker |
+| `RECERTIA_EXECUTION_BACKEND=local` in compose | Commands run as the worker uid in the app image | Rejected as a default. Silent sandbox downgrade |
+| No socket, backend stays `container` | Worker starts; solves fail closed when no OCI runtime is visible | **Default compose** |
+
+Default `docker-compose.app.yml`:
+
+- Does **not** mount `/var/run/docker.sock`
+- Does **not** set `RECERTIA_ALLOW_CUSTOM_IMAGE`
+- Does **not** set `RECERTIA_API_ALLOW_LOCAL_EXEC`
+- Sets `RECERTIA_CONTAINER_IMAGE` to the stock allowlisted `python:3.12-slim@sha256:…` (never the app image)
+
+`POST /v1/runs` and a claimed hop then fail with the existing
+`SandboxError` (“no Docker/Podman”) instead of running host-local commands.
+The console, `/health`, and an idle worker still come up.
+
+**Recommended** for real solves: run `recertia worker --root .recertia` on the
+host (or a node that already has Docker/Podman), same as
+[container-sandbox.md](architecture/container-sandbox.md). Compose is the control plane.
+
+**Opt-in sibling overlay** (Linux + Docker Engine):
+
+```bash
+RECERTIA_REPO="$(pwd)" docker compose -f docker-compose.app.yml -f docker-compose.app.sandbox.yml up --build
+```
+
+The overlay bind-mounts the checkout at the **same absolute path** inside
+`api`/`worker` (so workdir bind mounts are host paths) and mounts
+`/var/run/docker.sock` **only on `worker`**. `api` gets a read-only docker CLI
+bind so `ensure_api_execution_ready` can see a runtime without granting it a
+daemon socket. Spawned sandboxes still get `--network=none`, user `65534:65534`,
+read-only root, `--cap-drop=ALL`, `no-new-privileges`. Docker Desktop path
+virtualization can break same-path binds; treat the overlay as Linux Engine.
+
+## Refresh the base digest
+
+The Dockerfile pins the **index** digest of tag `3.12-slim` (all architectures),
+not a single-arch manifest.
+
+```bash
+TOKEN=$(curl -fsSL 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/python:pull' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+curl -fsSI \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json' \
+  https://registry-1.docker.io/v2/library/python/manifests/3.12-slim \
+  | grep -i docker-content-digest
+```
+
+Expect `org.opencontainers.image.version` similar to `3.12.x-slim-trixie` on the
+linux/amd64 child. Put the index `sha256:…` in:
+
+1. `Dockerfile` `FROM python:3.12-slim@sha256:…`
+2. `docker-compose.app.yml` `RECERTIA_CONTAINER_IMAGE` (sandbox pin)
+3. the table in this document
+
+Rebuild with `docker build -t recertia:local .` and do not push.
+
+Postgres in compose is pinned the same way against `pgvector/pgvector:pg16`
+(`docker-compose.soak.yml` still uses the floating tag). Refresh:
+
+```bash
+TOKEN=$(curl -fsSL 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:pgvector/pgvector:pull' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+curl -fsSI \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json' \
+  https://registry-1.docker.io/v2/pgvector/pgvector/manifests/pg16 \
+  | grep -i docker-content-digest
+```
+
+## CI
+
+`.github/workflows/ci.yml` job `image-build` runs `docker build` (no push) when
+a PR or push range touches the Docker files. It does not run the suite, does
+not start compose, and does not change REL-3 probe skip/skipif guards.
 
 <a id="ch-architecture-go-live"></a>
 
@@ -1391,7 +1561,7 @@ recertia jobs run curator --dry-run
 recertia jobs run practice                 # eligible fail-clusters first
 recertia jobs run practice --one-off "lockfile drift"
 recertia jobs run recertify                # stale certs + revoke drain
-recertia jobs run mine --hint "docs/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 recertia gc --older-than-days 14 --dry-run
 recertia gc --older-than-days 14
 ```
@@ -1405,7 +1575,7 @@ Prefer containers for anything beyond local demos:
 
 ```bash
 export RECERTIA_EXECUTION_BACKEND=container
-# or: recertia run … --local-exec   # sets backend=local for this process
+# or: recertia run … --local-exec   # per-invocation local backend; does not mutate process env
 ```
 
 See [container-sandbox.md](architecture/container-sandbox.md).
@@ -1482,6 +1652,13 @@ Tabletop incident review: `recertia tabletop <run_id> --restore-from backups/…
 writes the ops log JSON. See [`incident-tabletop.md`](architecture/incident-tabletop.md).
 `recertia canary --live` scores planted failures with `RECERTIA_VERIFIER_MODEL_ID`
 and does not update assumption `a4`.
+
+## Packaged API and worker containers
+
+A digest-pinned image and `docker-compose.app.yml` (`api`, `worker`, soak Postgres)
+are documented in [app-containers.md](architecture/app-containers.md). Default compose does not
+mount the Docker socket and does not set `RECERTIA_API_ALLOW_LOCAL_EXEC`; the
+console still binds with `--no-proxy-headers`.
 
 <a id="ch-architecture-openai-compat-gateways"></a>
 
@@ -1923,7 +2100,7 @@ time.
 | **RW-TM** | ops + docs | Signed threat model; NIST AI RMF if tenant GA proceeds | single-operator §5 deltas accepted-with-owner; tenant signature open |
 | **RW-HY** | hygiene | Spec/README drift (license, "aspirational" API table) | shipped |
 | **RW-HCI** | engineering | Ye/Zhao high-confidence review fixes (honest faithfulness scorer, paired lift gap, exact applicability, writer, curator proposal log) | P0+P1+leftovers landed; `a9` under evaluation |
-| **RW-SR** | engineering | Store Receipts — published durability unit (ADR-0020) | P0 contract shipped; P1–P5 open; not a GA gate |
+| **RW-SR** | engineering | Store Receipts — published durability unit (ADR-0020) | P1 shipped; P2–P5 open; not a GA gate |
 | **RW-RC** | docs + gated | Recuris extracts (checked WM, blame taxonomy, three-arm lift, miner candidate). **Do not build.** | open, deferred |
 | **RW-REM** | engineering | Multi-tenant remediation (ADR-0021): services, queue, control plane, guardrails | Phase 0–2 shipped; Phases 3–5 remaining |
 
@@ -2183,9 +2360,9 @@ regenerates [`architecture2.md`](architecture2.md) from this document only.
 
 Index: [`remaining-work-sr.md`](architecture/remaining-work-sr.md). Plan:
 [`plans/2026-09-23-store-receipts.md`](plans/2026-09-23-store-receipts.md).
-P0 (`StoreReceipt` contract, `close_receipt` ledger action) is on `main`. P1
-puts `receipts.jsonl` in the existing tar and adds `recertia receipt`; P2–P3
-are engineering; P4 flips `backup --receipts` only after one counted soak
+P0 (`StoreReceipt` contract, `close_receipt` ledger action) and P1
+(`receipts.jsonl` in the existing tar plus `recertia receipt`) are on `main`.
+P2–P3 are engineering; P4 flips `backup --receipts` only after one counted soak
 week compares tar vs receipt restore; P5 is sleep/Curator closers. HEX stays
 gated. Not a GA gate.
 
@@ -2199,14 +2376,14 @@ skill accretion.
 ### RW-REM — Multi-tenant remediation (ADR-0021)
 
 Plan: [`plans/remediation/README.md`](plans/remediation/README.md).
-Phase 0 hotfixes (#68) and Phase 1 foundations (#69) shipped. Remaining:
+Phase 0–2 shipped (hotfixes #68, foundations #69; Phase 2 engineering is closed:
+ARCH-4/5/6, SEC-2/3/5/7/8/10, REL-3). Remaining:
 
-- **Phase 2** — services, PDP action table, run ownership (ARCH-4/6, SEC-2/3/5/7/8/10, REL-3). Shipped: ARCH-5 PR-5.1–5.5 (`RunService`, `JobService`, `PromotionService` / `EvalService`, library/programs/workspaces/keys/ops, `AppState`, `cli/exit.py`); REL-3 incarnation, `run_leases`, fenced checkpoints/operations/hash-chain, and `rel3_runtime_db` (legacy `checkpoints.db` / `operations.db` import into `runtime.db`). Phase 2 engineering is closed.
 - **Phase 3** — durable `RunQueue` (REL-4 shipped: create/resume enqueue-and-wait, fair claim, cancel between hops; eval/job kinds still request-thread), outbox (`commit_hop` / F16 shipped as REL-5a; REL-5b eval deliverer and REL-5c quota/affordance/program remain), ledger repair/signing (repair CLI shipped)
 - **Phase 4** — paging/SSE, `/ready`, backup/GC, Postgres+RLS, tenant lifecycle, executor service, secrets
 - **Phase 5** — supply-chain review, security-review automation, blocking guardrails
 
-Do not treat Phase 0–1 as operator GA. Soak (RW-GA) is still the ops gate.
+Do not treat Phase 0–2 as operator GA. Soak (RW-GA) is still the ops gate.
 
 <a id="ch-architecture-incident-tabletop"></a>
 
@@ -2452,7 +2629,7 @@ src/recertia/
   workers/             # async run worker (C2)
   proposals/           # durable proposal store (C1)
 console/               # frontend package (C0+) — SPA or SSR
-  # framework choice is an implementation detail; see implementation plan
+  # framework choice is an implementation detail
 ```
 
 The frontend MAY live in-repo under `console/` or in a sibling package; contracts and `/v1`
@@ -3210,6 +3387,7 @@ Error envelope (used on `/v1/*` `HTTPException` including budget/in-flight `POST
 ### Implemented
 
 ```bash
+recertia run --goal goal.json [--runs-root .recertia] [--run-id ...] [--local-exec]
 recertia run --spec task.json [--runs-root .recertia] [--run-id ...] [--ablation]
 recertia resume <run_id> [--runs-root .recertia] [--spec task.json]
 recertia runs show <run_id> [--route-log]
@@ -3225,7 +3403,8 @@ recertia keys issue|revoke|list
 recertia jobs run curator --dry-run
 recertia jobs run practice
 recertia jobs run recertify
-recertia jobs run mine --hint "docs/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
+recertia jobs run fail_cluster
 recertia jobs run hex|compress   # no-op unless enablement predicates pass
 recertia metrics --task-class repo-chore
 recertia probes run --probes evals/probes/repo-chore.json
@@ -3681,7 +3860,7 @@ Milestones MUST add tests that lock:
 ## 10. CLI parity
 
 Console features SHOULD gain CLI twins when useful for operators without a browser
-(`recertia proposals queue`, `recertia review decide`, …), but CLI parity is not a gate for
+(`recertia proposals queue`, `recertia review approve`, …), but CLI parity is not a gate for
 C0–C2 HTTP+UI delivery.
 
 <a id="ch-specifications-openai-compat-gateways"></a>
@@ -6260,7 +6439,7 @@ on the version document.
 - `cluster_dead_ends` remains as a rebuild path when the incremental index is empty.
 - Capability flags are T2; they cannot change `contracts.graph.NODES`.
 - **P0″ (2026-08-12):** operator path loads `policy/default.json`. Job spend lives in
-  `.recertia/job_quota.json` (week-scoped sidecar). `write_version` stamps
+  `.recertia/jobs/job_quota.json` (week-scoped sidecar). `write_version` stamps
   `hygiene.lint_content_hash` and records the lineage idx. Quarantine enqueues revoke.
   Recertify drains. Practice prefers eligible cluster rows. Lineage lookup is a point get
   (`lineage.idx.json`); the JSONL is WAL only. R1.3 stays a warning.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
@@ -66,7 +66,6 @@ class AppState:
     principal_resolver: Any = None
     # IdempotencyStore on control.db for program step-run keys (REC-056e). Closed by close().
     idempotency: IdempotencyStore | None = None
-    _cancel_flags: set[str] = field(default_factory=set)
 
     def close(self) -> None:
         """Release what this state owns. Safe to call more than once.

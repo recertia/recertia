@@ -31,10 +31,6 @@ def _tenant(ctx, principal, request, x_recertia_tenant):
 def register_trajectories_routes(app: FastAPI, rs: RouteState) -> None:
     ctx = rs.ctx
     require_runs = rs.require_runs
-    _optional_console_user = rs.optional_console_user
-    _resolve_tenant = rs.resolve_tenant
-    _require_library_write = rs.require_library_write
-    _public_user = rs.public_user
 
     @app.post("/v1/trajectories/import")
     def import_trajectory(

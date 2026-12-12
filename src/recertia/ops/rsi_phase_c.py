@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Any, Callable
 
 from recertia.ledger.hashchain import HashChainLedger
-from recertia.memory.episodic import EpisodicStore
 from recertia.rsi.attribution import attribute
 from recertia.rsi.models import (
     CalibConstants,
@@ -215,19 +214,6 @@ def record_turn_credit(
                 "gamma_turn": row.gamma_turn,
                 "constants_version": row.constants_version,
             },
-        )
-    return rows
-
-
-def cases_from_store(store: EpisodicStore) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
-    for row in store.list_index():
-        rows.append(
-            {
-                "case_id": row.get("case_id"),
-                "task_class": row.get("task_class"),
-                "outcome": row.get("outcome"),
-            }
         )
     return rows
 

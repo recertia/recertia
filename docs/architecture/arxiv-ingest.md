@@ -32,7 +32,7 @@ recertia jobs run mine --arxiv-id 2605.22148 --distill-paper --submit \
 Human-artifact mining is unchanged:
 
 ```bash
-recertia jobs run mine --hint "docs/ops/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 ```
 
 ## Distill heuristics (deterministic)

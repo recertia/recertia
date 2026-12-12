@@ -1,9 +1,9 @@
 # Goal packs / migration programs — implementation plan (revised)
 
 Build order after principal review of ADR-0014. Normative:
-[`specifications/goal-packs.md`](specifications/goal-packs.md). Architecture:
-[`architecture/goal-packs.md`](architecture/goal-packs.md). Decision:
-[ADR-0014](adr/0014-goal-packs-as-migration-programs.md) (**accepted**).
+[`specifications/goal-packs.md`](../../specifications/goal-packs.md). Architecture:
+[`architecture/goal-packs.md`](../../architecture/goal-packs.md). Decision:
+[ADR-0014](../../adr/0014-goal-packs-as-migration-programs.md) (**accepted**).
 
 **Public API name:** `/v1/programs` (`MigrationProgram`). Product copy may say “Goal pack”.
 Distinct from Tower `ReplayPack`.

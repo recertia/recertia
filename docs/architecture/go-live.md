@@ -204,7 +204,7 @@ recertia jobs run curator --dry-run
 recertia jobs run practice                 # eligible fail-clusters first
 recertia jobs run practice --one-off "lockfile drift"
 recertia jobs run recertify                # stale certs + revoke drain
-recertia jobs run mine --hint "docs/runbook.md" --submit
+recertia jobs run mine --hint "docs/architecture/operations.md" --submit
 recertia gc --older-than-days 14 --dry-run
 recertia gc --older-than-days 14
 ```
@@ -218,7 +218,7 @@ Prefer containers for anything beyond local demos:
 
 ```bash
 export RECERTIA_EXECUTION_BACKEND=container
-# or: recertia run … --local-exec   # sets backend=local for this process
+# or: recertia run … --local-exec   # per-invocation local backend; does not mutate process env
 ```
 
 See [container-sandbox.md](container-sandbox.md).
@@ -295,3 +295,10 @@ Tabletop incident review: `recertia tabletop <run_id> --restore-from backups/…
 writes the ops log JSON. See [`incident-tabletop.md`](incident-tabletop.md).
 `recertia canary --live` scores planted failures with `RECERTIA_VERIFIER_MODEL_ID`
 and does not update assumption `a4`.
+
+## Packaged API and worker containers
+
+A digest-pinned image and `docker-compose.app.yml` (`api`, `worker`, soak Postgres)
+are documented in [app-containers.md](app-containers.md). Default compose does not
+mount the Docker socket and does not set `RECERTIA_API_ALLOW_LOCAL_EXEC`; the
+console still binds with `--no-proxy-headers`.

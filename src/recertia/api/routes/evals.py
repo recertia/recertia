@@ -67,10 +67,6 @@ def _safe_golden_root(raw: str | None) -> Path:
 def register_evals_routes(app: FastAPI, rs: RouteState) -> None:
     ctx = rs.ctx
     require_metrics = rs.require_metrics
-    _optional_console_user = rs.optional_console_user
-    _resolve_tenant = rs.resolve_tenant
-    _require_library_write = rs.require_library_write
-    _public_user = rs.public_user
 
     @app.post("/v1/evals/runs")
     def evals_runs(

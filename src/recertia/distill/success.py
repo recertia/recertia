@@ -46,9 +46,6 @@ def distill_success(
     Returns ``(draft_or_none, facts, reusability_verdict)``.
     """
 
-    from contracts.run import ReusabilityVerdict as _RV  # local alias unused; type in signature
-
-    del _RV
     prior = prior or load_authoring_prior()
     task_class = state.task.task_class or "repo-chore"
     request = state.task.request or ""

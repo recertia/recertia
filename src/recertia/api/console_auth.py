@@ -27,7 +27,7 @@ from threading import Lock
 from typing import Any, Literal, TypedDict
 from urllib.parse import urlencode
 
-from fastapi import Header, HTTPException, Request
+from fastapi import HTTPException, Request
 
 from recertia.api.auth import validate_tenant_id
 
@@ -745,24 +745,3 @@ def console_session(sessions: SessionStore, request: Request) -> ConsoleUser | N
         return None
     token = request.headers.get("X-Recertia-Session") or request.cookies.get("recertia_session")
     return sessions.parse(token)
-
-
-def require_console_user(
-    request: Request,
-    sessions: SessionStore,
-    *,
-    min_role: Role = "operator",
-    x_recertia_session: str | None = Header(default=None, alias="X-Recertia-Session"),
-    x_recertia_tenant: str | None = Header(default=None, alias="X-Recertia-Tenant"),
-) -> ConsoleUser:
-    del x_recertia_session
-    user = console_session(sessions, request)
-    if user is None:
-        raise HTTPException(status_code=401, detail="console authentication required")
-    if not user.may(min_role):
-        raise HTTPException(status_code=403, detail=f"requires role {min_role}")
-    if x_recertia_tenant:
-        if x_recertia_tenant not in user.tenants:
-            raise HTTPException(status_code=403, detail="tenant not in membership")
-        user = sessions.switch_tenant(user, x_recertia_tenant)
-    return user

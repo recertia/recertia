@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
 from contracts.policy import Policy
 from recertia.errors import ExecutionUnavailable
@@ -184,11 +183,3 @@ class LocalExecutor:
 
 def run_command(request: CommandRequest, *, executor: CommandExecutor) -> CommandResult:
     return executor.run(request)
-
-
-def default_executor_for_tests(workdir: Path | None = None) -> LocalExecutor:
-    del workdir
-    from recertia.settings import load_settings
-
-    settings = load_settings()
-    return LocalExecutor(settings.execution_config(), LocalExecutionCapability(purpose="pytest"))

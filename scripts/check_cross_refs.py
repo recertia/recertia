@@ -19,6 +19,7 @@ SPLIT_DOCS: dict[str, tuple[str, ...]] = {
         "architecture/task-plane.md",
         "architecture/skill-composition.md",
         "architecture/library-lifecycle.md",
+        "architecture/portfolio-measurement.md",
         "architecture/improvement-plane.md",
         "architecture/arxiv-ingest.md",
         "architecture/operations.md",
@@ -26,12 +27,16 @@ SPLIT_DOCS: dict[str, tuple[str, ...]] = {
         "architecture/risk-and-governance.md",
         "architecture/measurement-and-scope.md",
         "architecture/container-sandbox.md",
+        "architecture/app-containers.md",
         "architecture/go-live.md",
         "architecture/openai-compat-gateways.md",
         "architecture/remaining-work.md",
+        "architecture/remaining-work-sr.md",
+        "architecture/remaining-work-rc.md",
         "architecture/incident-tabletop.md",
         "architecture/threat-model-deltas.md",
         "architecture/product-console.md",
+        "architecture/goal-packs.md",
     ),
     "specifications.md": (
         "specifications/core-entities.md",
@@ -41,9 +46,13 @@ SPLIT_DOCS: dict[str, tuple[str, ...]] = {
         "specifications/product-console.md",
         "specifications/openai-compat-gateways.md",
         "specifications/memory-composition-and-criteria.md",
+        "specifications/goal-objects.md",
+        "specifications/goal-packs.md",
         "specifications/failure-isolation-and-fanout.md",
         "specifications/evaluation-improvement-and-governance.md",
         "specifications/library-authoring-and-concurrency.md",
+        "specifications/registered-workspaces.md",
+        "specifications/trajectory-and-replay.md",
     ),
 }
 
@@ -129,6 +138,7 @@ def check(docs_root: Path = DOCS) -> list[str]:
         if not index.exists():
             continue
         text = index.read_text(encoding="utf-8")
+        listed = set(topics)
         for topic in topics:
             if not (docs_root / topic).exists():
                 errors.append(f"docs/{topic}: missing split-document topic")
@@ -136,6 +146,16 @@ def check(docs_root: Path = DOCS) -> list[str]:
                 errors.append(
                     f"docs/{index_name}: missing index link to {topic}"
                 )
+        folder = index_name.removesuffix(".md")
+        on_disk = {
+            f"{folder}/{path.name}"
+            for path in (docs_root / folder).glob("*.md")
+        }
+        extra = sorted(on_disk - listed)
+        if extra:
+            errors.append(
+                f"docs/{index_name}: split index omits {extra}"
+            )
     return errors
 
 
