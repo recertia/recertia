@@ -1,0 +1,12 @@
+{
+  "goal_id": "repair-off-by-one-001",
+  "task_class": "bug-reproduction",
+  "context": "Fix the off-by-one error so the last index is included. The current range excludes the final element.",
+  "desired": [
+    {
+      "id": "includes_last",
+      "kind": "command",
+      "run": "python -c \"from buggy import last_included; assert last_included([1,2,3]) == [1,2,3]\""
+    }
+  ]
+}
