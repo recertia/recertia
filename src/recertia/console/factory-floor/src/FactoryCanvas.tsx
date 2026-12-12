@@ -1,11 +1,32 @@
 // Reconstructed starting version — view-only client (ADR-0012)
 // Camera starts zoomed all the way out. Board raised so it sits under the Factory floor title.
+// Instrumentation wall maximized with larger fonts; station boxes labeled.
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { STATIONS } from "./stations";
 import { paintWall, WALL_W, WALL_H } from "./paint-wall";
+
+function makeLabelTexture(text: string): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, 256, 64);
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 252, 60);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 28px IBM Plex Sans, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 128, 32);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 
 export function FactoryCanvas() {
   const mount = useRef<HTMLDivElement>(null);
@@ -40,7 +61,7 @@ export function FactoryCanvas() {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Back wall / instrumentation board (CanvasTexture)
+    // Back wall / instrumentation board (CanvasTexture) — maximized
     const canvas = document.createElement("canvas");
     canvas.width = WALL_W;
     canvas.height = WALL_H;
@@ -51,15 +72,15 @@ export function FactoryCanvas() {
     texture.colorSpace = THREE.SRGBColorSpace;
 
     const wall = new THREE.Mesh(
-      new THREE.PlaneGeometry(22, 7.9),
+      new THREE.PlaneGeometry(38, 14.8),
       new THREE.MeshBasicMaterial({ map: texture })
     );
-    // Raised so it sits under the Factory floor title when camera is zoomed out
-    wall.position.set(0.4, 11.5, -5.8);
-    wall.rotation.x = -0.06;
+    // Raised and sized to max under the Factory floor title when camera is zoomed out
+    wall.position.set(0.4, 12.5, -5.8);
+    wall.rotation.x = -0.04;
     scene.add(wall);
 
-    // Simple station placeholders (main line)
+    // Simple station placeholders (main line) with labels
     STATIONS.forEach((s, i) => {
       const g = new THREE.Group();
       const body = new THREE.Mesh(
@@ -77,6 +98,16 @@ export function FactoryCanvas() {
       );
       lamp.position.y = 0.9;
       g.add(lamp);
+
+      // Label above the box
+      const labelTex = makeLabelTexture(s.id);
+      const label = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.8, 0.45),
+        new THREE.MeshBasicMaterial({ map: labelTex, transparent: true })
+      );
+      label.position.y = 1.6;
+      g.add(label);
+
       g.position.set(-14.4 + i * 2.2, 0.6, 0);
       scene.add(g);
     });
