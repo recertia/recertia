@@ -1,10 +1,10 @@
-# Recertia Factory Floor (view-only client)
+# Recertia Instrumentation Panel (view-only client)
 
-Three.js + React visualization of the 15-node execution graph.
+2D full-viewport instrumentation board for the 15-node task plane.
 
 - Client of the headless core (ADR-0012). No writes, no 16th node.
-- Starting camera is fully zoomed out.
-- Instrumentation board text is painted on the high-res CanvasTexture (pixel-aligned with card graphics). Floor is framed lower in the viewport.
+- Pure React + CSS. No Three.js, no factory floor.
+- Entire viewport is the board. Cards show all sample metrics.
 - Sample metrics are non-live.
 
 ## Run locally
@@ -16,5 +16,3 @@ npm run dev
 ```
 
 Requires Node. Open the URL Vite prints (default http://localhost:5173).
-
-This directory is self-contained: the source (`FactoryCanvas.tsx`, `stations.ts`, `paint-wall.ts`) lives under `src/` alongside the Vite/React entry point.
