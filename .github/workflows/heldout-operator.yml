@@ -21,8 +21,9 @@ name: heldout-operator
 # Until then this workflow:
 #   - references NO secret and NO deployment environment (proposal items 8-10),
 #   - has stub steps that exit 1 for fetch, decrypt, and the audit-store sink (both jobs),
-#   - depends on the manifest evals/heldout/heldout-repo-chore-v1.manifest.json and
-#     verify_heldout_tree (not on main yet; the runner fails closed with loader_unavailable).
+#   - depends on the public manifest evals/heldout/heldout-repo-chore-v1.manifest.json
+#     (not in the tree yet; only heldout-manifest.schema.json is committed) and
+#     verify_heldout_tree (on main; loader_unavailable still applies if the import fails).
 # TODO(REC-022): `environment: heldout-operator` is added to BOTH jobs in the same
 # change that adds the secrets, and only after the owner creates that environment with main-only
 # deployment branches. Referencing it earlier would auto-create it without protection rules.
