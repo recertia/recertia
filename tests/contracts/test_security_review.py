@@ -36,7 +36,29 @@ def test_json_report_round_trip(tmp_path: Path) -> None:
     assert payload["ok"] is True
     assert payload["summary"]["high"] == 0
     assert payload["summary"]["controls_failed"] == 0
-    assert payload["summary"]["controls_total"] >= 1
+    assert payload["summary"]["controls_total"] == 20
+    assert {c["id"] for c in payload["controls"]} == {
+        "container-no-new-privileges",
+        "container-cap-drop-all",
+        "container-network-none",
+        "container-no-root",
+        "local-exec-capability",
+        "api-local-fail-closed",
+        "assertion-sandbox",
+        "api-key-pbkdf2",
+        "hygiene-refuse-store",
+        "t3-import-boundary",
+        "console-auth-default-off",
+        "fetch-https-no-redirect",
+        "no-legacy-key-scan",
+        "promote-requires-scope",
+        "no-execution-backend-env-write",
+        "run-event-log-tenant-path",
+        "policy-decision-point-referenced",
+        "api-umask-077",
+        "cookie-post-origin-check",
+        "oidc-authorize-nonce",
+    }
 
 
 def test_flags_eval_and_pickle(tmp_path: Path) -> None:

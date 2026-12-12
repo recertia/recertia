@@ -123,6 +123,20 @@ def test_workflow_glob_covers_every_workflow() -> None:
 
 
 @pytest.mark.parametrize(
+    ("workflow", "jobs"),
+    (
+        ("nightly.yml", ["alert", "import-all"]),
+        ("heldout-operator.yml", ["evaluate", "log-scan"]),
+        ("env-guard.yml", ["env-file-guard"]),
+    ),
+)
+def test_named_workflows_have_an_exact_job_set(workflow: str, jobs: list[str]) -> None:
+    """ci.yml and weekly-ops.yml already pin their job maps; close the remaining three."""
+
+    assert sorted(_load(REPO / ".github/workflows" / workflow)["jobs"]) == jobs
+
+
+@pytest.mark.parametrize(
     "workflow",
     ("nightly.yml", "ci.yml"),
 )
