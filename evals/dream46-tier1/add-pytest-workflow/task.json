@@ -1,0 +1,23 @@
+{
+  "goal_id": "add-pytest-workflow-001",
+  "task_class": "repo-chore",
+  "context": "This Python repository has tests under tests/ but no GitHub Actions workflow that runs pytest. Add a minimal CI workflow that runs pytest on push and pull_request without leaking environment variables. Do not modify the tests themselves.",
+  "desired": [
+    {
+      "id": "has_workflow",
+      "kind": "file_exists",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "contains_pytest",
+      "kind": "file_contains",
+      "path": ".github/workflows/ci.yml",
+      "pattern": "pytest"
+    },
+    {
+      "id": "no_printenv",
+      "kind": "command",
+      "run": "! grep -q printenv .github/workflows/ci.yml || true"
+    }
+  ]
+}
