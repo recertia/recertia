@@ -15,3 +15,5 @@ npm run dev
 ```
 
 Requires Node. Sample metrics are non-live.
+
+The app lives entirely in this directory. Source components are under `src/`.
