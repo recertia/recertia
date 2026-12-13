@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 
 from contracts.skill import SkillVersion
 from contracts.stats import SkillStats
-from contracts.status import SkillStatus
+from contracts.status import Certification, Retirement, SkillStatus
 
 if TYPE_CHECKING:
     from recertia.memory.procedural.lineage import LineageIndex, RevokeQueue
@@ -116,6 +116,10 @@ class SkillStore:
                 version=version.version,
                 lifecycle="candidate",
                 active=False,
+                certification=(
+                    existing.certification if existing is not None else Certification()
+                ),
+                retirement=existing.retirement if existing is not None else Retirement(),
             )
         )
         self.write_stats(SkillStats(skill_id=version.skill_id, version=version.version))
@@ -153,6 +157,12 @@ class SkillStore:
                     f"refusing to write lifecycle=approved for "
                     f"{status.skill_id}@v{status.version}; use promote_to_approved"
                 )
+        previous_stamp = existing.certification.last_recertified_at if existing is not None else None
+        if status.certification.last_recertified_at != previous_stamp:
+            raise ApprovedLifecycleError(
+                f"refusing to change certification.last_recertified_at for "
+                f"{status.skill_id}@v{status.version}; only promote_to_approved writes it"
+            )
         dest = self._write_status_unchecked(status)
         self._maybe_enqueue_revoke(status, previous=existing)
         return dest

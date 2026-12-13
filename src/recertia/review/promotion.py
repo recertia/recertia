@@ -373,9 +373,14 @@ def predecessor_versions(store: SkillStore, version: SkillVersion) -> list[Skill
 def _was_approved(status: SkillStatus) -> bool:
     """Approved now, or approved before and since moved to another lifecycle.
 
-    Promotion is the only writer of ``certification.last_recertified_at``, and the later
-    transitions (bench, quarantine, needs_recert, deprecate, restore) keep it. Lifecycle alone
-    cannot tell these apart from a never-approved version swept into ``needs_recert``.
+    Promotion is the only writer of ``certification.last_recertified_at`` through the store
+    API: ``write_status`` refuses to add, change or clear it, and ``write_candidate`` keeps the
+    existing certification. The later transitions (bench, quarantine, needs_recert, deprecate,
+    restore) keep it. Lifecycle alone cannot tell these apart from a never-approved version
+    swept into ``needs_recert``.
+
+    Trust assumption: direct edits to ``status.json`` on disk bypass the store API and are out
+    of scope; whoever can write the store files directly is already trusted.
     """
 
     return status.lifecycle == "approved" or status.certification.last_recertified_at is not None

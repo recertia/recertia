@@ -411,3 +411,87 @@ def test_review_gate_runs_under_each_distinct_predecessor_criteria(tmp_path: Pat
     _review(tmp_path, store, gate).decide(candidate, run_id="r")
     seen = [[c.id for c in criteria] for criteria in gate.judged]
     assert seen == [["exists", "other"], ["exists"], ["exists", "marker"]]
+
+
+def _bench_and_restore(store: SkillStore) -> None:
+    from recertia.review.lifecycle import restore_benched
+
+    _move(store, 1, "benched")
+    restore_benched(store, "evolving", 1)
+
+
+def test_resaving_a_restored_version_keeps_it_as_the_baseline(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    _bench_and_restore(store)
+    store.write_candidate(_skill(1, [_EXISTS, _MARKER]))
+    restored = store.get_status("evolving", 1)
+    assert restored.lifecycle == "candidate"
+    assert restored.certification.last_recertified_at is not None
+    assert [v.version for v in predecessor_versions(store, _skill(2, [_EXISTS]))] == [1]
+    store.write_candidate(_skill(2, [_EXISTS]))
+    with pytest.raises(PromotionError) as exc:
+        _promote(store, tmp_path, 2, _golden(tmp_path / "golden" / "v2"), "runs2")
+    assert exc.value.refusal_kind == REFUSAL_PREDECESSOR
+    assert store.get_status("evolving", 2).lifecycle == "candidate"
+
+
+def test_review_flags_candidate_after_restored_baseline_is_resaved(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    _bench_and_restore(store)
+    store.write_candidate(_skill(1, [_EXISTS, _MARKER]))
+    decision = _review(tmp_path, store, _PassingGate()).decide(_skill(2, [_EXISTS]), run_id="r")
+    assert decision.outcome == "rejected"
+    assert decision.note is not None and "criteria_weakened" in decision.note
+
+
+def test_write_candidate_on_a_new_version_leaves_no_certification_stamp(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    store.write_candidate(_skill(1, [_EXISTS]))
+    assert store.get_status("evolving", 1).certification.last_recertified_at is None
+
+
+def test_store_refuses_to_set_the_certification_stamp_on_a_never_approved_version(
+    tmp_path: Path,
+) -> None:
+    from recertia.memory.procedural.store import ApprovedLifecycleError
+
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    store.write_candidate(_skill(2, [_EXISTS]))
+    status = store.get_status("evolving", 2)
+    stamped = status.model_copy(
+        update={"certification": status.certification.model_copy(update={"last_recertified_at": _NOW})}
+    )
+    with pytest.raises(ApprovedLifecycleError):
+        store.write_status(stamped)
+    assert store.get_status("evolving", 2).certification.last_recertified_at is None
+    assert [v.version for v in predecessor_versions(store, _skill(3, [_EXISTS]))] == [1]
+
+
+def test_store_refuses_to_clear_or_change_the_certification_stamp(tmp_path: Path) -> None:
+    from recertia.memory.procedural.store import ApprovedLifecycleError
+
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    status = store.get_status("evolving", 1)
+    for changed in (None, _NOW.replace(year=2025)):
+        update = status.certification.model_copy(update={"last_recertified_at": changed})
+        with pytest.raises(ApprovedLifecycleError):
+            store.write_status(status.model_copy(update={"certification": update}))
+    assert store.get_status("evolving", 1).certification == status.certification
+
+
+def test_lifecycle_transitions_keep_working_with_the_stamp_guard(tmp_path: Path) -> None:
+    from recertia.review.shadow import enter_shadow
+
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    stamp = store.get_status("evolving", 1).certification.last_recertified_at
+    for state in _LEFT_APPROVED:
+        _move(store, 1, state)
+        assert store.get_status("evolving", 1).certification.last_recertified_at == stamp
+    _bench_and_restore(store)
+    enter_shadow(store, "evolving", 1)
+    assert store.get_status("evolving", 1).certification.last_recertified_at == stamp
