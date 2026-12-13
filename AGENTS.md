@@ -62,3 +62,4 @@ files under a gitignored `.recertia/` dir; no external database is required for 
   (uvicorn default port 8000; interactive docs at `/docs`). Endpoints under `/v1/*` require an
   `X-API-Key` header. Issue a key that writes to the same root the server uses
   (`.recertia/api_keys.sqlite`): `recertia keys issue --tenant demo --scopes runs,metrics --actor dev`.
+- Factory floor (view-only, not `/console`): `cd src/recertia/console/factory-floor && npm install && npm run dev`.
