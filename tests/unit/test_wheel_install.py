@@ -86,7 +86,9 @@ def _record(wheel: Path) -> dict[str, str]:
 def _copy_build_inputs(base: Path) -> Path:
     src = base / "src"
     src.mkdir()
-    ignore = shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info", "build")
+    ignore = shutil.ignore_patterns(
+        "__pycache__", "*.pyc", "*.egg-info", "build", "node_modules", "dist", ".vite"
+    )
     optional = [name for name in _OPTIONAL_BUILD_INPUTS if (_REPO / name).exists()]
     for name in (*_BUILD_INPUTS, *optional):
         item = _REPO / name
@@ -232,6 +234,26 @@ def test_console_is_served_from_an_installed_wheel(
         """,
     )
     assert out.endswith("console-ok"), out
+
+
+def test_wheel_includes_factory_floor_client_sources(built_wheel: Path) -> None:
+    """#397 packages the view-only factory client; npm output must not leak in."""
+
+    record = _record(built_wheel)
+    for name in (
+        "recertia/console/factory-floor/package.json",
+        "recertia/console/factory-floor/src/FactoryCanvas.tsx",
+        "recertia/console/factory-floor/src/paint-wall.ts",
+        "recertia/console/factory-floor/src/stations.ts",
+        "recertia/console/factory/FactoryCanvas.tsx",
+    ):
+        assert name in record, name
+    leaked = [
+        path
+        for path in record
+        if "/node_modules/" in path or "/.vite/" in path or path.endswith("/dist/")
+    ]
+    assert leaked == []
 
 
 def test_console_static_in_wheel_record_is_exactly_the_four_files(built_wheel: Path) -> None:
