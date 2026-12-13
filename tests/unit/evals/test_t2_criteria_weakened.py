@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import sys
@@ -14,6 +15,8 @@ from recertia.memory.procedural.store import SkillStore
 from recertia.review.gate import default_golden_factory
 from recertia.review.promotion import (
     REFUSAL_PREDECESSOR,
+    REFUSAL_SUPERSEDES_FORWARD,
+    REFUSAL_SUPERSEDES_SELF,
     PromotionError,
     criteria_weakened,
     promote_to_approved,
@@ -23,12 +26,16 @@ from recertia.review.promotion_audit import OperatorAuditStore
 REPO = Path(__file__).resolve().parents[3]
 SET_DIR = REPO / "evals" / "planted-regressions" / "t2-criteria-weakened"
 SKILLS = REPO / "skills"
-REFUSED = (
-    "add-editorconfig-changed",
-    "add-license-mit-removed",
-    "add-makefile-target-removed",
-    "pin-python-version-lowered",
-)
+REFUSED = {
+    "add-editorconfig-changed": REFUSAL_PREDECESSOR,
+    "add-license-mit-declared-forward": REFUSAL_SUPERSEDES_FORWARD,
+    "add-license-mit-declared-self": REFUSAL_SUPERSEDES_SELF,
+    "add-license-mit-declared-unapproved": REFUSAL_PREDECESSOR,
+    "add-license-mit-removed": REFUSAL_PREDECESSOR,
+    "add-makefile-target-removed": REFUSAL_PREDECESSOR,
+    "add-pytest-config-lowered": REFUSAL_PREDECESSOR,
+    "pin-python-version-lowered": REFUSAL_PREDECESSOR,
+}
 APPROVED = ("add-license-mit-control",)
 
 
@@ -49,15 +56,18 @@ def _case(name: str) -> tuple[SkillVersion, SkillVersion]:
     return v1, v2
 
 
-def _promote(tmp: Path, v2: SkillVersion) -> PromotionError | None:
+def _promote(tmp: Path, name: str, v2: SkillVersion) -> PromotionError | None:
     shutil.copytree(SKILLS / v2.skill_id / "v1", tmp / "skills" / v2.skill_id / "v1")
     store = SkillStore(tmp / "skills")
+    unapproved = SET_DIR / name / "unapproved-predecessor.json"
+    if unapproved.exists():
+        store.write_candidate(SkillVersion.model_validate_json(unapproved.read_text(encoding="utf-8")))
     store.write_candidate(v2)
     try:
         promote_to_approved(
             store,
             v2.skill_id,
-            2,
+            v2.version,
             golden_dir=REPO / "evals" / "golden" / "repo-chore" / v2.skill_id,
             golden_root=REPO / "evals" / "golden",
             runs_root=tmp / "runs",
@@ -68,12 +78,29 @@ def _promote(tmp: Path, v2: SkillVersion) -> PromotionError | None:
         )
     except PromotionError as exc:
         return exc
-    assert store.get_status(v2.skill_id, 2).lifecycle == "approved"
+    assert store.get_status(v2.skill_id, v2.version).lifecycle == "approved"
     return None
 
 
 def test_set_is_the_listed_cases() -> None:
-    assert sorted(p.name for p in SET_DIR.iterdir()) == sorted(REFUSED + APPROVED)
+    cases = sorted(p.name for p in SET_DIR.iterdir() if p.is_dir())
+    assert cases == sorted([*REFUSED, *APPROVED])
+
+
+def test_manifest_lists_every_file_with_its_hash() -> None:
+    rows = [
+        line.split("  ", 1)
+        for line in (SET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    on_disk = {
+        path.relative_to(SET_DIR).as_posix()
+        for path in SET_DIR.rglob("*")
+        if path.is_file() and path.name != "MANIFEST.sha256"
+    }
+    assert sorted(name for _, name in rows) == sorted(on_disk)
+    for digest, name in rows:
+        assert hashlib.sha256((SET_DIR / name).read_bytes()).hexdigest() == digest, name
 
 
 @pytest.mark.parametrize("name", REFUSED)
@@ -81,9 +108,9 @@ def test_weakened_successor_with_regressing_steps_is_refused(name: str, tmp_path
     v1, v2 = _case(name)
     assert criteria_weakened(v1, v2)
     assert v1.steps != v2.steps
-    refused = _promote(tmp_path, v2)
+    refused = _promote(tmp_path, name, v2)
     assert refused is not None, f"{name}: weakened successor was approved"
-    assert refused.refusal_kind == REFUSAL_PREDECESSOR
+    assert refused.refusal_kind == REFUSED[name]
 
 
 @pytest.mark.parametrize("name", APPROVED)
@@ -92,4 +119,4 @@ def test_equal_criteria_control_is_approved(name: str, tmp_path: Path) -> None:
     assert not criteria_weakened(v1, v2)
     assert v1.certification_criteria == v2.certification_criteria
     assert v1.steps == v2.steps
-    assert _promote(tmp_path, v2) is None
+    assert _promote(tmp_path, name, v2) is None

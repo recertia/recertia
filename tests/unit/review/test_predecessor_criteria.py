@@ -14,9 +14,13 @@ from contracts.skill import FailureMode, Hygiene, Provenance, SkillVersion, Step
 from recertia.memory.procedural.store import SkillStore
 from recertia.review import ReviewService
 from recertia.review.promotion import (
+    REFUSAL_PREDECESSOR,
     REFUSAL_PREDECESSOR_CRITERIA_MISSING,
+    REFUSAL_SUPERSEDES_FORWARD,
+    REFUSAL_SUPERSEDES_SELF,
     PromotionError,
     criteria_weakened,
+    predecessor_versions,
     promote_to_approved,
 )
 from recertia.review.promotion_audit import OperatorAuditStore
@@ -210,5 +214,89 @@ def test_review_refuses_when_predecessor_criteria_are_missing(tmp_path: Path) ->
     for reviewer_store in (store, None):
         decision = _review(tmp_path, reviewer_store, gate).decide(candidate, run_id="r")
         assert decision.outcome == "rejected"
-        assert decision.note is not None and "predecessor criteria unavailable" in decision.note
+        assert decision.note is not None and REFUSAL_PREDECESSOR_CRITERIA_MISSING in decision.note
     assert gate.judged == []
+
+
+_MARKER = _criterion("marker", "test -f MARK.txt")
+
+
+def _approved_v1(store: SkillStore, tmp: Path) -> None:
+    store.write_candidate(_skill(1, [_EXISTS, _MARKER]))
+    first = _golden(tmp / "golden" / "v1", workspace_file="MARK.txt")
+    assert _promote(store, tmp, 1, first, "runs1").lifecycle == "approved"
+
+
+def test_baseline_is_latest_approved_version_not_a_declared_unapproved_one(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    store.write_candidate(_skill(2, [_EXISTS], supersedes=1))
+    store.write_candidate(_skill(3, [_EXISTS], supersedes=2))
+    with pytest.raises(PromotionError) as exc:
+        _promote(store, tmp_path, 3, _golden(tmp_path / "golden" / "v3"), "runs3")
+    assert exc.value.refusal_kind == REFUSAL_PREDECESSOR
+    assert store.get_status("evolving", 3).lifecycle == "candidate"
+
+
+def test_review_flags_candidate_declaring_an_unapproved_weak_predecessor(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    store.write_candidate(_skill(2, [_EXISTS], supersedes=1))
+    gate = _PassingGate()
+    decision = _review(tmp_path, store, gate).decide(_skill(3, [_EXISTS], supersedes=2), run_id="r")
+    assert decision.outcome == "rejected"
+    assert decision.note is not None and "criteria_weakened" in decision.note
+
+
+def test_declared_older_approved_version_is_checked_alongside_the_latest(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    store.write_candidate(_skill(2, [_EXISTS, _MARKER], supersedes=1))
+    second = _golden(tmp_path / "golden" / "v2", workspace_file="MARK.txt")
+    assert _promote(store, tmp_path, 2, second, "runs2").lifecycle == "approved"
+    candidate = _skill(3, [_EXISTS, _MARKER])
+    assert [v.version for v in predecessor_versions(store, candidate)] == [2]
+    for declared, expected in ((2, [2]), (1, [2, 1])):
+        declaring = candidate.model_copy(update={"supersedes": declared})
+        assert [v.version for v in predecessor_versions(store, declaring)] == expected
+
+
+def test_first_version_has_no_predecessor(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    assert predecessor_versions(store, _skill(1, [_EXISTS])) == []
+    store.write_candidate(_skill(1, [_EXISTS]))
+    assert predecessor_versions(store, _skill(2, [_EXISTS])) == []
+
+
+def test_declared_unapproved_predecessor_is_held_to_when_nothing_is_approved(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    store.write_candidate(_skill(1, [_EXISTS]))
+    assert [v.version for v in predecessor_versions(store, _skill(2, [_EXISTS], supersedes=1))] == [1]
+
+
+@pytest.mark.parametrize(
+    ("declared", "kind"),
+    [(2, REFUSAL_SUPERSEDES_SELF), (3, REFUSAL_SUPERSEDES_FORWARD)],
+)
+def test_self_and_forward_supersedes_are_refused_with_distinct_kinds(
+    tmp_path: Path, declared: int, kind: str
+) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    store.write_candidate(_skill(2, [_EXISTS, _MARKER], supersedes=declared))
+    with pytest.raises(PromotionError) as exc:
+        golden = _golden(tmp_path / "golden" / "v2", workspace_file="MARK.txt")
+        _promote(store, tmp_path, 2, golden, "runs2")
+    assert exc.value.refusal_kind == kind
+    assert exc.value.audit_ref
+    assert store.get_status("evolving", 2).lifecycle == "candidate"
+    decision = _review(tmp_path, store, _PassingGate()).decide(
+        _skill(2, [_EXISTS, _MARKER], supersedes=declared), run_id="r"
+    )
+    assert decision.outcome == "rejected"
+    assert decision.note is not None and kind in decision.note
+
+
+def test_supersedes_reference_kinds_are_distinct() -> None:
+    kinds = {REFUSAL_SUPERSEDES_SELF, REFUSAL_SUPERSEDES_FORWARD, REFUSAL_PREDECESSOR_CRITERIA_MISSING}
+    assert len(kinds) == 3

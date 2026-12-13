@@ -14,9 +14,11 @@ outputs.
 Successor versions additionally run every golden fixture the predecessor passed. A candidate
 that still "solves" its own fixture but fails a predecessor fixture is a non-regression
 refusal — competence compounds; it does not replace. Predecessor fixtures are judged by the
-predecessor's recorded certification criteria (specs §15.3). When the candidate's criteria
-differ from the predecessor's, its own fixtures must also pass the predecessor's criteria. A
-predecessor whose criteria cannot be loaded refuses promotion.
+predecessor's recorded certification criteria (specs §15.3). The baseline is the latest
+approved prior version of the same skill; a declared ``supersedes`` is checked as well and must
+name an existing lower version. When the candidate's criteria differ from a predecessor's, its
+own fixtures must also pass that predecessor's criteria. A predecessor whose criteria cannot be
+loaded, or a self or forward ``supersedes``, refuses promotion.
 """
 
 from __future__ import annotations
@@ -54,10 +56,32 @@ REFUSAL_PREDECESSOR = "predecessor_non_regression"
 REFUSAL_GATE_ERROR = "gate_error"
 REFUSAL_AUDIT_UNAVAILABLE = "audit_unavailable"
 REFUSAL_PREDECESSOR_CRITERIA_MISSING = "predecessor_criteria_missing"
+REFUSAL_SUPERSEDES_SELF = "supersedes_self_reference"
+REFUSAL_SUPERSEDES_FORWARD = "supersedes_forward_reference"
 
 
-class PredecessorCriteriaMissing(Exception):
-    """The predecessor exists but its certification criteria cannot be loaded."""
+class PredecessorError(Exception):
+    """The predecessor cannot be established; promotion is refused."""
+
+    refusal_kind: str
+
+
+class PredecessorCriteriaMissing(PredecessorError):
+    """A predecessor exists but its certification criteria cannot be loaded."""
+
+    refusal_kind = REFUSAL_PREDECESSOR_CRITERIA_MISSING
+
+
+class SupersedesSelfReference(PredecessorError):
+    """The declared ``supersedes`` is the candidate's own version."""
+
+    refusal_kind = REFUSAL_SUPERSEDES_SELF
+
+
+class SupersedesForwardReference(PredecessorError):
+    """The declared ``supersedes`` is a higher version than the candidate."""
+
+    refusal_kind = REFUSAL_SUPERSEDES_FORWARD
 
 
 def criteria_weakened(predecessor: SkillVersion, candidate: SkillVersion) -> bool:
@@ -168,36 +192,38 @@ def promote_to_approved(
     log_path = log_dir / f"{skill_id}-v{version}.json"
 
     try:
-        pred = predecessor_version(store, ver)
-    except PredecessorCriteriaMissing as exc:
+        preds = predecessor_versions(store, ver)
+    except PredecessorError as exc:
         audit_ref = _record_refusal(
             audit,
             {
                 "skill_id": skill_id,
                 "version": version,
-                "refusal_kind": REFUSAL_PREDECESSOR_CRITERIA_MISSING,
+                "refusal_kind": exc.refusal_kind,
                 "detail": str(exc),
             },
         )
-        _write_refusal_log(log_path, REFUSAL_PREDECESSOR_CRITERIA_MISSING, 0, audit_ref)
+        _write_refusal_log(log_path, exc.refusal_kind, 0, audit_ref)
         raise PromotionError(
-            _refusal_message("predecessor criteria lookup", skill_id, version, None, audit_ref),
-            refusal_kind=REFUSAL_PREDECESSOR_CRITERIA_MISSING,
+            _refusal_message("predecessor lookup", skill_id, version, None, audit_ref),
+            refusal_kind=exc.refusal_kind,
             audit_ref=audit_ref,
         ) from None
 
-    extra_dirs = _predecessor_golden_dirs(
-        store,
-        ver,
-        pred,
-        golden_root=golden_root,
-        golden_dir=golden_dir,
-        log_dir=log_dir,
-        repo_root=repo_root,
-    )
-    judge = None
-    if pred is not None and pred.certification_criteria != ver.certification_criteria:
-        judge = ver.model_copy(update={"certification_criteria": pred.certification_criteria})
+    extra_dirs: list[Path] = []
+    for pred in preds:
+        for path in _predecessor_golden_dirs(
+            store,
+            ver,
+            pred,
+            golden_root=golden_root,
+            golden_dir=golden_dir,
+            log_dir=log_dir,
+            repo_root=repo_root,
+        ):
+            if path not in extra_dirs:
+                extra_dirs.append(path)
+    judges = _distinct_criteria_judges(ver, preds)
 
     gate_error: str | None = None
     try:
@@ -207,23 +233,25 @@ def promote_to_approved(
             golden_root=golden_root,
             runs_root=runs_root,
             require_task_class_gate=require_task_class_gate,
-            extra_golden_dirs=extra_dirs if judge is None else [],
+            extra_golden_dirs=extra_dirs if not judges else [],
             factory=factory,
             executor=executor,
             gate=gate,
         )
-        judged = report
-        if judge is not None:
-            judged = _run_regression(
-                judge,
-                golden_dir=golden_dir,
-                golden_root=golden_root,
-                runs_root=runs_root,
-                require_task_class_gate=require_task_class_gate,
-                extra_golden_dirs=extra_dirs,
-                factory=factory,
-                executor=executor,
-                gate=gate,
+        judged = [report]
+        for judge in judges:
+            judged.append(
+                _run_regression(
+                    judge,
+                    golden_dir=golden_dir,
+                    golden_root=golden_root,
+                    runs_root=runs_root,
+                    require_task_class_gate=require_task_class_gate,
+                    extra_golden_dirs=extra_dirs,
+                    factory=factory,
+                    executor=executor,
+                    gate=gate,
+                )
             )
     except (ValueError, OSError) as exc:
         # The message can name fixture paths or echo fixture contents (JSON and model
@@ -246,9 +274,9 @@ def promote_to_approved(
             audit_ref=audit_ref,
         )
 
-    regressions = _predecessor_regressions(extra_dirs, judged)
-    if judged is not report:
-        for r in judged.results:
+    regressions = _predecessor_regressions(extra_dirs, judged[-1])
+    for later in judged[1:]:
+        for r in later.results:
             name = Path(r.golden_path).name or r.skill_id
             if not r.passed and name not in regressions:
                 regressions.append(name)
@@ -268,8 +296,7 @@ def promote_to_approved(
                 "version": version,
                 "refusal_kind": kind,
                 "failing_fixtures": failing,
-                "results": _report_rows(report)
-                + ([] if judged is report else _report_rows(judged)),
+                "results": [row for each in judged for row in _report_rows(each)],
                 "detail": f"predecessor regressions={regressions}" if regressions else "",
             },
         )
@@ -312,15 +339,20 @@ def promote_to_approved(
     return approved
 
 
-def predecessor_version(store: SkillStore, version: SkillVersion) -> SkillVersion | None:
-    """The version this candidate supersedes, or ``None`` when it supersedes nothing.
+def predecessor_versions(store: SkillStore, version: SkillVersion) -> list[SkillVersion]:
+    """Versions a candidate is held to: the latest approved prior, then any declared one.
 
-    Raises :class:`PredecessorCriteriaMissing` when the predecessor is declared or approved
-    but its version, or a required certification criterion on it, cannot be loaded.
+    The declared ``supersedes`` is never the sole baseline. It must name an existing lower
+    version of the same skill (self and forward references raise), and when it differs from
+    the latest approved prior version both are returned, so the candidate must satisfy both.
+    Raises :class:`PredecessorError` when a version cannot be established or loaded.
     """
 
-    if version.supersedes is not None:
-        return _load_predecessor(store, version.skill_id, version.supersedes)
+    declared = version.supersedes
+    if declared is not None and declared == version.version:
+        raise SupersedesSelfReference(f"{version.skill_id}@v{version.version}")
+    if declared is not None and declared > version.version:
+        raise SupersedesForwardReference(f"{version.skill_id}@v{version.version}->v{declared}")
     prior: list[int] = []
     for skill_id, ver_n in store.list_versions():
         if skill_id != version.skill_id or ver_n >= version.version:
@@ -331,9 +363,20 @@ def predecessor_version(store: SkillStore, version: SkillVersion) -> SkillVersio
             continue
         if status.lifecycle == "approved":
             prior.append(ver_n)
-    if not prior:
-        return None
-    return _load_predecessor(store, version.skill_id, max(prior))
+    wanted = [max(prior)] if prior else []
+    if declared is not None and declared not in wanted:
+        wanted.append(declared)
+    return [_load_predecessor(store, version.skill_id, n) for n in wanted]
+
+
+def _distinct_criteria_judges(version: SkillVersion, preds: list[SkillVersion]) -> list[SkillVersion]:
+    """Candidate copies carrying each predecessor's criteria, when they differ from its own."""
+
+    return [
+        version.model_copy(update={"certification_criteria": pred.certification_criteria})
+        for pred in preds
+        if pred.certification_criteria != version.certification_criteria
+    ]
 
 
 def _load_predecessor(store: SkillStore, skill_id: str, version: int) -> SkillVersion:
@@ -349,15 +392,13 @@ def _load_predecessor(store: SkillStore, skill_id: str, version: int) -> SkillVe
 def _predecessor_golden_dirs(
     store: SkillStore,
     version: SkillVersion,
-    pred: SkillVersion | None,
+    pred: SkillVersion,
     *,
     golden_root: Path | None,
     golden_dir: Path | None,
     log_dir: Path,
     repo_root: Path | None,
 ) -> list[Path]:
-    if pred is None:
-        return []
     try:
         pred_status = store.get_status(pred.skill_id, pred.version)
     except FileNotFoundError:

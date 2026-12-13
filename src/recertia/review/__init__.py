@@ -92,35 +92,37 @@ class ReviewService:
             )
         from recertia.review.promotion import (
             PredecessorCriteriaMissing,
+            PredecessorError,
             criteria_weakened,
-            predecessor_version,
+            predecessor_versions,
         )
 
         try:
             if self.store is not None:
-                predecessor = predecessor_version(self.store, version)
+                predecessors = predecessor_versions(self.store, version)
             elif version.supersedes is not None:
                 raise PredecessorCriteriaMissing("no skill store to load the predecessor from")
             else:
-                predecessor = None
-        except PredecessorCriteriaMissing:
+                predecessors = []
+        except PredecessorError as exc:
             return self._write_decision(
                 version,
                 run_id=run_id,
                 outcome="rejected",
                 reviewer=reviewer,
-                note="predecessor criteria unavailable; regression gate cannot run",
+                note=f"{exc.refusal_kind}: regression gate cannot run",
             )
         report = self._run_gate(version)
         golden_ref = str(
             self.decisions_dir / f"{version.skill_id}-v{version.version}-golden.json"
         )
         report.write(Path(golden_ref))
-        if (
-            predecessor is not None
-            and report.all_passed
-            and predecessor.certification_criteria != version.certification_criteria
-        ):
+        for predecessor in predecessors:
+            if (
+                not report.all_passed
+                or predecessor.certification_criteria == version.certification_criteria
+            ):
+                continue
             report = self._run_gate(
                 version.model_copy(
                     update={"certification_criteria": predecessor.certification_criteria}
@@ -128,7 +130,7 @@ class ReviewService:
             )
             golden_ref = str(
                 self.decisions_dir
-                / f"{version.skill_id}-v{version.version}-predecessor-criteria-golden.json"
+                / f"{version.skill_id}-v{version.version}-v{predecessor.version}-criteria-golden.json"
             )
             report.write(Path(golden_ref))
         if not report.results or not report.all_passed:
@@ -141,7 +143,7 @@ class ReviewService:
                 golden_report_ref=golden_ref,
             )
 
-        if predecessor is not None and criteria_weakened(predecessor, version):
+        if any(criteria_weakened(predecessor, version) for predecessor in predecessors):
             return self._write_decision(
                 version,
                 run_id=run_id,
