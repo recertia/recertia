@@ -2545,6 +2545,17 @@ quota and identity, not necessarily self-serve key minting.
 - Quota snapshot per tenant (existing `QuotaStore`).
 - Deep links to incident tabletop and production-readiness docs.
 
+### 3.4 Factory floor (view-only)
+
+Shipped in-tree as [`src/recertia/console/factory-floor/`](../src/recertia/console/factory-floor).
+Vite + React + Three. It is a client of the headless core (ADR-0012): no writes, no 16th
+node, sample metrics only. It is **not** the `/console` static SPA
+([`src/recertia/console/static/`](../src/recertia/console/static)). Start it with
+`npm install` and `npm run dev` in that directory.
+
+A reconstructed starting sketch also lives at
+[`src/recertia/console/factory/`](../src/recertia/console/factory) (no Vite scaffold).
+
 ## 4. Backend shape
 
 ### 4.1 Sync vs async runs
@@ -2624,16 +2635,17 @@ single tenant.
 
 ```text
 src/recertia/
-  api/                 # existing FastAPI; grows console routes
-  api/console_auth.py  # OIDC session helpers (C3)
-  workers/             # async run worker (C2)
-  proposals/           # durable proposal store (C1)
-console/               # frontend package (C0+) — SPA or SSR
-  # framework choice is an implementation detail
+  api/                      # existing FastAPI; grows console routes
+  api/console_auth.py       # OIDC session helpers (C3)
+  workers/                  # async run worker (C2)
+  proposals/                # durable proposal store (C1)
+  console/static/           # packaged `/console` SPA (four files)
+  console/factory-floor/    # view-only Vite+Three client (#397); not `/console`
 ```
 
-The frontend MAY live in-repo under `console/` or in a sibling package; contracts and `/v1`
-schemas remain the integration boundary (ADR-0009).
+The original target put a frontend package at repo-root `console/`. #397 landed under
+`src/recertia/console/factory-floor/` instead. Contracts and `/v1` schemas remain the
+integration boundary (ADR-0009).
 
 <a id="ch-architecture-goal-packs"></a>
 
