@@ -12,7 +12,10 @@ docker/app.env
 # workspace snapshots) — never checked in, per M0's own default of a repo-local .recertia/ dir.
 .recertia/
 
-
+# Factory-floor Vite client (ADR-0012 view-only). `npm install` / `vite build` stay local.
+src/recertia/console/factory-floor/node_modules/
+src/recertia/console/factory-floor/dist/
+src/recertia/console/factory-floor/.vite/
 
 # Runtime flock files from HashChainLedger, created beside each ledger.jsonl.
 *.jsonl.lock

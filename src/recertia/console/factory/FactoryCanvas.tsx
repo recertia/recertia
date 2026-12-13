@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { STATIONS } from "./stations";
-import { paintWall, WALL_W, WALL_H, wallHits } from "./paint-wall";
+import { paintWall, WALL_W, WALL_H } from "./paint-wall";
 
 export function FactoryCanvas() {
   const mount = useRef<HTMLDivElement>(null);
