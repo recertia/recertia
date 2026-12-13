@@ -31,6 +31,10 @@ REFUSED = {
     "add-license-mit-declared-forward": REFUSAL_SUPERSEDES_FORWARD,
     "add-license-mit-declared-self": REFUSAL_SUPERSEDES_SELF,
     "add-license-mit-declared-unapproved": REFUSAL_PREDECESSOR,
+    "add-license-mit-prior-benched": REFUSAL_PREDECESSOR,
+    "add-license-mit-prior-deprecated": REFUSAL_PREDECESSOR,
+    "add-license-mit-prior-needs-recert": REFUSAL_PREDECESSOR,
+    "add-license-mit-prior-quarantined": REFUSAL_PREDECESSOR,
     "add-license-mit-removed": REFUSAL_PREDECESSOR,
     "add-makefile-target-removed": REFUSAL_PREDECESSOR,
     "add-pytest-config-lowered": REFUSAL_PREDECESSOR,
@@ -62,6 +66,13 @@ def _promote(tmp: Path, name: str, v2: SkillVersion) -> PromotionError | None:
     unapproved = SET_DIR / name / "unapproved-predecessor.json"
     if unapproved.exists():
         store.write_candidate(SkillVersion.model_validate_json(unapproved.read_text(encoding="utf-8")))
+    left_approved = SET_DIR / name / "prior-lifecycle.txt"
+    if left_approved.exists():
+        status = store.get_status(v2.skill_id, 1)
+        moved = status.model_copy(
+            update={"lifecycle": left_approved.read_text(encoding="utf-8").strip(), "active": False}
+        )
+        store.write_status(moved, expected_lifecycle="approved")
     store.write_candidate(v2)
     try:
         promote_to_approved(

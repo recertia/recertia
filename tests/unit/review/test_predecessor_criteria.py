@@ -300,3 +300,114 @@ def test_self_and_forward_supersedes_are_refused_with_distinct_kinds(
 def test_supersedes_reference_kinds_are_distinct() -> None:
     kinds = {REFUSAL_SUPERSEDES_SELF, REFUSAL_SUPERSEDES_FORWARD, REFUSAL_PREDECESSOR_CRITERIA_MISSING}
     assert len(kinds) == 3
+
+
+_LEFT_APPROVED = ("benched", "quarantined", "needs_recert", "deprecated")
+
+
+def _move(store: SkillStore, version: int, lifecycle: str) -> None:
+    status = store.get_status("evolving", version)
+    store.write_status(
+        status.model_copy(update={"lifecycle": lifecycle, "active": False}),
+        expected_lifecycle=status.lifecycle,
+    )
+
+
+def _approved_weak_then_strong(store: SkillStore, tmp: Path) -> None:
+    store.write_candidate(_skill(1, [_EXISTS]))
+    assert _promote(store, tmp, 1, _golden(tmp / "golden" / "v1"), "runs1").lifecycle == "approved"
+    store.write_candidate(_skill(2, [_EXISTS, _MARKER], supersedes=1))
+    second = _golden(tmp / "golden" / "v2", workspace_file="MARK.txt")
+    assert _promote(store, tmp, 2, second, "runs2").lifecycle == "approved"
+
+
+@pytest.mark.parametrize("state", _LEFT_APPROVED)
+def test_latest_version_that_left_approved_is_still_the_baseline(tmp_path: Path, state: str) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_weak_then_strong(store, tmp_path)
+    _move(store, 2, state)
+    for declared in (None, 1):
+        candidate = _skill(3, [_EXISTS], supersedes=declared)
+        assert [v.version for v in predecessor_versions(store, candidate)][0] == 2
+    store.write_candidate(_skill(3, [_EXISTS]))
+    with pytest.raises(PromotionError) as exc:
+        _promote(store, tmp_path, 3, _golden(tmp_path / "golden" / "v3"), "runs3")
+    assert exc.value.refusal_kind == REFUSAL_PREDECESSOR
+    assert store.get_status("evolving", 3).lifecycle == "candidate"
+
+
+@pytest.mark.parametrize("state", _LEFT_APPROVED)
+def test_only_prior_version_that_left_approved_is_still_the_baseline(tmp_path: Path, state: str) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    _move(store, 1, state)
+    assert [v.version for v in predecessor_versions(store, _skill(2, [_EXISTS]))] == [1]
+    store.write_candidate(_skill(2, [_EXISTS]))
+    with pytest.raises(PromotionError) as exc:
+        _promote(store, tmp_path, 2, _golden(tmp_path / "golden" / "v2"), "runs2")
+    assert exc.value.refusal_kind == REFUSAL_PREDECESSOR
+
+
+@pytest.mark.parametrize("state", _LEFT_APPROVED)
+def test_review_flags_candidate_after_baseline_left_approved(tmp_path: Path, state: str) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    _move(store, 1, state)
+    decision = _review(tmp_path, store, _PassingGate()).decide(_skill(2, [_EXISTS]), run_id="r")
+    assert decision.outcome == "rejected"
+    assert decision.note is not None and "criteria_weakened" in decision.note
+
+
+@pytest.mark.parametrize("state", ["needs_recert", "quarantined"])
+def test_version_never_approved_is_not_a_baseline_in_any_state(tmp_path: Path, state: str) -> None:
+    store = SkillStore(tmp_path / "skills")
+    store.write_candidate(_skill(1, [_EXISTS, _MARKER]))
+    _move(store, 1, state)
+    assert predecessor_versions(store, _skill(2, [_EXISTS])) == []
+
+
+def test_restored_version_keeps_its_approval_history(tmp_path: Path) -> None:
+    from recertia.review.lifecycle import restore_benched
+
+    store = SkillStore(tmp_path / "skills")
+    _approved_v1(store, tmp_path)
+    _move(store, 1, "benched")
+    restore_benched(store, "evolving", 1)
+    assert store.get_status("evolving", 1).lifecycle == "candidate"
+    assert [v.version for v in predecessor_versions(store, _skill(2, [_EXISTS]))] == [1]
+
+
+def _approved_strong_weak(store: SkillStore, tmp: Path) -> None:
+    _approved_v1(store, tmp)
+    store.write_candidate(_skill(2, [_EXISTS], supersedes=1))
+    second = _golden(tmp / "golden" / "v2", workspace_file="MARK.txt")
+    assert _promote(store, tmp, 2, second, "runs2").lifecycle == "approved"
+
+
+def test_candidate_declaring_the_older_version_must_pass_its_criteria(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_strong_weak(store, tmp_path)
+    store.write_candidate(_skill(3, [_EXISTS], supersedes=1))
+    with pytest.raises(PromotionError) as exc:
+        _promote(store, tmp_path, 3, _golden(tmp_path / "golden" / "v3"), "runs3")
+    assert exc.value.refusal_kind == REFUSAL_PREDECESSOR
+    assert store.get_status("evolving", 3).lifecycle == "candidate"
+
+
+def test_review_checks_the_declared_older_version_as_well(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_strong_weak(store, tmp_path)
+    gate = _PassingGate()
+    decision = _review(tmp_path, store, gate).decide(_skill(3, [_EXISTS], supersedes=1), run_id="r")
+    assert decision.outcome == "rejected"
+    assert decision.note is not None and "criteria_weakened" in decision.note
+
+
+def test_review_gate_runs_under_each_distinct_predecessor_criteria(tmp_path: Path) -> None:
+    store = SkillStore(tmp_path / "skills")
+    _approved_strong_weak(store, tmp_path)
+    gate = _PassingGate()
+    candidate = _skill(3, [_EXISTS, _criterion("other", "test -f OTHER.txt")], supersedes=1)
+    _review(tmp_path, store, gate).decide(candidate, run_id="r")
+    seen = [[c.id for c in criteria] for criteria in gate.judged]
+    assert seen == [["exists", "other"], ["exists"], ["exists", "marker"]]

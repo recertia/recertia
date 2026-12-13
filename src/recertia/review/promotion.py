@@ -15,10 +15,11 @@ Successor versions additionally run every golden fixture the predecessor passed.
 that still "solves" its own fixture but fails a predecessor fixture is a non-regression
 refusal — competence compounds; it does not replace. Predecessor fixtures are judged by the
 predecessor's recorded certification criteria (specs §15.3). The baseline is the latest
-approved prior version of the same skill; a declared ``supersedes`` is checked as well and must
-name an existing lower version. When the candidate's criteria differ from a predecessor's, its
-own fixtures must also pass that predecessor's criteria. A predecessor whose criteria cannot be
-loaded, or a self or forward ``supersedes``, refuses promotion.
+prior version of the same skill that was ever approved, whatever its lifecycle now is; a
+declared ``supersedes`` is checked as well and must name an existing lower version. When the
+candidate's criteria differ from a predecessor's, its own fixtures must also pass that
+predecessor's criteria. A predecessor whose criteria cannot be loaded, or a self or forward
+``supersedes``, refuses promotion.
 """
 
 from __future__ import annotations
@@ -340,11 +341,11 @@ def promote_to_approved(
 
 
 def predecessor_versions(store: SkillStore, version: SkillVersion) -> list[SkillVersion]:
-    """Versions a candidate is held to: the latest approved prior, then any declared one.
+    """Versions a candidate is held to: the latest ever-approved prior, then any declared one.
 
     The declared ``supersedes`` is never the sole baseline. It must name an existing lower
     version of the same skill (self and forward references raise), and when it differs from
-    the latest approved prior version both are returned, so the candidate must satisfy both.
+    the latest ever-approved prior version both are returned, so the candidate must satisfy both.
     Raises :class:`PredecessorError` when a version cannot be established or loaded.
     """
 
@@ -361,12 +362,23 @@ def predecessor_versions(store: SkillStore, version: SkillVersion) -> list[Skill
             status = store.get_status(skill_id, ver_n)
         except FileNotFoundError:
             continue
-        if status.lifecycle == "approved":
+        if _was_approved(status):
             prior.append(ver_n)
     wanted = [max(prior)] if prior else []
     if declared is not None and declared not in wanted:
         wanted.append(declared)
     return [_load_predecessor(store, version.skill_id, n) for n in wanted]
+
+
+def _was_approved(status: SkillStatus) -> bool:
+    """Approved now, or approved before and since moved to another lifecycle.
+
+    Promotion is the only writer of ``certification.last_recertified_at``, and the later
+    transitions (bench, quarantine, needs_recert, deprecate, restore) keep it. Lifecycle alone
+    cannot tell these apart from a never-approved version swept into ``needs_recert``.
+    """
+
+    return status.lifecycle == "approved" or status.certification.last_recertified_at is not None
 
 
 def _distinct_criteria_judges(version: SkillVersion, preds: list[SkillVersion]) -> list[SkillVersion]:
