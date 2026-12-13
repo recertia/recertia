@@ -13,7 +13,10 @@ outputs.
 
 Successor versions additionally run every golden fixture the predecessor passed. A candidate
 that still "solves" its own fixture but fails a predecessor fixture is a non-regression
-refusal — competence compounds; it does not replace.
+refusal — competence compounds; it does not replace. Predecessor fixtures are judged by the
+predecessor's recorded certification criteria (specs §15.3). When the candidate's criteria
+differ from the predecessor's, its own fixtures must also pass the predecessor's criteria. A
+predecessor whose criteria cannot be loaded refuses promotion.
 """
 
 from __future__ import annotations
@@ -50,6 +53,26 @@ REFUSAL_GOLDEN_GATE = "golden_gate"
 REFUSAL_PREDECESSOR = "predecessor_non_regression"
 REFUSAL_GATE_ERROR = "gate_error"
 REFUSAL_AUDIT_UNAVAILABLE = "audit_unavailable"
+REFUSAL_PREDECESSOR_CRITERIA_MISSING = "predecessor_criteria_missing"
+
+
+class PredecessorCriteriaMissing(Exception):
+    """The predecessor exists but its certification criteria cannot be loaded."""
+
+
+def criteria_weakened(predecessor: SkillVersion, candidate: SkillVersion) -> bool:
+    """Specs §15.3: a required predecessor criterion is removed, lowered or changed."""
+
+    kept = {
+        c.id: c.model_dump(exclude={"sensitivity_proof"})
+        for c in candidate.certification_criteria
+        if c.is_required
+    }
+    return any(
+        kept.get(c.id) != c.model_dump(exclude={"sensitivity_proof"})
+        for c in predecessor.certification_criteria
+        if c.is_required
+    )
 
 
 class PromotionAuditSink(Protocol):
@@ -141,17 +164,40 @@ def promote_to_approved(
         reasons = [r.message for r in applicability.reasons]
         raise PromotionError(f"applicability gate refused {skill_id}@v{version}: {reasons}")
 
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_path = log_dir / f"{skill_id}-v{version}.json"
+
+    try:
+        pred = predecessor_version(store, ver)
+    except PredecessorCriteriaMissing as exc:
+        audit_ref = _record_refusal(
+            audit,
+            {
+                "skill_id": skill_id,
+                "version": version,
+                "refusal_kind": REFUSAL_PREDECESSOR_CRITERIA_MISSING,
+                "detail": str(exc),
+            },
+        )
+        _write_refusal_log(log_path, REFUSAL_PREDECESSOR_CRITERIA_MISSING, 0, audit_ref)
+        raise PromotionError(
+            _refusal_message("predecessor criteria lookup", skill_id, version, None, audit_ref),
+            refusal_kind=REFUSAL_PREDECESSOR_CRITERIA_MISSING,
+            audit_ref=audit_ref,
+        ) from None
+
     extra_dirs = _predecessor_golden_dirs(
         store,
         ver,
+        pred,
         golden_root=golden_root,
         golden_dir=golden_dir,
         log_dir=log_dir,
         repo_root=repo_root,
     )
-
-    log_dir.mkdir(parents=True, exist_ok=True)
-    log_path = log_dir / f"{skill_id}-v{version}.json"
+    judge = None
+    if pred is not None and pred.certification_criteria != ver.certification_criteria:
+        judge = ver.model_copy(update={"certification_criteria": pred.certification_criteria})
 
     gate_error: str | None = None
     try:
@@ -161,11 +207,24 @@ def promote_to_approved(
             golden_root=golden_root,
             runs_root=runs_root,
             require_task_class_gate=require_task_class_gate,
-            extra_golden_dirs=extra_dirs,
+            extra_golden_dirs=extra_dirs if judge is None else [],
             factory=factory,
             executor=executor,
             gate=gate,
         )
+        judged = report
+        if judge is not None:
+            judged = _run_regression(
+                judge,
+                golden_dir=golden_dir,
+                golden_root=golden_root,
+                runs_root=runs_root,
+                require_task_class_gate=require_task_class_gate,
+                extra_golden_dirs=extra_dirs,
+                factory=factory,
+                executor=executor,
+                gate=gate,
+            )
     except (ValueError, OSError) as exc:
         # The message can name fixture paths or echo fixture contents (JSON and model
         # validation errors); it goes to the operator sink only.
@@ -187,7 +246,12 @@ def promote_to_approved(
             audit_ref=audit_ref,
         )
 
-    regressions = _predecessor_regressions(extra_dirs, report)
+    regressions = _predecessor_regressions(extra_dirs, judged)
+    if judged is not report:
+        for r in judged.results:
+            name = Path(r.golden_path).name or r.skill_id
+            if not r.passed and name not in regressions:
+                regressions.append(name)
     if not report.all_passed or regressions:
         failing = [
             Path(r.golden_path).name or r.skill_id for r in report.results if not r.passed
@@ -204,7 +268,8 @@ def promote_to_approved(
                 "version": version,
                 "refusal_kind": kind,
                 "failing_fixtures": failing,
-                "results": _report_rows(report),
+                "results": _report_rows(report)
+                + ([] if judged is report else _report_rows(judged)),
                 "detail": f"predecessor regressions={regressions}" if regressions else "",
             },
         )
@@ -248,13 +313,14 @@ def promote_to_approved(
 
 
 def predecessor_version(store: SkillStore, version: SkillVersion) -> SkillVersion | None:
-    """The version this candidate supersedes, if it exists on disk."""
+    """The version this candidate supersedes, or ``None`` when it supersedes nothing.
+
+    Raises :class:`PredecessorCriteriaMissing` when the predecessor is declared or approved
+    but its version, or a required certification criterion on it, cannot be loaded.
+    """
 
     if version.supersedes is not None:
-        try:
-            return store.get_version(version.skill_id, version.supersedes)
-        except FileNotFoundError:
-            return None
+        return _load_predecessor(store, version.skill_id, version.supersedes)
     prior: list[int] = []
     for skill_id, ver_n in store.list_versions():
         if skill_id != version.skill_id or ver_n >= version.version:
@@ -267,19 +333,29 @@ def predecessor_version(store: SkillStore, version: SkillVersion) -> SkillVersio
             prior.append(ver_n)
     if not prior:
         return None
-    return store.get_version(version.skill_id, max(prior))
+    return _load_predecessor(store, version.skill_id, max(prior))
+
+
+def _load_predecessor(store: SkillStore, skill_id: str, version: int) -> SkillVersion:
+    try:
+        pred = store.get_version(skill_id, version)
+    except (OSError, ValueError) as exc:
+        raise PredecessorCriteriaMissing(f"{skill_id}@v{version}: {type(exc).__name__}") from None
+    if not any(c.is_required for c in pred.certification_criteria):
+        raise PredecessorCriteriaMissing(f"{skill_id}@v{version}: no required criterion")
+    return pred
 
 
 def _predecessor_golden_dirs(
     store: SkillStore,
     version: SkillVersion,
+    pred: SkillVersion | None,
     *,
     golden_root: Path | None,
     golden_dir: Path | None,
     log_dir: Path,
     repo_root: Path | None,
 ) -> list[Path]:
-    pred = predecessor_version(store, version)
     if pred is None:
         return []
     try:

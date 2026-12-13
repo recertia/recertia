@@ -11,6 +11,7 @@ from typing import Any, Callable, Literal
 from contracts.review import ReviewDecision
 from contracts.skill import SkillVersion
 from recertia.memory.procedural.hygiene import scan_skill
+from recertia.memory.procedural.store import SkillStore
 from recertia.ports.orchestration import GateRunner
 
 DecisionPolicy = Callable[[SkillVersion, str], Literal["approved", "rejected"]]
@@ -31,6 +32,7 @@ class ReviewService:
         runs_root: Path | None = None,
         policy: DecisionPolicy | None = None,
         gate: GateRunner | None = None,
+        store: SkillStore | None = None,
     ) -> None:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
@@ -41,6 +43,7 @@ class ReviewService:
         self.runs_root = runs_root or (self.root / "review-runs")
         self.policy = policy or self._auto_approve_if_clean
         self.gate = gate
+        self.store = store
 
     def enqueue(self, version: SkillVersion, *, run_id: str) -> str:
         item_id = f"rev-{uuid.uuid4().hex[:10]}"
@@ -87,11 +90,47 @@ class ReviewService:
                 reviewer=reviewer,
                 note="golden regression gate is required for approval",
             )
+        from recertia.review.promotion import (
+            PredecessorCriteriaMissing,
+            criteria_weakened,
+            predecessor_version,
+        )
+
+        try:
+            if self.store is not None:
+                predecessor = predecessor_version(self.store, version)
+            elif version.supersedes is not None:
+                raise PredecessorCriteriaMissing("no skill store to load the predecessor from")
+            else:
+                predecessor = None
+        except PredecessorCriteriaMissing:
+            return self._write_decision(
+                version,
+                run_id=run_id,
+                outcome="rejected",
+                reviewer=reviewer,
+                note="predecessor criteria unavailable; regression gate cannot run",
+            )
         report = self._run_gate(version)
         golden_ref = str(
             self.decisions_dir / f"{version.skill_id}-v{version.version}-golden.json"
         )
         report.write(Path(golden_ref))
+        if (
+            predecessor is not None
+            and report.all_passed
+            and predecessor.certification_criteria != version.certification_criteria
+        ):
+            report = self._run_gate(
+                version.model_copy(
+                    update={"certification_criteria": predecessor.certification_criteria}
+                )
+            )
+            golden_ref = str(
+                self.decisions_dir
+                / f"{version.skill_id}-v{version.version}-predecessor-criteria-golden.json"
+            )
+            report.write(Path(golden_ref))
         if not report.results or not report.all_passed:
             return self._write_decision(
                 version,
@@ -99,6 +138,16 @@ class ReviewService:
                 outcome="rejected",
                 reviewer=reviewer,
                 note="golden regression gate failed or had no applicable fixture",
+                golden_report_ref=golden_ref,
+            )
+
+        if predecessor is not None and criteria_weakened(predecessor, version):
+            return self._write_decision(
+                version,
+                run_id=run_id,
+                outcome="rejected",
+                reviewer=reviewer,
+                note="criteria_weakened: manual review required",
                 golden_report_ref=golden_ref,
             )
 
