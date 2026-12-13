@@ -238,3 +238,11 @@ include = ["contracts", "contracts.*", "recertia", "recertia.*"]
 ]
 "recertia.store" = ["migrations/*.sql"]
 "recertia.persistence" = ["migrations/*/*.sql", "migrations/*/*.md"]
+
+# npm install / vite build under factory-floor must not enter the wheel.
+[tool.setuptools.exclude-package-data]
+"recertia" = [
+  "console/factory-floor/node_modules/**",
+  "console/factory-floor/dist/**",
+  "console/factory-floor/.vite/**",
+]
