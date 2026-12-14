@@ -113,8 +113,6 @@
 1	tests/unit/graph/test_fenced_persistence.py	assignment	Incompatible types in assignment (expression has type "def during_write(self: HashChainLedger, **kwargs: object) -> object", variable has type "def _append_locked(self: HashChainLedger, *, actor: str, action: Literal['write', 'advance_to_candidate', 'quarantine_version', 'deprecate', 'policy_change', 'lint_reject', 'compress_skill', 'revoke_lineage', 'compose_block', 'publish_patch_template', 'lift_report', 'faithfulness_report', 'applicability_reject', 'mea_activation_fallback', 'close_receipt', 'ledger_repaired'], target: str, evidence: dict[Any, Any] | None = ..., at: datetime | None = ...) -> LedgerEntry")
 1	tests/unit/graph/test_fenced_persistence.py	func-returns-value	"append" of "list" does not return a value (it only ever returns None)
 1	tests/unit/graph/test_list_summaries.py	arg-type	Argument 1 to "RunService" has incompatible type "_Quota"; expected "RunQuota"
-2	tests/unit/graph/test_run_lease.py	attr-defined	"object" has no attribute "put"
-2	tests/unit/graph/test_run_lease.py	func-returns-value	"append" of "list" does not return a value (it only ever returns None)
 1	tests/unit/mea/test_controller.py	arg-type	Argument 1 to "AuditedTaskState" has incompatible type "**dict[str, object]"; expected "ModelHarnessRoute | None"
 1	tests/unit/mea/test_controller.py	arg-type	Argument 1 to "AuditedTaskState" has incompatible type "**dict[str, object]"; expected "ProvenanceBundle"
 1	tests/unit/mea/test_controller.py	arg-type	Argument 1 to "AuditedTaskState" has incompatible type "**dict[str, object]"; expected "ResidualBudget"
@@ -176,8 +174,6 @@
 1	tests/unit/ops/test_mea_systems.py	arg-type	Argument 1 to "AuditedTaskState" has incompatible type "**dict[str, object]"; expected "list[str]"
 1	tests/unit/ops/test_mea_systems.py	arg-type	Argument 1 to "AuditedTaskState" has incompatible type "**dict[str, object]"; expected "str | None"
 1	tests/unit/ops/test_mea_systems.py	arg-type	Argument 1 to "AuditedTaskState" has incompatible type "**dict[str, object]"; expected "str"
-1	tests/unit/persistence/test_import_legacy.py	arg-type	Argument "terminal" to "RunState" has incompatible type "str | None"; expected "Literal['solved', 'unsolved', 'abstained', 'rejected', 'error'] | None"
-3	tests/unit/persistence/test_import_legacy.py	func-returns-value	"append" of "list" does not return a value (it only ever returns None)
 1	tests/unit/retrieval/test_preconditions.py	arg-type	Argument "kind" to "Precondition" has incompatible type "Literal['command_succeeds']"; expected "Literal['file_exists', 'path_glob', 'env_present', 'tool_available', 'probe']"
 1	tests/unit/review/test_gate_runner.py	arg-type	Argument 1 to "decide" of "ReviewService" has incompatible type "object"; expected "SkillVersion"
 1	tests/unit/solver/test_local_executor.py	arg-type	Argument 1 to "update" of "MutableMapping" has incompatible type "dict[str, object]"; expected "SupportsKeysAndGetItem[str, bool | str | None]"

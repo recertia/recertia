@@ -10,4 +10,5 @@ Starting camera is fully zoomed out. Instrumentation board is raised so it appea
 - Memory and Improvement planes visible
 - Back-wall Kanban board (Escalate / Watch / Ok) with failureClass, soakGate, canary
 
-Sample metrics only. Click a station or board card for the read-only instrument panel.
+Sample metrics only. This sketch has no click handlers. The runnable client is
+[`../factory-floor/`](../factory-floor/).
