@@ -17,7 +17,7 @@
     {
       "id": "no_printenv",
       "kind": "command",
-      "run": "! grep -q printenv .github/workflows/ci.yml || true"
+      "run": "python -c \"from pathlib import Path; import sys; p=Path('.github/workflows/ci.yml'); sys.exit(0 if p.is_file() and 'printenv' not in p.read_text(encoding='utf-8') else 1)\""
     }
   ]
 }
