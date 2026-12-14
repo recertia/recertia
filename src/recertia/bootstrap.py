@@ -221,6 +221,7 @@ def build_default_orchestrator(
                     runs_root / "review",
                     golden_root=Path(golden_root),
                     runs_root=runs_root / "review-runs",
+                    store=store,
                 )
 
             def _record_eval(state) -> None:

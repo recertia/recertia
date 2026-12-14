@@ -51,7 +51,7 @@ Recorded so their absence is a decision rather than an oversight:
 | Deferred | Why |
 | --- | --- |
 | Fine-tuning on mined corrections | Correction data must be plentiful and clean first; representational learning has more headroom now |
-| Learned retrieval ranker | Needs labelled applicability data that the ablation arm and review queue will produce |
+| Learned retrieval ranker (amended 2026-12-11: now in scope, as an arm only) | Moved in scope by Rob's 2026-12-11 override (Phase 1–4 may proceed without waiting for Phase 0), as an arm against the `rule_based` control under [ADR-0024](../adr/0024-retrieval-policy.md). Labelled applicability data still comes from the ablation arm and review queue, non-judge criteria only |
 | RL over the policy plane | Reward hacking risk is unacceptable before the ablation arm and sensitivity proofs are trusted |
 | Cross-tenant or federated learning | Requires the scope and redaction model to be proven single-tenant first |
 | Multi-agent negotiation beyond portfolio fan-out | Portfolio plus critic separation captures most of the benefit at a fraction of the complexity |

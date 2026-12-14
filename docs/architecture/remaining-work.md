@@ -18,8 +18,10 @@ time.
 2. **Ops cadence is a product gate, not a docs footnote.** Operator-mode GA is four
    consecutive soak weeks plus a completed tabletop log. Code that already exists does
    not count as GA.
-3. **Do not grow the graph.** Fifteen nodes remain T3. HEX, compress, learned rankers,
-   and auto-advance stay off or deferred until their enablement predicates in §8 fire.
+3. **Do not grow the graph.** Fifteen nodes remain T3. HEX, compress, and auto-advance
+   stay off or deferred until their enablement predicates in §8 fire. A learned retrieval
+   ranker is allowed only as an arm against the `rule_based` control under
+   [ADR-0024](../adr/0024-retrieval-policy.md).
 4. **Surface completion is parallel, not a substitute for measurement.** CLI/HTTP
    parity and OR polish must not delay probe cadence or soak.
 5. **Hygiene is merge-blocking when it lies.** Stale "aspirational" tables and a
@@ -47,9 +49,14 @@ time.
 | **RW-REM** | engineering | Multi-tenant remediation (ADR-0021): services, queue, control plane, guardrails | Phase 0–2 shipped; Phases 3–5 remaining |
 
 Deliberately out of scope for this year (unchanged from
-[measurement-and-scope.md](measurement-and-scope.md) §18): fine-tuning, learned retrieval
-ranker, RL on the policy plane, cross-tenant learning, self-authored tools, a third task
+[measurement-and-scope.md](measurement-and-scope.md) §18, except the ranker amendment below):
+fine-tuning, RL on the policy plane, cross-tenant learning, self-authored tools, a third task
 class before Phase 4, engine rewrite, auto-promotion past the golden gate.
+
+**Amended 2026-12-11:** a learned retrieval ranker is no longer out of scope. Per Rob's
+2026-12-11 override (Phase 1–4 may proceed without waiting for Phase 0), it may be built as
+an arm against the `rule_based` control under [ADR-0024](../adr/0024-retrieval-policy.md).
+It never replaces the control without evidence.
 
 ## 3. Milestone map
 
