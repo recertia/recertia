@@ -7,11 +7,13 @@ import json
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
+from contracts.common import Terminal
 from contracts.criteria import TaskCriterion
 from contracts.run import RunManifest, RunState, Task
 from recertia.graph.ops import OperationLedger
@@ -27,7 +29,17 @@ from recertia.persistence.layout import RuntimeLayout
 from recertia.persistence.root_lock import RootBusy, RootLock, RootLockBusy
 
 
-def _state(run_id: str, terminal: str | None = None) -> RunState:
+def _record(log: list[str], tag: str, result: dict[str, int]) -> Callable[[], dict[str, int]]:
+    """Side effect for ``run_once``: append ``tag`` to ``log`` and return ``result``."""
+
+    def effect() -> dict[str, int]:
+        log.append(tag)
+        return result
+
+    return effect
+
+
+def _state(run_id: str, terminal: Terminal | None = None) -> RunState:
     return RunState(
         run_id=run_id,
         task=Task(
@@ -858,7 +870,7 @@ def test_busy_open_raises_root_busy_without_mutating_sqlite(
         for seq in (1, 2, 3):
             p0.checkpoints.save("legacy-run", seq, f"n{seq}", None, _state("legacy-run"))
         p0.operations.run_once(
-            "legacy-run", 1, "solve", 0, lambda: effects.append("legacy") or {"v": 1}
+            "legacy-run", 1, "solve", 0, _record(effects, "legacy", {"v": 1})
         )
     finally:
         p0.close()
@@ -890,7 +902,7 @@ def test_busy_open_does_not_rerun_legacy_op_after_release(
     try:
         p0.checkpoints.save("legacy-run", 1, "n", None, _state("legacy-run"))
         p0.operations.run_once(
-            "legacy-run", 1, "solve", 0, lambda: effects.append("legacy") or {"v": 1}
+            "legacy-run", 1, "solve", 0, _record(effects, "legacy", {"v": 1})
         )
     finally:
         p0.close()
@@ -905,7 +917,7 @@ def test_busy_open_does_not_rerun_legacy_op_after_release(
     opened = open_run_persistence(root)
     try:
         opened.operations.run_once(
-            "legacy-run", 1, "solve", 0, lambda: effects.append("busy-rerun") or {"v": 2}
+            "legacy-run", 1, "solve", 0, _record(effects, "busy-rerun", {"v": 2})
         )
         assert effects == ["legacy"]
         assert opened.checkpoints.latest_seq("legacy-run") == 1

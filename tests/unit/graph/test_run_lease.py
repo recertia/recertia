@@ -6,6 +6,7 @@ import multiprocessing as mp
 import os
 import shutil
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +21,16 @@ from recertia.graph.engine import GraphOrchestrator
 from recertia.graph.lease import RunBusy, RunLease
 from recertia.graph.ops import OperationLedger
 from tests.support.http import error_text
+
+
+def _record(log: list[str], tag: str, result: dict[str, bool]) -> Callable[[], dict[str, bool]]:
+    """Side effect for ``run_once``: append ``tag`` to ``log`` and return ``result``."""
+
+    def effect() -> dict[str, bool]:
+        log.append(tag)
+        return result
+
+    return effect
 
 
 def test_acquire_heartbeat_release_advances_token(tmp_path: Path) -> None:
@@ -190,7 +201,7 @@ def test_crash_resume_keeps_incarnation_and_does_not_rerun(tmp_path: Path) -> No
         1,
         "solve",
         0,
-        lambda: calls.append("a") or {"ok": True},
+        _record(calls, "a", {"ok": True}),
         fencing_token=token,
         incarnation=first.incarnation,
     )
@@ -206,7 +217,7 @@ def test_crash_resume_keeps_incarnation_and_does_not_rerun(tmp_path: Path) -> No
         1,
         "solve",
         0,
-        lambda: calls.append("b") or {"ok": False},
+        _record(calls, "b", {"ok": False}),
         fencing_token=token2,
         incarnation=second.incarnation,
     )
@@ -236,7 +247,7 @@ def test_incarnation_persists_after_steal_and_release(tmp_path: Path) -> None:
     later.release()
 
 
-def _second_process_acquire(root: str, run: str, result: object) -> None:
+def _second_process_acquire(root: str, run: str, result: mp.Queue[tuple[str, int | None]]) -> None:
     from recertia.graph.lease import RunBusy, RunLease
 
     base = Path(root)
