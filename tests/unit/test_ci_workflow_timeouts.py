@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import yaml
+
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 CI_YML = WORKFLOWS / "ci.yml"
 MAX_MINUTES = 60
@@ -74,3 +76,22 @@ def test_ruff_preview_step_writes_the_uploaded_file() -> None:
     assert "tee ruff-preview.txt" in text
     assert "path: ruff-preview.txt" in text
     assert "if-no-files-found: error" in text
+
+
+def test_every_ci_checkout_drops_the_job_token() -> None:
+    """REC-057: persist-credentials false so GITHUB_TOKEN is not left in .git/config."""
+
+    doc = yaml.safe_load(CI_YML.read_text(encoding="utf-8"))
+    checkouts = [
+        step
+        for job in doc["jobs"].values()
+        for step in job.get("steps") or []
+        if isinstance(step, dict) and str(step.get("uses", "")).startswith("actions/checkout@")
+    ]
+    assert checkouts
+    missing = [
+        step["uses"]
+        for step in checkouts
+        if (step.get("with") or {}).get("persist-credentials") is not False
+    ]
+    assert missing == [], missing

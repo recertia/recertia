@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   authentication. The previous 0.4.0 known-limit (console only from a source checkout) is
   closed for this asset.
 
+- **Factory floor view-only client** (`src/recertia/console/factory-floor/`). Vite +
+  React + Three.js visualization of the 15-node task plane (ADR-0012). Sample metrics
+  only; not served under `/console`. Local run: `npm install` and `npm run dev` in that
+  directory.
+
+- **Dream-46 Tier 1 measurement fixtures** (`evals/dream46-tier1/`). Goal-shaped
+  `task.json` files plus workspaces for live treatment/control observations. Skills stay
+  `candidate`; these fixtures are not promotion evidence.
+
 - **Trading proposals stay on the job plane** ([ADR-0023](docs/adr/0023-trading-skill-evolution.md)).
   `recertia jobs run trading` loads `data/official/aapl-plotly.csv` (MIT Plotly AAPL tape,
   or `RECERTIA_OFFICIAL_BARS`) and returns a skip when the file is not an official tape or
