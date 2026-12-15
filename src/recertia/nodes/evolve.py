@@ -156,7 +156,7 @@ def _suppress_repeated_approach(state: RunState, ctx: NodeContext, approach: str
     dead_ends = ctx.episodic.dead_ends_for(task_class=state.task.task_class, limit=5)
     for case in dead_ends:
         if case.dead_end and ctx.episodic.approach_still_applies(
-            case.dead_end, current_approach=approach
+            case.dead_end, current_approach=approach, failure_class=case.failure_class
         ):
             return {
                 "name": "avoid_dead_end",

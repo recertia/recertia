@@ -15,6 +15,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from contracts.failure import CLASSES_EXCLUDED_FROM_TRUST
 from recertia.memory.episodic.clusters import ClusterStore
 
 
@@ -177,7 +178,11 @@ class EpisodicStore:
                 if self._class_counts is not None:
                     seen = self._class_counts.get(case.task_class, 0)
                     self._class_counts[case.task_class] = seen + 1
-        if case.dead_end is not None and case.task_class:
+        if (
+            case.dead_end is not None
+            and case.task_class
+            and case.failure_class not in CLASSES_EXCLUDED_FROM_TRUST
+        ):
             from recertia.memory.episodic.clusters import normalize_signature
 
             self.clusters.upsert(
@@ -228,7 +233,14 @@ class EpisodicStore:
                 return self.get(row["hash"])
         return None
 
-    def approach_still_applies(self, dead_end: DeadEnd, *, current_approach: str) -> bool:
-        """Whether ``evolve`` should suppress ``current_approach`` given this dead end."""
+    def approach_still_applies(
+        self, dead_end: DeadEnd, *, current_approach: str, failure_class: str | None
+    ) -> bool:
+        """Whether ``evolve`` should suppress ``current_approach`` given this dead end.
 
+        Only trust-counting failure classes suppress an approach.
+        """
+
+        if failure_class in CLASSES_EXCLUDED_FROM_TRUST:
+            return False
         return dead_end.approach == current_approach

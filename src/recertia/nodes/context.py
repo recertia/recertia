@@ -120,7 +120,9 @@ class EpisodicRead(Protocol):
 
     def count_for_task_class(self, task_class: str | None) -> int: ...
 
-    def approach_still_applies(self, dead_end: Any, *, current_approach: str) -> bool: ...
+    def approach_still_applies(
+        self, dead_end: Any, *, current_approach: str, failure_class: str | None
+    ) -> bool: ...
 
 
 class FactRead(Protocol):
