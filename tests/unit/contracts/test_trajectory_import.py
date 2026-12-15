@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -35,7 +36,7 @@ def _step() -> TrajectoryStep:
 
 
 def _imp(**kwargs) -> TrajectoryImport:
-    defaults = {
+    defaults: dict[str, Any] = {
         "import_id": "imp_1",
         "source": "synthetic",
         "source_ref": "fixture/1",
