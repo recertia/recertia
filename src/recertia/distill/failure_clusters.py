@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from contracts.criteria import SkillCertificationCriterion
+from contracts.failure import CLASSES_EXCLUDED_FROM_TRUST
 from contracts.skill import FailureMode, Hygiene, Provenance, SkillVersion, Step
 from recertia.distill.prior import load_authoring_prior
 from recertia.memory.episodic import CaseRecord, EpisodicStore
@@ -55,6 +56,8 @@ def cluster_dead_ends(
             continue
         if index_row.get("task_class") != task_class:
             continue
+        if index_row.get("failure_class") in CLASSES_EXCLUDED_FROM_TRUST:
+            continue
         case = episodic.get(index_row["hash"])
         assert case.dead_end is not None
         sig = normalize_signature(case.dead_end.why_failed, case.failure_class)
@@ -85,6 +88,11 @@ def author_pitfall_skill(
     negative_workdir: Path,
 ) -> SkillVersion:
     """Author a pitfall skill whose criterion fails on the recorded bad workspace."""
+
+    classes = {c.failure_class for c in cluster if c.failure_class} | {signature.split("::", 1)[0]}
+    excluded = sorted(classes & CLASSES_EXCLUDED_FROM_TRUST)
+    if excluded:
+        raise ValueError(f"failure class {excluded[0]!r} is excluded from pitfall skills")
 
     prior = load_authoring_prior()
     digest = hashlib.sha256(signature.encode()).hexdigest()[:10]
