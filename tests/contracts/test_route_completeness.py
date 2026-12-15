@@ -6,6 +6,7 @@ and every FailureClass MUST have at least one producing source. This is the R3
 """
 
 from datetime import datetime, timezone
+from typing import Any
 
 from contracts.branch import BranchState
 from contracts.budget import Budget, Spend
@@ -24,7 +25,7 @@ _NOW = datetime(2026, 7, 30, tzinfo=timezone.utc)
 
 
 def _base_state(**overrides) -> RunState:
-    defaults = dict(
+    defaults: dict[str, Any] = dict(
         run_id="run-1",
         task=Task(task_id="task-1", request="do the thing", submitted_at=_NOW),
         manifest=RunManifest(criteria_hash="abc123"),
