@@ -13,7 +13,7 @@ from recertia.graph.ops import OperationLedger
 from recertia.jobs.workers import practice_from_fail_clusters
 from recertia.ledger import HashChainLedger
 from recertia.memory.episodic import CaseRecord, DeadEnd, EpisodicStore
-from recertia.memory.episodic.clusters import normalize_signature
+from recertia.memory.episodic.clusters import ClusterStore, normalize_signature
 from recertia.nodes.context import NodeContext
 from recertia.nodes.evolve import evolve
 from recertia.nodes.record_dead_end import record_dead_end
@@ -199,3 +199,59 @@ def test_record_dead_end_rejects_unknown_failure_class(tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="not-a-class"):
             record_dead_end(state, _ctx(tmp_path, ops, episodic, "record_dead_end"))
     assert episodic.list_index() == []
+
+
+def test_eligible_drops_excluded_rows_written_before_the_write_time_filter(tmp_path: Path) -> None:
+    root = tmp_path / "episodic"
+    legacy = ClusterStore(root / "clusters.json")
+    for failure_class in ("tool", "environment", "execution"):
+        for n in range(3):
+            legacy.upsert(
+                task_class="repo-chore",
+                signature=normalize_signature(_WHY, failure_class),
+                run_id=f"{failure_class}-run-{n}",
+                session_id=f"session-{n % 2}",
+                case_hash=None,
+            )
+
+    episodic = EpisodicStore(root)
+    execution = normalize_signature(_WHY, "execution")
+    rows = episodic.clusters.eligible()
+    assert [row.signature for row in rows] == [execution]
+    assert [sig for sig, _ in cluster_dead_ends(episodic, task_class="repo-chore")] == [execution]
+    proposals = practice_from_fail_clusters(rows)
+    assert [p.payload["cluster_signature"] for p in proposals] == [execution]
+
+
+def test_evolve_drops_chosen_skill_when_newer_excluded_dead_ends_would_crowd_the_window(
+    tmp_path: Path,
+) -> None:
+    episodic = EpisodicStore(tmp_path / "episodic")
+    for n, failure_class in enumerate(["execution"] + ["tool"] * 5):
+        episodic.write(
+            CaseRecord(
+                case_id=f"prior-{n}",
+                run_id=f"prior-{n}",
+                attempt_no=1,
+                task_class="repo-chore",
+                outcome="failed",
+                failure_class=failure_class,
+                approach="skill:chosen-skill@v1",
+                dead_end=DeadEnd(approach="skill:chosen-skill@v1", why_failed=_WHY),
+            )
+        )
+    workspaces = WorkspaceManager(tmp_path / "snaps")
+    (tmp_path / "work").mkdir()
+    ref = workspaces.snapshot(tmp_path / "work", "r", 0)
+    state = RunState(
+        run_id="r",
+        task=Task(task_id="t", request="x", task_class="repo-chore", submitted_at=_NOW),
+        strategy="apply",
+        chosen=SkillCandidateRef(skill_id="chosen-skill", version=1, score=0.9),
+        failure=FailureVerdict(failure_class="execution", counts_against_trust=True),
+        workspace_snapshots=[WorkspaceSnapshot(attempt_no=0, snapshot_ref=ref)],
+    )
+    with closing(OperationLedger(tmp_path / "ops.db")) as ops:
+        after = evolve(state, _ctx(tmp_path, ops, episodic, "evolve")).state
+    assert after.chosen is None
+    assert after.strategy == "scratch"

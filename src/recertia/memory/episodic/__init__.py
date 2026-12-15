@@ -7,6 +7,7 @@ of an approach whose recorded ``why_failed`` still applies.
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import threading
 from datetime import datetime, timezone
@@ -139,7 +140,13 @@ class EpisodicStore:
                 self._class_counts = counts
             return self._class_counts.get(task_class, 0)
 
-    def _recent_rows(self, kind: str, task_class: str | None, limit: int) -> list[dict]:
+    def _recent_rows(
+        self,
+        kind: str,
+        task_class: str | None,
+        limit: int,
+        exclude_classes: frozenset[str] = frozenset(),
+    ) -> list[dict]:
         """Up to ``limit`` rows of ``kind``, most recent first. Falsy class means any."""
 
         if limit <= 0:
@@ -147,7 +154,10 @@ class EpisodicStore:
         with self._lock:
             bucket = self._buckets_unlocked().get((kind, task_class or None), [])
             # Buckets are append-ordered, so the tail is the most recent.
-            return bucket[-limit:][::-1]
+            if not exclude_classes:
+                return bucket[-limit:][::-1]
+            kept = (r for r in reversed(bucket) if r.get("failure_class") not in exclude_classes)
+            return list(itertools.islice(kept, limit))
 
     def write(self, case: CaseRecord) -> str:
         blob = case.model_dump_json().encode()
@@ -206,9 +216,15 @@ class EpisodicStore:
             return list(self._index_unlocked())
 
     def dead_ends_for(
-        self, *, task_class: str | None = None, limit: int = 3
+        self,
+        *,
+        task_class: str | None = None,
+        limit: int = 3,
+        exclude_classes: frozenset[str] = frozenset(),
     ) -> list[CaseRecord]:
-        rows = self._recent_rows("dead_end", task_class, limit)
+        """Most recent dead ends, newest first; ``exclude_classes`` applies before ``limit``."""
+
+        rows = self._recent_rows("dead_end", task_class, limit, exclude_classes)
         return [self.get(row["hash"]) for row in rows]
 
     def solved_case_ids_for(

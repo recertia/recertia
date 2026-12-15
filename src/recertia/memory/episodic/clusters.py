@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from contracts.cluster import FailureClusterRow
+from contracts.failure import CLASSES_EXCLUDED_FROM_TRUST
 
 
 def normalize_signature(why_failed: str, failure_class: str | None = None) -> str:
@@ -81,7 +82,13 @@ class ClusterStore:
     def eligible(self, *, task_class: str | None = None) -> list[FailureClusterRow]:
         with self._lock:
             rows = self._load()
-        out = [row for row in rows.values() if row.eligible]
+        # Rows carry no failure class; the signature prefix from normalize_signature does.
+        out = [
+            row
+            for row in rows.values()
+            if row.eligible
+            and row.signature.split("::", 1)[0] not in CLASSES_EXCLUDED_FROM_TRUST
+        ]
         if task_class is not None:
             out = [row for row in out if row.task_class == task_class]
         return out
