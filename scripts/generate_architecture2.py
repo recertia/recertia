@@ -99,6 +99,7 @@ SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "adr/0022-rootbusy-no-leftover-overlay.md",
             "adr/0023-trading-skill-evolution.md",
             "adr/0024-retrieval-policy.md",
+            "adr/0025-sealed-promotion-integrity.md",
         ),
     ),
     (
