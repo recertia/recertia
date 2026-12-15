@@ -14,10 +14,13 @@ import argparse
 import json
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
+
+from pydantic import BaseModel  # noqa: E402
 
 from contracts.examples import (  # noqa: E402
     bump_python_dep_stats,
@@ -25,7 +28,7 @@ from contracts.examples import (  # noqa: E402
     bump_python_dep_version,
 )
 
-FILES: dict[str, object] = {
+FILES: dict[str, Callable[[], BaseModel]] = {
     "version.json": bump_python_dep_version,
     "status.json": bump_python_dep_status,
     "stats.json": bump_python_dep_stats,
