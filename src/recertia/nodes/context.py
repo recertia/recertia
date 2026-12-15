@@ -112,7 +112,13 @@ class RetrieverCapability(SearchCapability, IndexMaintenance, Protocol):
 class EpisodicRead(Protocol):
     """Read-only episodic lookups used by retrieve / evolve / plan."""
 
-    def dead_ends_for(self, *, task_class: str | None = None, limit: int = 3) -> list[Any]: ...
+    def dead_ends_for(
+        self,
+        *,
+        task_class: str | None = None,
+        limit: int = 3,
+        exclude_classes: frozenset[str] = frozenset(),
+    ) -> list[Any]: ...
 
     def solved_case_ids_for(self, *, task_class: str | None = None, limit: int = 3) -> list[str]: ...
 

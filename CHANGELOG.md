@@ -105,6 +105,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Transient failure classes are excluded from failure clusters and practice curricula.
+  `EpisodicStore.approach_still_applies` now takes a required keyword `failure_class`, and
+  `EpisodicStore.dead_ends_for` takes an optional `exclude_classes` set that is applied
+  before `limit`.
 - `GET /v1/programs/{program_id}` saves the program only when refreshing step statuses
   changed something, so a read no longer moves `updated_at` or `version`. That save is
   skipped if another write landed since the read.

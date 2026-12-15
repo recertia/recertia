@@ -6,6 +6,7 @@ the last two result vectors are identical (no progress).
 
 from __future__ import annotations
 
+from contracts.failure import CLASSES_EXCLUDED_FROM_TRUST
 from contracts.run import RunState
 from recertia.nodes.context import NodeContext, NodeOutcome
 
@@ -153,7 +154,9 @@ def _current_approach(state: RunState) -> str:
 def _suppress_repeated_approach(state: RunState, ctx: NodeContext, approach: str) -> dict | None:
     if ctx.episodic is None:
         return None
-    dead_ends = ctx.episodic.dead_ends_for(task_class=state.task.task_class, limit=5)
+    dead_ends = ctx.episodic.dead_ends_for(
+        task_class=state.task.task_class, limit=5, exclude_classes=CLASSES_EXCLUDED_FROM_TRUST
+    )
     for case in dead_ends:
         if case.dead_end and ctx.episodic.approach_still_applies(
             case.dead_end, current_approach=approach, failure_class=case.failure_class
