@@ -26,3 +26,28 @@ def migrate_run_events_cmd(
         f"moved={len(report.moved)} quarantined={len(report.quarantined)} "
         f"pending={report.pending}"
     )
+
+
+@migrate_app.command("episodic-failure-classes")
+def migrate_episodic_failure_classes_cmd(
+    episodic_root: Path = typer.Option(
+        ..., "--episodic-root", help="Path to the episodic store directory."
+    ),
+    apply: bool = typer.Option(
+        False, "--apply", help="Apply migration changes (default is dry-run)."
+    ),
+) -> None:
+    """Migrate legacy episodic cases whose failure_class holds a raw hygiene reason."""
+
+    from recertia.memory.episodic.migrate import migrate_legacy_hygiene_failure_classes
+
+    report = migrate_legacy_hygiene_failure_classes(episodic_root, apply=apply)
+    typer.echo(
+        f"dry_run={str(report.dry_run).lower()} "
+        f"cases_scanned={report.cases_scanned} "
+        f"cases_updated={report.cases_updated} "
+        f"duplicates_migrated={report.duplicates_migrated} "
+        f"ok_checked={report.ok_checked} "
+        f"ok_with_dead_end={report.ok_with_dead_end} "
+        f"clusters_rebuilt={str(report.clusters_rebuilt).lower()}"
+    )

@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Legacy episodic hygiene-reason migration** (`recertia migrate episodic-failure-classes`,
+  `recertia.memory.episodic.migrate.migrate_legacy_hygiene_failure_classes`). Dry run by
+  default; when applied, maps pre-REC-154 raw hygiene reasons in `failure_class` to
+  canonical failure classes while keeping raw reasons in `dead_end.why_failed`, turns
+  legacy `duplicate` cases into `abandoned` rows with no dead end, checks and reports
+  legacy `ok` cases, updates content-addressed case and index hashes, and rebuilds
+  `clusters.json` idempotently.
+
 - Practice curriculum files for fail clusters now record an estimated `predicted_success` (`(solved+1)/(attempts+2)` over the task class's episodic index rows, 0.5 and `uncalibrated: true` below 5 counted attempts) together with `attempts`, `solved`, `uncalibrated` and `estimator_version`. One-off curriculum files stay at 0.5 and record `uncalibrated: true`.
 - **Digest-pinned API/worker image** (`Dockerfile`, `docker-compose.app.yml`). Base is
   `python:3.12-slim` pinned by registry index digest; process user `65532`; extras
