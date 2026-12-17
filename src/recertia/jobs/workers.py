@@ -13,6 +13,11 @@ from contracts.replay import WorldState
 from contracts.skill import Hygiene, Precondition, Provenance, SkillVersion, Step
 from recertia.evals.store import EvalStore
 from recertia.jobs import Proposal
+from recertia.jobs.practice_estimate import (
+    UNCALIBRATED_ESTIMATE,
+    IndexReader,
+    estimate_from_index,
+)
 from recertia.memory.procedural.store import SkillStore
 from recertia.review.autonomy_config import DEFAULT_AUTONOMY, AutonomyConfig
 from recertia.trajectory.store import TrajectoryStore
@@ -324,7 +329,7 @@ def practice_from_one_offs(
                 json.dumps(
                     {
                         "skill_id": skill_id,
-                        "predicted_success": 0.5,
+                        **UNCALIBRATED_ESTIMATE.as_fields(),
                         "band": [0.2, 0.8],
                         "reason": reason,
                     },
@@ -451,6 +456,7 @@ def practice_from_fail_clusters(
     eligible_rows: list,
     *,
     curriculum_dir: Path | None = None,
+    episodic: IndexReader | None = None,
 ) -> list[Proposal]:
     """Prefer incremental eligible clusters over random one-offs (ADR-0015 P2)."""
 
@@ -461,6 +467,7 @@ def practice_from_fail_clusters(
         signature = getattr(row, "signature", None) or str(row)
         task_class = getattr(row, "task_class", "unknown")
         skill_id = f"practice-cluster-{i}"
+        estimate = estimate_from_index(episodic, task_class)
         payload = {
             "predicted_success_band": [0.2, 0.8],
             "cluster_signature": signature,
@@ -474,7 +481,7 @@ def practice_from_fail_clusters(
                 json.dumps(
                     {
                         "skill_id": skill_id,
-                        "predicted_success": 0.5,
+                        **estimate.as_fields(),
                         "band": [0.2, 0.8],
                         "signature": signature,
                         "task_class": task_class,

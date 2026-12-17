@@ -238,7 +238,9 @@ def _run_practice(job: JobDispatch) -> Any:
         return _run(
             job,
             "fail_cluster_author",
-            lambda: practice_from_fail_clusters(eligible, curriculum_dir=curriculum),
+            lambda: practice_from_fail_clusters(
+                eligible, curriculum_dir=curriculum, episodic=episodic
+            ),
         )
     reasons = explicit if explicit else load_one_off_reasons(job.runs_root / "one_off_log.jsonl")
     if not reasons:
@@ -338,7 +340,9 @@ def _run_fail_cluster(job: JobDispatch) -> Any:
     return _run(
         job,
         "fail_cluster_author",
-        lambda: practice_from_fail_clusters(eligible, curriculum_dir=curriculum),
+        lambda: practice_from_fail_clusters(
+                eligible, curriculum_dir=curriculum, episodic=episodic
+            ),
     )
 
 

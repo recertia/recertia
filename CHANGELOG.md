@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Practice curriculum files for fail clusters now record an estimated `predicted_success` (`(solved+1)/(attempts+2)` over the task class's episodic index rows, 0.5 and `uncalibrated: true` below 5 counted attempts) together with `attempts`, `solved`, `uncalibrated` and `estimator_version`. One-off curriculum files stay at 0.5 and record `uncalibrated: true`.
 - **Digest-pinned API/worker image** (`Dockerfile`, `docker-compose.app.yml`). Base is
   `python:3.12-slim` pinned by registry index digest; process user `65532`; extras
   `[api,postgres]` from `pyproject.toml` (this repo has no lockfile). Compose runs
