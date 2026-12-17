@@ -109,6 +109,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `EpisodicStore.approach_still_applies` now takes a required keyword `failure_class`, and
   `EpisodicStore.dead_ends_for` takes an optional `exclude_classes` set that is applied
   before `limit`.
+- Episodic writes reject a `failure_class` outside `FAILURE_CLASSES`; RSI hygiene rejections
+  record the mapped failure class and keep the raw reason in the dead end; hygiene duplicates
+  are no longer recorded as dead ends.
 - `GET /v1/programs/{program_id}` saves the program only when refreshing step statuses
   changed something, so a read no longer moves `updated_at` or `version`. That save is
   skipped if another write landed since the read.

@@ -22,6 +22,16 @@ HYGIENE_REASONS = (
     "payload_too_large",
     "duplicate",
 )
+HYGIENE_REASON_FAILURE_CLASSES: dict[str, str] = {
+    "verifier_fail": "execution",
+    "leakage": "criteria",
+    "timeout": "environment",
+    "sandbox_error": "environment",
+    "criteria_mismatch": "criteria",
+    "payload_too_large": "budget",
+}
+# Never recorded as dead ends.
+HYGIENE_REASONS_UNMAPPED = frozenset({"ok", "duplicate"})
 STAGE_NAMES = ("hygiene", "distill", "recalibrate", "promote", "rollback")
 
 

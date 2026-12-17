@@ -15,7 +15,7 @@ def _dead(store: EpisodicStore, *, run_id: str, session_id: str, case_id: str) -
             task_class="repo-chore",
             request_excerpt="fail this chore",
             outcome="failed",
-            failure_class="tool_error",
+            failure_class="execution",
             dead_end=DeadEnd(approach="scratch", why_failed="uv lock failed"),
             session_id=session_id,
         )
