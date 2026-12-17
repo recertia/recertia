@@ -7,12 +7,19 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
+from contracts.failure import CLASSES_EXCLUDED_FROM_TRUST
 from contracts.run import MemoryBundle, MemoryElementRef, SkillCandidateRef
 from recertia.retrieval.config import RetrievalConfig
 
 
 class _EpisodicPlane(Protocol):
-    def dead_ends_for(self, *, task_class: str | None = None, limit: int = 3) -> list[Any]: ...
+    def dead_ends_for(
+        self,
+        *,
+        task_class: str | None = None,
+        limit: int = 3,
+        exclude_classes: frozenset[str] = frozenset(),
+    ) -> list[Any]: ...
 
     def solved_case_ids_for(self, *, task_class: str | None = None, limit: int = 3) -> list[str]: ...
 
@@ -45,7 +52,9 @@ def assemble_bundle(
     dead_ends: list[MemoryElementRef] = []
     cases: list[MemoryElementRef] = []
     if episodic is not None:
-        for case in episodic.dead_ends_for(task_class=task_class, limit=3):
+        for case in episodic.dead_ends_for(
+            task_class=task_class, limit=3, exclude_classes=CLASSES_EXCLUDED_FROM_TRUST
+        ):
             dead_ends.append(
                 MemoryElementRef(
                     plane="episodic",
