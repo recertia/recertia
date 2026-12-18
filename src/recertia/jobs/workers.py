@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 from contracts.criteria import SkillCertificationCriterion
 from contracts.replay import WorldState
@@ -16,7 +16,8 @@ from recertia.jobs import Proposal
 from recertia.jobs.practice_estimate import (
     UNCALIBRATED_ESTIMATE,
     IndexReader,
-    estimate_from_index,
+    PredictedSuccessEstimate,
+    filter_clusters_by_band,
 )
 from recertia.memory.procedural.store import SkillStore
 from recertia.review.autonomy_config import DEFAULT_AUTONOMY, AutonomyConfig
@@ -452,22 +453,20 @@ def recertify_with_revokes(
     return proposals
 
 
-def practice_from_fail_clusters(
-    eligible_rows: list,
+def emit_fail_cluster_proposals(
+    kept: list[tuple[Any, PredictedSuccessEstimate]],
     *,
     curriculum_dir: Path | None = None,
-    episodic: IndexReader | None = None,
 ) -> list[Proposal]:
-    """Prefer incremental eligible clusters over random one-offs (ADR-0015 P2)."""
+    """Emit fail-cluster proposals and write their curriculum files."""
 
     proposals: list[Proposal] = []
     if curriculum_dir is not None:
         curriculum_dir.mkdir(parents=True, exist_ok=True)
-    for i, row in enumerate(eligible_rows):
+    for i, (row, estimate) in enumerate(kept):
         signature = getattr(row, "signature", None) or str(row)
         task_class = getattr(row, "task_class", "unknown")
         skill_id = f"practice-cluster-{i}"
-        estimate = estimate_from_index(episodic, task_class)
         payload = {
             "predicted_success_band": [0.2, 0.8],
             "cluster_signature": signature,
@@ -502,6 +501,18 @@ def practice_from_fail_clusters(
             )
         )
     return proposals
+
+
+def practice_from_fail_clusters(
+    eligible_rows: list,
+    *,
+    curriculum_dir: Path | None = None,
+    episodic: IndexReader | None = None,
+) -> list[Proposal]:
+    """Prefer incremental eligible clusters in [0.2, 0.8] over random one-offs (ADR-0015 P2)."""
+
+    kept, _dropped = filter_clusters_by_band(eligible_rows, episodic)
+    return emit_fail_cluster_proposals(kept, curriculum_dir=curriculum_dir)
 
 
 def schedule_shadow_evaluations(
