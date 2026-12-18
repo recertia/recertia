@@ -2332,7 +2332,7 @@ Acceptable year-end: two-domain single-operator product.
 | Marking `a1`/`a2`/`a4` `supported` from CI | B7 |
 | HEX/compress on by default | Enablement predicate in §7 |
 | Third task class | Phase 4+ |
-| Multi-tenant GA | Gate in production-readiness.md |
+| Multi-tenant GA | Phase-4 gate ([§10](#10-rw-c5--rw-tm--phase-4-remainder); RW-C5 / RW-TM) |
 
 ## 12. Operating cadence (unchanged)
 
@@ -2552,7 +2552,8 @@ quota and identity, not necessarily self-serve key minting.
 
 - Embed or link `MetricReport` / weekly lift / canary false-pass rate.
 - Quota snapshot per tenant (existing `QuotaStore`).
-- Deep links to incident tabletop and production-readiness docs.
+- Deep links to [incident tabletop](architecture/incident-tabletop.md) and the Phase-4 remainder
+  ([remaining-work.md](architecture/remaining-work.md) §10).
 
 ### 3.4 Factory floor (view-only)
 
@@ -2793,7 +2794,8 @@ migration *shape*, not a paraphrase of context.
 - Same workdir rejection rules as `POST /v1/runs`.
 - Pack IDs unguessable or authorized via tenant ACL.
 - Probe and copy-forward MUST NOT read outside tenant roots / registered bindings.
-- Multi-tenant GA still gated by production-readiness; packs inherit C5 isolation tests.
+- Multi-tenant GA still gated by the Phase-4 remainder
+  ([remaining-work.md](architecture/remaining-work.md) §10); packs inherit C5 isolation tests.
 
 ## 9. Observability
 
@@ -3845,7 +3847,7 @@ requires the golden gate / merge path configured for the deployment.
 
 ## 7. Multi-tenant (C5; Phase-4 gated)
 
-Until the production-readiness gate passes:
+Until the Phase-4 gate ([remaining-work.md](architecture/remaining-work.md) §10) passes:
 
 - Console MAY assume a single tenant.
 - APIs MUST still isolate by `tenant_id` on every read path (defense in depth).
