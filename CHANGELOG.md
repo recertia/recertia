@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Practice curriculum selection now enforces the inclusive `[0.2, 0.8]` band on calibrated fail clusters (comparing unrounded `(solved+1)/(attempts+2)`, keeping uncalibrated items), falls back to one-offs in `practice` (and emits nothing in `fail_cluster`) when all clusters are dropped, writes `_selection.json` (`selection_reason`, `dropped_count`, `estimator_version`) on non-dry runs, and attaches those three fields to `JobResult`.
 - Practice curriculum files for fail clusters now record an estimated `predicted_success` (`(solved+1)/(attempts+2)` over the task class's episodic index rows, 0.5 and `uncalibrated: true` below 5 counted attempts) together with `attempts`, `solved`, `uncalibrated` and `estimator_version`. One-off curriculum files stay at 0.5 and record `uncalibrated: true`.
 - **Digest-pinned API/worker image** (`Dockerfile`, `docker-compose.app.yml`). Base is
   `python:3.12-slim` pinned by registry index digest; process user `65532`; extras

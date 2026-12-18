@@ -85,6 +85,9 @@ class JobResult:
     proposals: list[Proposal]
     spent_usd: float = 0.0
     skipped: str | None = None
+    selection_reason: str | None = None
+    dropped_count: int | None = None
+    estimator_version: str | None = None
 
 
 class JobRunner:

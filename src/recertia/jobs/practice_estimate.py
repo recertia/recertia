@@ -1,14 +1,16 @@
-"""Practice curriculum `predicted_success` estimator (ADR-0015 improvement plane).
+"""Practice curriculum `predicted_success` estimator and band filter (ADR-0015).
 
-Counts episodic *index* rows of one task class (never case blobs) and returns the
-Laplace-smoothed solve rate `predicted_success`. The definition is recorded in every
-curriculum file through `estimator_version`.
+Counts episodic *index* rows of one task class (never case blobs), returns the
+Laplace-smoothed solve rate `predicted_success`, and enforces the inclusive
+`[0.2, 0.8]` practice band on calibrated cluster items.
 """
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any, Protocol
 
 from contracts.failure import CLASSES_EXCLUDED_FROM_TRUST, FAILURE_CLASSES
@@ -24,6 +26,9 @@ ESTIMATOR_VERSION = (
 )
 MIN_COUNTED_ATTEMPTS = 5
 UNCALIBRATED_PREDICTED_SUCCESS = 0.5
+BAND_LOW = 0.2
+BAND_HIGH = 0.8
+SELECTION_FILENAME = "_selection.json"
 
 _TRUST_COUNTING_CLASSES = frozenset(FAILURE_CLASSES) - CLASSES_EXCLUDED_FROM_TRUST
 _HYGIENE_APPROACH = "rsi-hygiene"
@@ -42,6 +47,16 @@ class PredictedSuccessEstimate:
     attempts: int
     solved: int
     uncalibrated: bool
+    estimator_version: str = ESTIMATOR_VERSION
+
+    def as_fields(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class PracticeSelection:
+    selection_reason: str
+    dropped_count: int
     estimator_version: str = ESTIMATOR_VERSION
 
     def as_fields(self) -> dict[str, Any]:
@@ -111,3 +126,53 @@ def estimate_from_index(episodic: IndexReader | None, task_class: str) -> Predic
     if episodic is None:
         return UNCALIBRATED_ESTIMATE
     return estimate_predicted_success(episodic.list_index(), task_class)
+
+
+def in_practice_band(estimate: PredictedSuccessEstimate) -> bool:
+    """Keep uncalibrated items and calibrated items with unrounded p in [0.2, 0.8]."""
+
+    if estimate.uncalibrated:
+        return True
+    raw = (estimate.solved + 1) / (estimate.attempts + 2)
+    return BAND_LOW <= raw <= BAND_HIGH
+
+
+def filter_clusters_by_band(
+    eligible_rows: Iterable[Any],
+    episodic: IndexReader | None = None,
+) -> tuple[list[tuple[Any, PredictedSuccessEstimate]], int]:
+    """Estimate each cluster and drop calibrated items outside [0.2, 0.8] inclusive.
+
+    Reads `episodic.list_index()` at most once. Returns `(kept_pairs, dropped_count)`.
+    """
+
+    rows = list(eligible_rows)
+    if not rows:
+        return [], 0
+    index_rows = episodic.list_index() if episodic is not None else None
+    cache: dict[str, PredictedSuccessEstimate] = {}
+    kept: list[tuple[Any, PredictedSuccessEstimate]] = []
+    dropped = 0
+    for row in rows:
+        task_class = getattr(row, "task_class", "unknown")
+        if task_class not in cache:
+            cache[task_class] = (
+                UNCALIBRATED_ESTIMATE
+                if index_rows is None
+                else estimate_predicted_success(index_rows, task_class)
+            )
+        estimate = cache[task_class]
+        if in_practice_band(estimate):
+            kept.append((row, estimate))
+        else:
+            dropped += 1
+    return kept, dropped
+
+
+def write_selection_record(curriculum_dir: Path, selection: PracticeSelection) -> Path:
+    """Write `_selection.json` in `curriculum_dir` with selection metadata."""
+
+    curriculum_dir.mkdir(parents=True, exist_ok=True)
+    path = curriculum_dir / SELECTION_FILENAME
+    path.write_text(json.dumps(selection.as_fields(), indent=2) + "\n", encoding="utf-8")
+    return path

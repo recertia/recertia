@@ -161,10 +161,10 @@ def test_dw5_below_five_attempts_is_uncalibrated_half(tmp_path: Path) -> None:
     assert body4["uncalibrated"] is True
 
     five = EpisodicStore(tmp_path / "five")
-    _counted_fixture(five, solved=5, failed=0)
+    _counted_fixture(five, solved=4, failed=1)
     body5 = _cluster_file(tmp_path, five, "c5")
-    assert (body5["attempts"], body5["solved"]) == (5, 5)
-    assert body5["predicted_success"] == pytest.approx(6 / 7, abs=1e-4)
+    assert (body5["attempts"], body5["solved"]) == (5, 4)
+    assert body5["predicted_success"] == pytest.approx(5 / 7, abs=1e-4)
     assert body5["uncalibrated"] is False
 
 
