@@ -1,4 +1,4 @@
-"""Stable ``/v1`` error envelope (remaining-work RW-SUR)."""
+"""Stable ``/v1`` error envelope."""
 
 from __future__ import annotations
 
