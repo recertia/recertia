@@ -1,4 +1,4 @@
-"""CLI: federated memory query (remaining-work RW-SUR)."""
+"""CLI: federated memory query."""
 
 from __future__ import annotations
 
