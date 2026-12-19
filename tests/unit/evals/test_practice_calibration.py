@@ -139,6 +139,33 @@ def test_dw1_bin_boundaries_are_exact(predicted: float, expected: int) -> None:
     assert bin_index(predicted) == expected
 
 
+@pytest.mark.parametrize("predicted", [-0.1, 1.1])
+def test_dw1_bin_index_rejects_out_of_range(predicted: float) -> None:
+    with pytest.raises(ValueError, match=r"predicted_success out of \[0, 1\]"):
+        bin_index(predicted)
+
+
+@pytest.mark.parametrize(
+    "predicted",
+    [None, True, False, "0.5"],
+    ids=["missing", "true", "false", "string"],
+)
+def test_dw1_load_emitted_items_rejects_non_numeric_predicted_success(
+    tmp_path: Path, predicted: Any
+) -> None:
+    curr = _plant(
+        tmp_path / "curr",
+        [{"file": "practice-cluster-bad.json", "predicted_success": 0.5}],
+    )
+    body = json.loads((curr / "practice-cluster-bad.json").read_text(encoding="utf-8"))
+    body["predicted_success"] = predicted
+    (curr / "practice-cluster-bad.json").write_text(
+        json.dumps(body, indent=2) + "\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="predicted_success missing or not a number"):
+        load_emitted_items(curr)
+
+
 def test_dw1_boundary_values_land_in_expected_bins(tmp_path: Path) -> None:
     items = [
         {"file": "practice-0.json", "predicted_success": 0.0, "uncalibrated": True},

@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from contracts.criteria import SensitivityProof, SkillCertificationCriterion
 from contracts.skill import Hygiene, InputBinding, Provenance, SkillVersion, Step, StepOutput
 from recertia.evals.fake_edges import (
+    edges_failing_threshold,
     fake_edge_checks,
     fake_edge_failure_count,
     iter_bound_outputs,
@@ -171,4 +172,20 @@ def test_propose_parallelise_derives_from_history() -> None:
     assert fake_edge_failure_count(skill, history) == 5
     assert not propose_parallelise(
         "bound-demo", 1, skill=skill, transcripts=history[:2], threshold=5
+    )
+
+
+def test_edges_failing_threshold_counts_only_failed_runs() -> None:
+    skill = _skill_with_edge()
+    failing = _transcript(produced=True, consumed=False)
+    ok = _transcript(produced=True, consumed=True)
+    assert edges_failing_threshold(skill, [failing] * 4, threshold=5) == []
+    hits = edges_failing_threshold(skill, [failing] * 5, threshold=5)
+    assert [edge.key for edge in hits] == [("consume", "produce", "value")]
+    assert edges_failing_threshold(skill, [failing] * 4 + [ok], threshold=5) == []
+    assert edges_failing_threshold(skill, [], threshold=5) == []
+    assert edges_failing_threshold(skill, [failing], threshold=1)[0].key == (
+        "consume",
+        "produce",
+        "value",
     )
