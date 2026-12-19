@@ -71,7 +71,10 @@ def _cluster_file(tmp_path: Path, store: EpisodicStore, name: str = "curr") -> d
     if "episodic" in params or any(p.kind is p.VAR_KEYWORD for p in params.values()):
         kwargs["episodic"] = store
     practice_from_fail_clusters([_Row()], curriculum_dir=curriculum, **kwargs)
-    return json.loads((curriculum / "practice-cluster-0.json").read_text(encoding="utf-8"))
+    # B4 (Q9): cluster files are named by content, practice-cluster-<sha256(...)[:12]>.json.
+    written = sorted(curriculum.glob("practice-cluster-*.json"))
+    assert len(written) == 1
+    return json.loads(written[0].read_text(encoding="utf-8"))
 
 
 def _counted_fixture(store: EpisodicStore, solved: int, failed: int) -> None:

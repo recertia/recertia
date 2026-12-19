@@ -228,6 +228,8 @@ def _attach_selection(result: Any, selection: Any) -> Any:
 
 def _run_practice(job: JobDispatch) -> Any:
     from recertia.jobs.practice_estimate import (
+        ORDERING_INPUT,
+        ORDERING_NEAREST_HALF,
         PracticeSelection,
         filter_clusters_by_band,
         write_selection_record,
@@ -252,11 +254,12 @@ def _run_practice(job: JobDispatch) -> Any:
         selection = PracticeSelection(
             selection_reason="fail_cluster_band",
             dropped_count=dropped,
+            ordering=ORDERING_NEAREST_HALF,
         )
         def _emit_clusters() -> list:
             proposals = emit_fail_cluster_proposals(kept, curriculum_dir=curriculum)
             if curriculum is not None:
-                write_selection_record(curriculum, selection)
+                write_selection_record(curriculum, selection.with_emitted(proposals))
             return proposals
 
         result = _run(job, "fail_cluster_author", _emit_clusters)
@@ -270,6 +273,7 @@ def _run_practice(job: JobDispatch) -> Any:
     selection = PracticeSelection(
         selection_reason=selection_reason,
         dropped_count=dropped,
+        ordering=ORDERING_INPUT,
     )
     reasons = explicit if explicit else load_one_off_reasons(job.runs_root / "one_off_log.jsonl")
     if not reasons:
@@ -278,7 +282,7 @@ def _run_practice(job: JobDispatch) -> Any:
     def _emit_one_offs() -> list:
         proposals = practice_from_one_offs(reasons, curriculum_dir=curriculum)
         if curriculum is not None:
-            write_selection_record(curriculum, selection)
+            write_selection_record(curriculum, selection.with_emitted(proposals))
         return proposals
 
     result = _run(job, "practice", _emit_one_offs)
@@ -363,6 +367,7 @@ def _run_correction(job: JobDispatch) -> Any:
 
 def _run_fail_cluster(job: JobDispatch) -> Any:
     from recertia.jobs.practice_estimate import (
+        ORDERING_NEAREST_HALF,
         PracticeSelection,
         filter_clusters_by_band,
         write_selection_record,
@@ -384,13 +389,14 @@ def _run_fail_cluster(job: JobDispatch) -> Any:
     selection = PracticeSelection(
         selection_reason=selection_reason,
         dropped_count=dropped,
+        ordering=ORDERING_NEAREST_HALF,
     )
     curriculum = None if job.dry_run else job.runs_root / "practice-curriculum"
 
     def _emit_clusters() -> list:
         proposals = emit_fail_cluster_proposals(kept, curriculum_dir=curriculum)
         if curriculum is not None:
-            write_selection_record(curriculum, selection)
+            write_selection_record(curriculum, selection.with_emitted(proposals))
         return proposals
 
     result = _run(job, "fail_cluster_author", _emit_clusters)

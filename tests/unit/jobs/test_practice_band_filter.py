@@ -144,7 +144,10 @@ def test_dw1_band_keeps_inclusive_bounds_and_drops_outside(tmp_path: Path) -> No
     proposals = practice_from_fail_clusters(rows, curriculum_dir=curr, episodic=store)
 
     emitted_classes = [p.payload["task_class"] for p in proposals]
-    assert emitted_classes == ["tc_02", "tc_05", "tc_08"]
+    # B4 (Q10) emits nearest 0.5 first: tc_05 (0.5, distance 0), then tc_02 (0.2) and tc_08 (0.8).
+    # Under the exact distance, 0.2 and 0.8 both sit at 3/10, so they tie; neither _ClusterRow
+    # sets n_runs (both default 0), so the signature decides: execution::tc_02 < execution::tc_08.
+    assert emitted_classes == ["tc_05", "tc_02", "tc_08"]
 
     emitted_ps = [
         json.loads(Path(p.payload["curriculum_path"]).read_text(encoding="utf-8"))[
@@ -152,7 +155,7 @@ def test_dw1_band_keeps_inclusive_bounds_and_drops_outside(tmp_path: Path) -> No
         ]
         for p in proposals
     ]
-    assert emitted_ps == [0.2, 0.5, 0.8]
+    assert emitted_ps == [0.5, 0.2, 0.8]
 
 
 def test_dw1_band_compares_unrounded_ratio_near_boundaries(tmp_path: Path) -> None:
@@ -194,7 +197,9 @@ def test_dw1_band_compares_unrounded_ratio_near_boundaries(tmp_path: Path) -> No
     proposals = practice_from_fail_clusters(
         clusters, curriculum_dir=tmp_path / "curr", episodic=fake_index
     )
-    assert [p.payload["task_class"] for p in proposals] == ["exact_low", "exact_high"]
+    # B4 (Q10): exact_low (0.2) and exact_high (0.8) tie at exact distance 3/10 and equal
+    # n_runs, so signature decides: execution::high < execution::low.
+    assert [p.payload["task_class"] for p in proposals] == ["exact_high", "exact_low"]
     assert fake_index.calls == 1
 
 
@@ -286,11 +291,10 @@ def test_dw5_one_off_output_unchanged_and_curriculum_bodies_have_no_selection_fi
     _plant_task_class(episodic_n, "tc_low", solved=0, failed=8, make_eligible_cluster=True)
     res_n = _run_job(normal_root, "practice", dry_run=False)
     assert len(res_n.proposals) == 1
-    cluster_body = json.loads(
-        (normal_root / "practice-curriculum" / "practice-cluster-0.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    # B4 (Q9): cluster files are named by content, not position.
+    cluster_files = sorted((normal_root / "practice-curriculum").glob("practice-cluster-*.json"))
+    assert len(cluster_files) == 1
+    cluster_body = json.loads(cluster_files[0].read_text(encoding="utf-8"))
     assert "selection_reason" not in cluster_body
     assert "dropped_count" not in cluster_body
 
@@ -317,7 +321,8 @@ def test_dw6_selection_json_exists_in_normal_and_all_dropped_cases(tmp_path: Pat
         res = _run_job(root, job_name, dry_run=False)
         assert len(res.proposals) == 1
         sel = json.loads((root / "practice-curriculum" / SELECTION_FILE).read_text(encoding="utf-8"))
-        assert sel == {
+        # B4 adds ordering, files and items to the same record; the B3 fields stay exact.
+        assert {k: sel[k] for k in ("selection_reason", "dropped_count", "estimator_version")} == {
             "selection_reason": "fail_cluster_band",
             "dropped_count": 1,
             "estimator_version": ESTIMATOR_VERSION,
@@ -337,7 +342,8 @@ def test_dw6_selection_json_exists_in_normal_and_all_dropped_cases(tmp_path: Pat
         else:
             assert res.proposals
         sel = json.loads((root / "practice-curriculum" / SELECTION_FILE).read_text(encoding="utf-8"))
-        assert sel == {
+        # B4 adds ordering, files and items to the same record; the B3 fields stay exact.
+        assert {k: sel[k] for k in ("selection_reason", "dropped_count", "estimator_version")} == {
             "selection_reason": "band_dropped_all_clusters",
             "dropped_count": 2,
             "estimator_version": ESTIMATOR_VERSION,

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Practice fail-cluster curriculum items are now emitted nearest to `predicted_success` 0.5 first
+  (ascending exact unrounded `|p-0.5|`, ties by `n_runs` descending, then `signature`, then `task_class`
+  ascending), and cluster files are named by content, `practice-cluster-<sha256(task_class + "\n" +
+  signature)[:12]>.json`, instead of by position. One-off files keep `practice-{i}.json` and input
+  order. `_selection.json` keeps the B3 fields and now also records `ordering`, the `files` emitted
+  this run in order, and `items` with each item's estimates; it is written by atomic replace.
 - **Legacy episodic hygiene-reason migration** (`recertia migrate episodic-failure-classes`,
   `recertia.memory.episodic.migrate.migrate_legacy_hygiene_failure_classes`). Dry run by
   default; when applied, maps pre-REC-154 raw hygiene reasons in `failure_class` to

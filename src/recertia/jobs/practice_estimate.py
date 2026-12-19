@@ -8,8 +8,11 @@ Laplace-smoothed solve rate `predicted_success`, and enforces the inclusive
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping
+import os
+import tempfile
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -29,6 +32,12 @@ UNCALIBRATED_PREDICTED_SUCCESS = 0.5
 BAND_LOW = 0.2
 BAND_HIGH = 0.8
 SELECTION_FILENAME = "_selection.json"
+ORDERING_NEAREST_HALF = (
+    "nearest_to_0.5_first"
+    "(|p-0.5| ascending on unrounded p; n_runs descending; signature ascending;"
+    " task_class ascending)"
+)
+ORDERING_INPUT = "input_order"
 
 _TRUST_COUNTING_CLASSES = frozenset(FAILURE_CLASSES) - CLASSES_EXCLUDED_FROM_TRUST
 _HYGIENE_APPROACH = "rsi-hygiene"
@@ -58,9 +67,42 @@ class PracticeSelection:
     selection_reason: str
     dropped_count: int
     estimator_version: str = ESTIMATOR_VERSION
+    ordering: str = ORDERING_INPUT
+    files: tuple[str, ...] = ()
+    items: tuple[dict[str, Any], ...] = ()
 
     def as_fields(self) -> dict[str, Any]:
-        return asdict(self)
+        fields = asdict(self)
+        fields["files"] = list(self.files)
+        fields["items"] = [dict(item) for item in self.items]
+        return fields
+
+    def with_emitted(self, proposals: Sequence[Any]) -> PracticeSelection:
+        """Return a copy listing the emitted proposals, in emitted order, with estimates."""
+
+        files: list[str] = []
+        items: list[dict[str, Any]] = []
+        for proposal in proposals:
+            name = f"{proposal.skill_id}.json"
+            body = json.loads(
+                Path(proposal.payload["curriculum_path"]).read_text(encoding="utf-8")
+            )
+            item: dict[str, Any] = {"file": name}
+            for key in ("task_class", "signature", "reason"):
+                if key in body:
+                    item[key] = body[key]
+            for key in ("predicted_success", "attempts", "solved", "uncalibrated"):
+                item[key] = body[key]
+            files.append(name)
+            items.append(item)
+        return PracticeSelection(
+            selection_reason=self.selection_reason,
+            dropped_count=self.dropped_count,
+            estimator_version=self.estimator_version,
+            ordering=self.ordering,
+            files=tuple(files),
+            items=tuple(items),
+        )
 
 
 UNCALIBRATED_ESTIMATE = PredictedSuccessEstimate(
@@ -128,6 +170,20 @@ def estimate_from_index(episodic: IndexReader | None, task_class: str) -> Predic
     return estimate_predicted_success(episodic.list_index(), task_class)
 
 
+def distance_to_half(estimate: PredictedSuccessEstimate) -> Fraction:
+    """Exact Q10 ordering distance `|p - 0.5|` on the unrounded p (Q8: compare unrounded).
+
+    Returned as an exact `Fraction` so items that are exactly equidistant from 0.5
+    (for example 0.3 and 0.7) tie and fall through to the tie-breaks, instead of
+    being split by binary-float rounding.
+    """
+
+    if estimate.uncalibrated:
+        return Fraction(0)
+    denominator = estimate.attempts + 2
+    return Fraction(abs(2 * (estimate.solved + 1) - denominator), 2 * denominator)
+
+
 def in_practice_band(estimate: PredictedSuccessEstimate) -> bool:
     """Keep uncalibrated items and calibrated items with unrounded p in [0.2, 0.8]."""
 
@@ -170,9 +226,23 @@ def filter_clusters_by_band(
 
 
 def write_selection_record(curriculum_dir: Path, selection: PracticeSelection) -> Path:
-    """Write `_selection.json` in `curriculum_dir` with selection metadata."""
+    """Write `_selection.json` in `curriculum_dir` with selection metadata.
+
+    Writes a temp file in the same directory and replaces the record atomically.
+    """
 
     curriculum_dir.mkdir(parents=True, exist_ok=True)
     path = curriculum_dir / SELECTION_FILENAME
-    path.write_text(json.dumps(selection.as_fields(), indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(selection.as_fields(), indent=2) + "\n"
+    fd, tmp_name = tempfile.mkstemp(
+        dir=curriculum_dir, prefix=f".{SELECTION_FILENAME}.", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.chmod(tmp_name, 0o644)
+        os.replace(tmp_name, path)
+    except BaseException:
+        Path(tmp_name).unlink(missing_ok=True)
+        raise
     return path

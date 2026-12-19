@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
+from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
 from typing import Any, Iterable
@@ -17,6 +18,7 @@ from recertia.jobs.practice_estimate import (
     UNCALIBRATED_ESTIMATE,
     IndexReader,
     PredictedSuccessEstimate,
+    distance_to_half,
     filter_clusters_by_band,
 )
 from recertia.memory.procedural.store import SkillStore
@@ -453,20 +455,47 @@ def recertify_with_revokes(
     return proposals
 
 
+def cluster_curriculum_skill_id(task_class: str, signature: str) -> str:
+    """Content-addressed cluster curriculum id (Q9): independent of emission order."""
+
+    digest = sha256(f"{task_class}\n{signature}".encode("utf-8")).hexdigest()[:12]
+    return f"practice-cluster-{digest}"
+
+
+def order_clusters_by_signal(
+    kept: list[tuple[Any, PredictedSuccessEstimate]],
+) -> list[tuple[Any, PredictedSuccessEstimate]]:
+    """Order kept cluster items by the Q10 key.
+
+    Key: exact `|p - 0.5|` ascending on the unrounded p, then `n_runs` descending, then
+    `signature` ascending, then `task_class` ascending. Uncalibrated items sit at
+    distance 0 and tie with calibrated 0.5 items.
+    """
+
+    def key(pair: tuple[Any, PredictedSuccessEstimate]) -> tuple[Fraction, int, str, str]:
+        row, estimate = pair
+        signature = getattr(row, "signature", None) or str(row)
+        task_class = getattr(row, "task_class", "unknown")
+        n_runs = int(getattr(row, "n_runs", 0) or 0)
+        return (distance_to_half(estimate), -n_runs, signature, task_class)
+
+    return sorted(kept, key=key)
+
+
 def emit_fail_cluster_proposals(
     kept: list[tuple[Any, PredictedSuccessEstimate]],
     *,
     curriculum_dir: Path | None = None,
 ) -> list[Proposal]:
-    """Emit fail-cluster proposals and write their curriculum files."""
+    """Emit fail-cluster proposals in Q10 order under content-addressed names (Q9)."""
 
     proposals: list[Proposal] = []
     if curriculum_dir is not None:
         curriculum_dir.mkdir(parents=True, exist_ok=True)
-    for i, (row, estimate) in enumerate(kept):
+    for row, estimate in order_clusters_by_signal(kept):
         signature = getattr(row, "signature", None) or str(row)
         task_class = getattr(row, "task_class", "unknown")
-        skill_id = f"practice-cluster-{i}"
+        skill_id = cluster_curriculum_skill_id(task_class, signature)
         payload = {
             "predicted_success_band": [0.2, 0.8],
             "cluster_signature": signature,
