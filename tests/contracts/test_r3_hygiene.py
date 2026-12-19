@@ -9,6 +9,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.check_assumptions_hygiene import ASSUMPTION_REF_RE, parse_statuses  # noqa: E402
 from scripts.check_assumptions_hygiene import check as check_assumptions  # noqa: E402
 from scripts.check_cross_refs import check as check_cross_refs  # noqa: E402
 from scripts.check_milestone_deps import check as check_milestone_deps  # noqa: E402
@@ -51,6 +52,70 @@ def test_assumptions_hygiene_flags_unmarked_gate(tmp_path: Path) -> None:
     )
     errors = check_assumptions(plan, assumptions)
     assert errors and "a1" in errors[0]
+
+
+def test_assumptions_hygiene_bare_ref_matches_every_register_id() -> None:
+    """Bare aN must keep up with docs/assumptions.md (a[123] missed a4/a9/a10)."""
+
+    statuses = parse_statuses()
+    assert {"a1", "a2", "a3", "a4", "a9", "a10"} <= set(statuses)
+    for claim_id in statuses:
+        found = {
+            match.group(1) or match.group(2)
+            for match in ASSUMPTION_REF_RE.finditer(f"cite {claim_id} in the done-when")
+        }
+        assert found == {claim_id}, (claim_id, found)
+
+
+def test_assumptions_hygiene_flags_ids_beyond_a1_a2_a3(tmp_path: Path) -> None:
+    assumptions = tmp_path / "assumptions.md"
+    assumptions.write_text(
+        "## a4. Judge\n\n- **Status:** `untested` — none\n\n"
+        "## a9. Condensed\n\n- **Status:** `under evaluation` — harness\n\n"
+        "## a10. Recuris\n\n- **Status:** `untested` — none\n",
+        encoding="utf-8",
+    )
+    for claim_id, phrase in (
+        ("a4", "a4 false-pass"),
+        ("a9", "a9 divergence"),
+        ("a10", "a10 lift versus M0"),
+    ):
+        plan = tmp_path / f"{claim_id}.md"
+        plan.write_text(
+            f"## M4 — x\n\n**Done when:** must achieve {phrase} on traffic.\n",
+            encoding="utf-8",
+        )
+        errors = check_assumptions(plan, assumptions)
+        assert errors, claim_id
+        assert claim_id in errors[0]
+
+
+def test_assumptions_hygiene_allows_marked_research_outcome(tmp_path: Path) -> None:
+    assumptions = tmp_path / "assumptions.md"
+    assumptions.write_text(
+        "## a10. Recuris\n\n- **Status:** `untested` — none\n",
+        encoding="utf-8",
+    )
+    plan = tmp_path / "plan.md"
+    plan.write_text(
+        "## M4 — x\n\n**Done when:** a10 interval is a research outcome, not a merge gate.\n",
+        encoding="utf-8",
+    )
+    assert check_assumptions(plan, assumptions) == []
+
+
+def test_assumptions_hygiene_ignores_sha256_tokens(tmp_path: Path) -> None:
+    assumptions = tmp_path / "assumptions.md"
+    assumptions.write_text(
+        "## a1. Claim\n\n- **Status:** `untested` — no evidence\n",
+        encoding="utf-8",
+    )
+    plan = tmp_path / "plan.md"
+    plan.write_text(
+        "## M4 — x\n\n**Done when:** prefix_sha256 of the overlay matches.\n",
+        encoding="utf-8",
+    )
+    assert check_assumptions(plan, assumptions) == []
 
 
 def test_milestone_deps_flags_early_symbol(tmp_path: Path) -> None:
