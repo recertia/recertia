@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import Any
 
 from contracts.audited_task_state import (
     ArtifactRef,
@@ -32,7 +33,7 @@ def _crit(cid: str = "c1") -> TaskCriterion:
 
 
 def _state(**kwargs) -> AuditedTaskState:
-    defaults = {
+    defaults: dict[str, Any] = {
         "state_id": "st_1",
         "goal_id": "g_1",
         "version": 1,
