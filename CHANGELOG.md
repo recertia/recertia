@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Practice calibration eval hook (`recertia.evals.practice_calibration.practice_calibration_report`),
+  offline and fixtures only: scores the `predicted_success` of the curriculum items listed in
+  `_selection.json` against per-item practice outcomes joined by curriculum file name or `skill_id`
+  (never by `task_class`), reporting the Brier score, five equal-width calibration bins, and a
+  per-`task_class` breakdown. With no matching per-item outcomes it reports `unavailable`. It also
+  reports the share of emitted items inside the inclusive `[0.2, 0.8]` band and whether the emitted
+  order is stable across curriculum snapshots. Curriculum output is unchanged.
 - Practice fail-cluster curriculum items are now emitted nearest to `predicted_success` 0.5 first
   (ascending exact unrounded `|p-0.5|`, ties by `n_runs` descending, then `signature`, then `task_class`
   ascending), and cluster files are named by content, `practice-cluster-<sha256(task_class + "\n" +
