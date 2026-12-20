@@ -1,0 +1,30 @@
+{
+  "repo-chore::budget::environment: scratch solving requires a model client; set recertia_model_provider and credentials (or --model provider:id), or pass an explicit script / recertia_allow_stub_model=1 for offline demos": {
+    "task_class": "repo-chore",
+    "signature": "budget::environment: scratch solving requires a model client; set recertia_model_provider and credentials (or --model provider:id), or pass an explicit script / recertia_allow_stub_model=1 for offline demos",
+    "n_runs": 6,
+    "n_sessions": 6,
+    "run_ids_sample": [
+      "92d70a9eaa37",
+      "87ef3010fcb7",
+      "2008a650a38c",
+      "ff0e1cadd722",
+      "54406c3cdece",
+      "6da341feafb9"
+    ],
+    "session_ids_sample": [
+      "92d70a9eaa37",
+      "87ef3010fcb7",
+      "2008a650a38c",
+      "ff0e1cadd722",
+      "54406c3cdece",
+      "6da341feafb9"
+    ],
+    "last_case_hash": "81a4aadfb12af6a32f08a7608cceb278c2ae98b17b461820b34d251cb5c909af",
+    "eligible": true,
+    "updated_at": "2026-12-08T03:41:10.000874Z",
+    "sample_cap": 32,
+    "min_runs": 3,
+    "min_sessions": 2
+  }
+}

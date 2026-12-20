@@ -1,0 +1,9 @@
+2026-12-12 16:39:10 === soak scheduled start ===
+2026-12-12 16:39:10 no weekly-metrics.json found; skipping soak record
+2026-12-12 16:40:29 === soak scheduled start ===
+2026-12-12 16:40:29 no weekly-metrics.json found; skipping soak record
+2026-12-14 07:30:00 === soak scheduled start ===
+2026-12-14 07:30:06 recording from D
+2026-12-14 07:30:09 soak record finished
+2026-12-14 07:30:09 status written to logs\soak-status-last.txt
+2026-12-14 07:30:09 === soak scheduled end (ok) ===

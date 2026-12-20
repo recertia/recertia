@@ -1,0 +1,70 @@
+﻿{
+  "counted_weeks": 2,
+  "required_weeks": 4,
+  "weeks_recorded": 2,
+  "tabletop_ok": true,
+  "tabletop_reason": null,
+  "gate_ready": false,
+  "ga_claimed": false,
+  "missing": [
+    "counted_weeks=2<4"
+  ],
+  "weeks": [
+    {
+      "week": "2026-W49",
+      "counted": true,
+      "reason": null,
+      "observation_count": 5,
+      "claim": "insufficient_data",
+      "baselines": {
+        "reuse_rate": {
+          "value": 0.6,
+          "unavailable": null
+        },
+        "first_attempt_success": {
+          "value": 0.0,
+          "unavailable": null
+        },
+        "attempts_to_success": {
+          "value": null,
+          "unavailable": null
+        },
+        "cost_per_solved_task": {
+          "value": null,
+          "unavailable": null
+        }
+      },
+      "retrieval_precision_at_3": 1.0,
+      "canary_attribution": null,
+      "ga_claimed": false
+    },
+    {
+      "week": "2026-W50",
+      "counted": true,
+      "reason": null,
+      "observation_count": 29,
+      "claim": "low run count",
+      "baselines": {
+        "reuse_rate": {
+          "value": 0.6896551724137931,
+          "unavailable": null
+        },
+        "first_attempt_success": {
+          "value": 0.6896551724137931,
+          "unavailable": null
+        },
+        "attempts_to_success": {
+          "value": 1.0,
+          "unavailable": null
+        },
+        "cost_per_solved_task": {
+          "value": 0.0,
+          "unavailable": null
+        }
+      },
+      "retrieval_precision_at_3": null,
+      "canary_attribution": null,
+      "ga_claimed": false
+    }
+  ]
+}

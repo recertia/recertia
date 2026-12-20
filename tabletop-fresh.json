@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-13T00:33:17.664828+00:00",
+  "run_id": "021323cd2be3",
+  "ttr_s": 0.095,
+  "follow_up": "",
+  "ga_claimed": false,
+  "ledger_ok": true,
+  "ledger_hits": 0,
+  "ledger_path": null,
+  "transcript_found": true,
+  "transcript_ref": "47e27a292834f2a3ae4b7211409ded40e355afe92731e88fd43bb3eb3793a63b",
+  "failure_class": null,
+  "terminal": "solved",
+  "manifest": {
+    "model": "stub",
+    "model_version": "stub",
+    "tool_versions": {},
+    "index_snapshot_id": "d48ef821ad81f26d",
+    "library_commit": "295fa3e076db44257e4de5b55a784856c3c5da6b",
+    "policy_version": null,
+    "criteria_hash": "8433b55004460bee402003fecab4414a2b39c19bdb8b6a82fec26b8f457bd814",
+    "seed": null
+  },
+  "navigable": true,
+  "checkpoint_root": ".recertia",
+  "attempt_no": 1,
+  "restore_source": "D:\\recertia\\backups\\tabletop-fresh.tar.gz",
+  "restore_ok": true,
+  "restore_dest": "D:\\recertia\\recertia-restore",
+  "usable_tree": true,
+  "pass": true
+}

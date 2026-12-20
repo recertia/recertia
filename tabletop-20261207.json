@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-07",
+  "run_id": "021323cd2be3",
+  "restore_source": "backups/tabletop-20261207-1732.tar.gz",
+  "time_to_recover": "recorded",
+  "follow_up": "tabletop restore verified 2026-12-07; no control-plane change required",
+  "pass": true
+}
