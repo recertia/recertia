@@ -87,7 +87,8 @@ quota and identity, not necessarily self-serve key minting.
 
 - Embed or link `MetricReport` / weekly lift / canary false-pass rate.
 - Quota snapshot per tenant (existing `QuotaStore`).
-- Deep links to incident tabletop and production-readiness docs.
+- Deep links to [incident tabletop](incident-tabletop.md) and the Phase-4 remainder
+  ([remaining-work.md](remaining-work.md) §10).
 
 ### 3.4 Factory floor (view-only)
 

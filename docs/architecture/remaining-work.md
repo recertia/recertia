@@ -272,7 +272,7 @@ Acceptable year-end: two-domain single-operator product.
 | Marking `a1`/`a2`/`a4` `supported` from CI | B7 |
 | HEX/compress on by default | Enablement predicate in §7 |
 | Third task class | Phase 4+ |
-| Multi-tenant GA | Gate in production-readiness.md |
+| Multi-tenant GA | Phase-4 gate ([§10](#10-rw-c5--rw-tm--phase-4-remainder); RW-C5 / RW-TM) |
 
 ## 12. Operating cadence (unchanged)
 
