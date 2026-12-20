@@ -342,7 +342,7 @@ requires the golden gate / merge path configured for the deployment.
 
 ## 7. Multi-tenant (C5; Phase-4 gated)
 
-Until the production-readiness gate passes:
+Until the Phase-4 gate ([remaining-work.md](../architecture/remaining-work.md) §10) passes:
 
 - Console MAY assume a single tenant.
 - APIs MUST still isolate by `tenant_id` on every read path (defense in depth).

@@ -131,7 +131,8 @@ migration *shape*, not a paraphrase of context.
 - Same workdir rejection rules as `POST /v1/runs`.
 - Pack IDs unguessable or authorized via tenant ACL.
 - Probe and copy-forward MUST NOT read outside tenant roots / registered bindings.
-- Multi-tenant GA still gated by production-readiness; packs inherit C5 isolation tests.
+- Multi-tenant GA still gated by the Phase-4 remainder
+  ([remaining-work.md](remaining-work.md) §10); packs inherit C5 isolation tests.
 
 ## 9. Observability
 
