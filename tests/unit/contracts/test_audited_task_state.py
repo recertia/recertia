@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -38,7 +39,7 @@ def _provenance() -> ProvenanceBundle:
 
 
 def _base_state(**kwargs) -> AuditedTaskState:
-    defaults = {
+    defaults: dict[str, Any] = {
         "state_id": "st_1",
         "goal_id": "g_1",
         "version": 0,
@@ -54,7 +55,7 @@ def _base_state(**kwargs) -> AuditedTaskState:
 
 
 def _delta(parent: int = 0, **kwargs) -> AuditorDelta:
-    defaults = {
+    defaults: dict[str, Any] = {
         "report_id": "ar_1",
         "parent_version": parent,
         "proposed_version": parent + 1,
