@@ -51,6 +51,7 @@ Versioned under `/v1`. JSON only. Auth: `X-API-Key` with scoped keys (`runs`, `b
 | `GET` | `/v1/runs/{run_id}` | Status / terminal / route log (memory + checkpoint fallback) |
 | `POST` | `/v1/runs/{run_id}/resume` | Resume from last checkpoint |
 | `GET` | `/v1/runs/{run_id}/transcript` | Structured transcript |
+| `GET` | `/v1/runs/{run_id}/trajectory` | Trajectory header + event summary (console C1) |
 | `GET` | `/v1/runs/{run_id}/events` | SSE run event stream (console C2) |
 | `POST` | `/v1/runs/{run_id}/cancel` | Cooperative cancel at next node boundary |
 | `POST` | `/v1/blobs` · `GET` `/v1/blobs/{digest}` | Content-addressed blob put/get |
@@ -64,6 +65,8 @@ Versioned under `/v1`. JSON only. Auth: `X-API-Key` with scoped keys (`runs`, `b
 | `GET` | `/v1/reviews` · `POST` `/v1/reviews/{decision_id}` | Alias of pending proposals until distill-review volume splits |
 | `GET` | `/v1/jobs` · `POST` `/v1/jobs/{job}/run` | Improvement-plane job status and manual trigger (§20). HEX/compress remain gated (RW-6). |
 | `POST` | `/v1/evals/runs` | Golden set against a library snapshot (eval firewall; no candidate writes) |
+| `POST` | `/v1/trajectories/import` | HTTP twin of `recertia trajectory import`; never promotes (ADR-0019) |
+| `POST` | `/v1/trajectories/distill` | Candidate-only twin of `recertia trajectory distill`; never writes approved (ADR-0019) |
 | `GET` | `/v1/facts` · `/v1/cases` · `/v1/cases/{case_id}` · `/v1/affordances` | Tenant-scoped non-procedural memory reads |
 | `POST` | `/v1/memory/query` | Federated retrieve debug across planes; does not start a run |
 | `GET` | `/v1/policy` · `POST` `/v1/policy/proposals` | Read Policy (no secrets); T2 proposal only — does not apply |
@@ -129,6 +132,8 @@ recertia jobs run hex|compress   # no-op unless enablement predicates pass
 recertia metrics --task-class repo-chore
 recertia probes run --probes evals/probes/repo-chore.json
 recertia eval run --task-class repo-chore   # --golden-root/--golden-dir must be inside a git checkout
+recertia trajectory import <path>           # never promotes
+recertia trajectory distill <path> --task-class bug_reproduction   # candidate only
 recertia policy
 recertia policy propose retrieval.min_score=0.60 --eval-compare "note"
 recertia memory query "dependency bump"
