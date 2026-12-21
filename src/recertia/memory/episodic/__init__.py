@@ -16,7 +16,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from contracts.failure import CLASSES_EXCLUDED_FROM_TRUST
+from contracts.failure import CLASSES_EXCLUDED_FROM_TRUST, FAILURE_CLASSES
 from recertia.memory.episodic.clusters import ClusterStore
 
 
@@ -160,6 +160,8 @@ class EpisodicStore:
             return list(itertools.islice(kept, limit))
 
     def write(self, case: CaseRecord) -> str:
+        if case.failure_class is not None and case.failure_class not in FAILURE_CLASSES:
+            raise ValueError(f"unknown failure_class {case.failure_class!r}")
         blob = case.model_dump_json().encode()
         content_hash = hashlib.sha256(blob).hexdigest()
         dest = self.cases_dir / f"{content_hash}.json"

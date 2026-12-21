@@ -4,15 +4,23 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
+from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 from contracts.criteria import SkillCertificationCriterion
 from contracts.replay import WorldState
 from contracts.skill import Hygiene, Precondition, Provenance, SkillVersion, Step
 from recertia.evals.store import EvalStore
 from recertia.jobs import Proposal
+from recertia.jobs.practice_estimate import (
+    UNCALIBRATED_ESTIMATE,
+    IndexReader,
+    PredictedSuccessEstimate,
+    distance_to_half,
+    filter_clusters_by_band,
+)
 from recertia.memory.procedural.store import SkillStore
 from recertia.review.autonomy_config import DEFAULT_AUTONOMY, AutonomyConfig
 from recertia.trajectory.store import TrajectoryStore
@@ -324,7 +332,7 @@ def practice_from_one_offs(
                 json.dumps(
                     {
                         "skill_id": skill_id,
-                        "predicted_success": 0.5,
+                        **UNCALIBRATED_ESTIMATE.as_fields(),
                         "band": [0.2, 0.8],
                         "reason": reason,
                     },
@@ -447,20 +455,47 @@ def recertify_with_revokes(
     return proposals
 
 
-def practice_from_fail_clusters(
-    eligible_rows: list,
+def cluster_curriculum_skill_id(task_class: str, signature: str) -> str:
+    """Content-addressed cluster curriculum id (Q9): independent of emission order."""
+
+    digest = sha256(f"{task_class}\n{signature}".encode("utf-8")).hexdigest()[:12]
+    return f"practice-cluster-{digest}"
+
+
+def order_clusters_by_signal(
+    kept: list[tuple[Any, PredictedSuccessEstimate]],
+) -> list[tuple[Any, PredictedSuccessEstimate]]:
+    """Order kept cluster items by the Q10 key.
+
+    Key: exact `|p - 0.5|` ascending on the unrounded p, then `n_runs` descending, then
+    `signature` ascending, then `task_class` ascending. Uncalibrated items sit at
+    distance 0 and tie with calibrated 0.5 items.
+    """
+
+    def key(pair: tuple[Any, PredictedSuccessEstimate]) -> tuple[Fraction, int, str, str]:
+        row, estimate = pair
+        signature = getattr(row, "signature", None) or str(row)
+        task_class = getattr(row, "task_class", "unknown")
+        n_runs = int(getattr(row, "n_runs", 0) or 0)
+        return (distance_to_half(estimate), -n_runs, signature, task_class)
+
+    return sorted(kept, key=key)
+
+
+def emit_fail_cluster_proposals(
+    kept: list[tuple[Any, PredictedSuccessEstimate]],
     *,
     curriculum_dir: Path | None = None,
 ) -> list[Proposal]:
-    """Prefer incremental eligible clusters over random one-offs (ADR-0015 P2)."""
+    """Emit fail-cluster proposals in Q10 order under content-addressed names (Q9)."""
 
     proposals: list[Proposal] = []
     if curriculum_dir is not None:
         curriculum_dir.mkdir(parents=True, exist_ok=True)
-    for i, row in enumerate(eligible_rows):
+    for row, estimate in order_clusters_by_signal(kept):
         signature = getattr(row, "signature", None) or str(row)
         task_class = getattr(row, "task_class", "unknown")
-        skill_id = f"practice-cluster-{i}"
+        skill_id = cluster_curriculum_skill_id(task_class, signature)
         payload = {
             "predicted_success_band": [0.2, 0.8],
             "cluster_signature": signature,
@@ -474,7 +509,7 @@ def practice_from_fail_clusters(
                 json.dumps(
                     {
                         "skill_id": skill_id,
-                        "predicted_success": 0.5,
+                        **estimate.as_fields(),
                         "band": [0.2, 0.8],
                         "signature": signature,
                         "task_class": task_class,
@@ -495,6 +530,18 @@ def practice_from_fail_clusters(
             )
         )
     return proposals
+
+
+def practice_from_fail_clusters(
+    eligible_rows: list,
+    *,
+    curriculum_dir: Path | None = None,
+    episodic: IndexReader | None = None,
+) -> list[Proposal]:
+    """Prefer incremental eligible clusters in [0.2, 0.8] over random one-offs (ADR-0015 P2)."""
+
+    kept, _dropped = filter_clusters_by_band(eligible_rows, episodic)
+    return emit_fail_cluster_proposals(kept, curriculum_dir=curriculum_dir)
 
 
 def schedule_shadow_evaluations(

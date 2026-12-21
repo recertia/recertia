@@ -40,7 +40,7 @@ def policy_show(
     ctx: typer.Context,
     path: Optional[Path] = typer.Option(None, "--path", help="Policy JSON; default env/file."),
 ) -> None:
-    """Print the loaded Policy document (remaining-work RW-SUR)."""
+    """Print the loaded Policy document."""
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService

@@ -20,7 +20,11 @@ DONE_WHEN_RE = re.compile(
     r"^\*\*Done when.*?\*\*\s*(.+?)(?=^\*\*Done when|\n## |\Z)",
     re.M | re.S,
 )
-ASSUMPTION_REF_RE = re.compile(r"assumptions\.md#(a\d+)|(?<![/\w])(a[123])(?![.\d\w])")
+# Bare ``aN`` (any digits) or ``assumptions.md#aN``. ``a[123]`` went stale when
+# a4/a9/a10 landed; ``a\d+`` tracks the register without another hardcoded list.
+# A word character or slash on either side is excluded so ``sha256`` / ``path/a1``
+# do not match.
+ASSUMPTION_REF_RE = re.compile(r"assumptions\.md#(a\d+)|(?<![/\w])(a\d+)(?![.\d\w])")
 
 
 def parse_statuses(path: Path = ASSUMPTIONS) -> dict[str, str]:

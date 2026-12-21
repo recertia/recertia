@@ -8,6 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Practice calibration eval hook (`recertia.evals.practice_calibration.practice_calibration_report`),
+  offline and fixtures only: scores the `predicted_success` of the curriculum items listed in
+  `_selection.json` against per-item practice outcomes joined by curriculum file name or `skill_id`
+  (never by `task_class`), reporting the Brier score, five equal-width calibration bins, and a
+  per-`task_class` breakdown. With no matching per-item outcomes it reports `unavailable`. It also
+  reports the share of emitted items inside the inclusive `[0.2, 0.8]` band and whether the emitted
+  order is stable across curriculum snapshots. Curriculum output is unchanged.
+- Practice fail-cluster curriculum items are now emitted nearest to `predicted_success` 0.5 first
+  (ascending exact unrounded `|p-0.5|`, ties by `n_runs` descending, then `signature`, then `task_class`
+  ascending), and cluster files are named by content, `practice-cluster-<sha256(task_class + "\n" +
+  signature)[:12]>.json`, instead of by position. One-off files keep `practice-{i}.json` and input
+  order. `_selection.json` keeps the B3 fields and now also records `ordering`, the `files` emitted
+  this run in order, and `items` with each item's estimates; it is written by atomic replace.
+- **Legacy episodic hygiene-reason migration** (`recertia migrate episodic-failure-classes`,
+  `recertia.memory.episodic.migrate.migrate_legacy_hygiene_failure_classes`). Dry run by
+  default; when applied, maps pre-REC-154 raw hygiene reasons in `failure_class` to
+  canonical failure classes while keeping raw reasons in `dead_end.why_failed`, turns
+  legacy `duplicate` cases into `abandoned` rows with no dead end, checks and reports
+  legacy `ok` cases, updates content-addressed case and index hashes, and rebuilds
+  `clusters.json` idempotently.
+
+- Practice curriculum selection now enforces the inclusive `[0.2, 0.8]` band on calibrated fail clusters (comparing unrounded `(solved+1)/(attempts+2)`, keeping uncalibrated items), falls back to one-offs in `practice` (and emits nothing in `fail_cluster`) when all clusters are dropped, writes `_selection.json` (`selection_reason`, `dropped_count`, `estimator_version`) on non-dry runs, and attaches those three fields to `JobResult`.
+- Practice curriculum files for fail clusters now record an estimated `predicted_success` (`(solved+1)/(attempts+2)` over the task class's episodic index rows, 0.5 and `uncalibrated: true` below 5 counted attempts) together with `attempts`, `solved`, `uncalibrated` and `estimator_version`. One-off curriculum files stay at 0.5 and record `uncalibrated: true`.
 - **Digest-pinned API/worker image** (`Dockerfile`, `docker-compose.app.yml`). Base is
   `python:3.12-slim` pinned by registry index digest; process user `65532`; extras
   `[api,postgres]` from `pyproject.toml` (this repo has no lockfile). Compose runs
@@ -109,6 +132,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `EpisodicStore.approach_still_applies` now takes a required keyword `failure_class`, and
   `EpisodicStore.dead_ends_for` takes an optional `exclude_classes` set that is applied
   before `limit`.
+- Episodic writes reject a `failure_class` outside `FAILURE_CLASSES`; RSI hygiene rejections
+  record the mapped failure class and keep the raw reason in the dead end; hygiene duplicates
+  are no longer recorded as dead ends.
 - `GET /v1/programs/{program_id}` saves the program only when refreshing step statuses
   changed something, so a read no longer moves `updated_at` or `version`. That save is
   skipped if another write landed since the read.

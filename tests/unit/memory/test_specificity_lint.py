@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import Any
 
 from contracts.criteria import SkillCertificationCriterion
 from contracts.skill import FailureMode, Hygiene, Precondition, Provenance, SkillVersion, Step
@@ -20,7 +21,7 @@ def _minimal(**overrides) -> SkillVersion:
             SkillCertificationCriterion(id="ok", kind="command", run="true", preregistered=True)
         ),
     )
-    payload = dict(
+    payload: dict[str, Any] = dict(
         skill_id="specificity-demo",
         version=1,
         title="A packaged demo skill here",

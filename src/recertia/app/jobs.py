@@ -218,10 +218,25 @@ def _run_curator(job: JobDispatch) -> Any:
         eval_store.close()
 
 
+def _attach_selection(result: Any, selection: Any) -> Any:
+    if result.skipped is None:
+        result.selection_reason = selection.selection_reason
+        result.dropped_count = selection.dropped_count
+        result.estimator_version = selection.estimator_version
+    return result
+
+
 def _run_practice(job: JobDispatch) -> Any:
+    from recertia.jobs.practice_estimate import (
+        ORDERING_INPUT,
+        ORDERING_NEAREST_HALF,
+        PracticeSelection,
+        filter_clusters_by_band,
+        write_selection_record,
+    )
     from recertia.jobs.workers import (
+        emit_fail_cluster_proposals,
         load_one_off_reasons,
-        practice_from_fail_clusters,
         practice_from_one_offs,
     )
     from recertia.memory.episodic import EpisodicStore
@@ -233,21 +248,45 @@ def _run_practice(job: JobDispatch) -> Any:
         if job.policy.improvement.fail_cluster_curriculum and not explicit
         else []
     )
+    kept, dropped = filter_clusters_by_band(eligible, episodic) if eligible else ([], 0)
     curriculum = None if job.dry_run else job.runs_root / "practice-curriculum"
-    if eligible:
-        return _run(
-            job,
-            "fail_cluster_author",
-            lambda: practice_from_fail_clusters(eligible, curriculum_dir=curriculum),
+    if kept:
+        selection = PracticeSelection(
+            selection_reason="fail_cluster_band",
+            dropped_count=dropped,
+            ordering=ORDERING_NEAREST_HALF,
         )
+        def _emit_clusters() -> list:
+            proposals = emit_fail_cluster_proposals(kept, curriculum_dir=curriculum)
+            if curriculum is not None:
+                write_selection_record(curriculum, selection.with_emitted(proposals))
+            return proposals
+
+        result = _run(job, "fail_cluster_author", _emit_clusters)
+        return _attach_selection(result, selection)
+    if eligible and dropped > 0:
+        selection_reason = "band_dropped_all_clusters"
+    elif explicit:
+        selection_reason = "one_off_explicit"
+    else:
+        selection_reason = "no_eligible_clusters"
+    selection = PracticeSelection(
+        selection_reason=selection_reason,
+        dropped_count=dropped,
+        ordering=ORDERING_INPUT,
+    )
     reasons = explicit if explicit else load_one_off_reasons(job.runs_root / "one_off_log.jsonl")
     if not reasons:
         reasons = ["unsolved one-off cluster"]
-    return _run(
-        job,
-        "practice",
-        lambda: practice_from_one_offs(reasons, curriculum_dir=curriculum),
-    )
+
+    def _emit_one_offs() -> list:
+        proposals = practice_from_one_offs(reasons, curriculum_dir=curriculum)
+        if curriculum is not None:
+            write_selection_record(curriculum, selection.with_emitted(proposals))
+        return proposals
+
+    result = _run(job, "practice", _emit_one_offs)
+    return _attach_selection(result, selection)
 
 
 def _run_recertify(job: JobDispatch) -> Any:
@@ -327,19 +366,41 @@ def _run_correction(job: JobDispatch) -> Any:
 
 
 def _run_fail_cluster(job: JobDispatch) -> Any:
-    from recertia.jobs.workers import practice_from_fail_clusters
+    from recertia.jobs.practice_estimate import (
+        ORDERING_NEAREST_HALF,
+        PracticeSelection,
+        filter_clusters_by_band,
+        write_selection_record,
+    )
+    from recertia.jobs.workers import emit_fail_cluster_proposals
     from recertia.memory.episodic import EpisodicStore
 
     episodic = EpisodicStore(job.runs_root / "episodic")
     eligible = (
         episodic.clusters.eligible() if job.policy.improvement.fail_cluster_curriculum else []
     )
-    curriculum = None if job.dry_run else job.runs_root / "practice-curriculum"
-    return _run(
-        job,
-        "fail_cluster_author",
-        lambda: practice_from_fail_clusters(eligible, curriculum_dir=curriculum),
+    kept, dropped = filter_clusters_by_band(eligible, episodic) if eligible else ([], 0)
+    if kept:
+        selection_reason = "fail_cluster_band"
+    elif eligible and dropped > 0:
+        selection_reason = "band_dropped_all_clusters"
+    else:
+        selection_reason = "no_eligible_clusters"
+    selection = PracticeSelection(
+        selection_reason=selection_reason,
+        dropped_count=dropped,
+        ordering=ORDERING_NEAREST_HALF,
     )
+    curriculum = None if job.dry_run else job.runs_root / "practice-curriculum"
+
+    def _emit_clusters() -> list:
+        proposals = emit_fail_cluster_proposals(kept, curriculum_dir=curriculum)
+        if curriculum is not None:
+            write_selection_record(curriculum, selection.with_emitted(proposals))
+        return proposals
+
+    result = _run(job, "fail_cluster_author", _emit_clusters)
+    return _attach_selection(result, selection)
 
 
 def _run_hex(job: JobDispatch) -> Any:

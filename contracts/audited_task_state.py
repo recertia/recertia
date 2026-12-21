@@ -4,8 +4,8 @@ Canonical long-horizon progress is held as a controller-owned projection
 over the ADR-0011 trajectory event stream. Models only propose or report;
 the controller alone performs compare-and-swap on ``version``.
 
-See docs/plans/2026-08-23-audited-task-state-and-mea-subtask-loop.md and
-the 2026-08-23 Architect review (required revisions incorporated).
+The controller and store that use these contracts live in
+``src/recertia/mea/``.
 """
 
 from __future__ import annotations

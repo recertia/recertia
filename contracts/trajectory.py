@@ -5,7 +5,7 @@ Events are emitted by the graph engine from node outcomes — nodes themselves n
 the trajectory store (same separation as the memory ledger).
 
 ``audited_state_delta`` was added for the MEA / AuditedTaskState projection
-(see contracts/audited_task_state.py and the 2026-08-23 plan).
+(see contracts/audited_task_state.py).
 """
 
 from __future__ import annotations

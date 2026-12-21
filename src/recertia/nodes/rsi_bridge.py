@@ -21,7 +21,15 @@ from recertia.ledger.hashchain import HashChainLedger
 from recertia.memory.episodic import CaseRecord, DeadEnd, EpisodicStore
 from recertia.nodes.context import NodeContext, NodeOutcome
 from recertia.rsi.hygiene import HygieneGate
-from recertia.rsi.models import HYGIENE_REASONS, ExecResult, HygieneRequest, HygieneResult, ScreenedArtifact
+from recertia.rsi.models import (
+    HYGIENE_REASON_FAILURE_CLASSES,
+    HYGIENE_REASONS,
+    HYGIENE_REASONS_UNMAPPED,
+    ExecResult,
+    HygieneRequest,
+    HygieneResult,
+    ScreenedArtifact,
+)
 from recertia.rsi.world import World
 
 DEFAULT_POLICY = "sandbox-default"
@@ -564,6 +572,11 @@ def _persist(
         if not case_id:
             raw = f"{result.reason}|{req.idempotency_key}|{sha}"
             case_id = "neg_" + hashlib.sha256(raw.encode()).hexdigest()[:16]
+        failure_class = (
+            None
+            if result.reason in HYGIENE_REASONS_UNMAPPED
+            else HYGIENE_REASON_FAILURE_CLASSES[result.reason]
+        )
         _write_case(
             store,
             case_id=case_id,
@@ -572,8 +585,8 @@ def _persist(
             outcome="failed",
             excerpt=f"{result.reason}:{sha[:12]}",
             transcript_ref=None,
-            failure_class=result.reason,
-            why=result.reason,
+            failure_class=failure_class,
+            why=result.reason if failure_class is not None else None,
         )
         receipt = _append(
             ledger,
