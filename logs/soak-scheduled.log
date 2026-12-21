@@ -7,3 +7,8 @@
 2026-12-14 07:30:09 soak record finished
 2026-12-14 07:30:09 status written to logs\soak-status-last.txt
 2026-12-14 07:30:09 === soak scheduled end (ok) ===
+2026-12-21 07:30:01 === soak scheduled start ===
+2026-12-21 07:30:01 recording from D
+2026-12-21 07:30:02 soak record finished
+2026-12-21 07:30:02 status written to logs\soak-status-last.txt
+2026-12-21 07:30:02 === soak scheduled end (ok) ===

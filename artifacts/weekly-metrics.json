@@ -1,0 +1,102 @@
+{
+  "report": {
+    "snapshot_id": "d48ef821ad81f26d",
+    "model_version": null,
+    "task_class": "repo-chore",
+    "reuse_rate": 0.7,
+    "first_attempt_success": 0.7,
+    "attempts_to_success": 1.0,
+    "cost_per_solved_task": 0.0,
+    "regression_rate": null,
+    "causal_lift": {
+      "task_class": "repo-chore",
+      "treatment": {
+        "successes": 21,
+        "trials": 27
+      },
+      "control": {
+        "successes": 0,
+        "trials": 3
+      },
+      "estimate": 0.7777777777777778,
+      "interval": {
+        "low": 0.18648051606488814,
+        "high": 0.8939276054763996,
+        "level": 0.95,
+        "method": "newcombe_wilson"
+      },
+      "status": "low_run_count",
+      "snapshot_id": "d48ef821ad81f26d",
+      "model_version": null,
+      "window": null,
+      "treatment_variance": {
+        "n_runs": 3,
+        "std_dev": 0.5773502691896258,
+        "best_rate": 1.0,
+        "worst_rate": 0.0,
+        "best_worst_gap": 1.0
+      },
+      "control_variance": {
+        "n_runs": 1,
+        "std_dev": 0.0,
+        "best_rate": 0.0,
+        "worst_rate": 0.0,
+        "best_worst_gap": 0.0
+      },
+      "lift_variance": {
+        "n_runs": 1,
+        "std_dev": 0.0,
+        "best_rate": 1.0,
+        "worst_rate": 1.0,
+        "best_worst_gap": 0.0
+      },
+      "min_independent_runs": 5,
+      "independent_runs": 3
+    },
+    "calibration_error": 0.11622818800000007,
+    "abstention_precision": null,
+    "merge_gap_rate": null,
+    "parallel_speedup": null,
+    "fake_edge_rate": null,
+    "judge_isolation_violations": 0,
+    "curation_gap": null,
+    "practice_conversion": null,
+    "retirement_reversal_rate": null,
+    "active_cap_pressure": 0.0,
+    "judge_false_pass_rate": 0.0,
+    "mean_composition_depth": 0.0,
+    "lint_block_rate": null,
+    "distill_fail_path_share": null,
+    "practice_hex_accept_rate": null,
+    "promotion_source_diversity": null,
+    "lineage_revoke_count": null,
+    "compress_token_ratio": null,
+    "compress_perf_delta": null,
+    "guide_used_rate": null,
+    "compose_block_rate": null,
+    "off_intent_activation": null,
+    "library_yield": 0.09090909090909091,
+    "retrieval_precision_at_3": 1.0,
+    "retrieval_decay": null,
+    "unavailable": {
+      "abstention_precision": "no abstentions in window",
+      "merge_gap_rate": "no merge audits supplied",
+      "parallel_speedup": "no step_waves supplied",
+      "fake_edge_rate": "no fake edge observations supplied",
+      "curation_gap": "no curation provenance on observations",
+      "practice_conversion": "no practice-arm observations",
+      "retirement_reversal_rate": "no retirement bench/restore counts supplied",
+      "regression_rate": "no golden regression window supplied",
+      "retrieval_decay": "fewer than two probe snapshots"
+    },
+    "at": "2026-12-21T15:31:14.378563Z"
+  },
+  "canary": {
+    "trials": 1,
+    "false_passes": 0,
+    "false_pass_rate": 0.0,
+    "model_version": null
+  },
+  "causal_lift_status": "low_run_count",
+  "claim": "low run count"
+}
