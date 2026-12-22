@@ -248,8 +248,12 @@ def render() -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="exit 1 if docs/architecture2.md drifted from the topic files",
+    )
     args = parser.parse_args()
 
     generated = render()
