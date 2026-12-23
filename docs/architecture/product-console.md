@@ -80,8 +80,9 @@ quota and identity, not necessarily self-serve key minting.
   Practice job under budget.
 - **Curator panel** — active-set pressure, replay packs attached to proposals, dry-run vs
   submit, retirement evidence floor display.
-- **Promote action** — enqueues golden-gated promotion; shows pass/fail task ids; never
-  silent `approved`.
+- **Promote action** — enqueues golden-gated promotion; on refusal shows decision-only
+  fields (`refusal_kind`, `failing_count`, `audit_ref`), never fixture ids (REC-009);
+  never silent `approved`.
 
 ### 3.3 Ops
 

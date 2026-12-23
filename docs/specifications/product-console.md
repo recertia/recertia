@@ -110,12 +110,16 @@ HTTP status `202` when `mode=async`. Sync mode keeps today's blocking semantics 
 | `GET` | `/v1/skills` | List summaries; filter `task_class`, `lifecycle`, `active`; each item includes `live_mix` (`reason`, `eligible`, `consecutive_field_failures`) | C0 |
 | `GET` | `/v1/skills/{skill_id}/versions/{version}` | Full version + status + stats plus `identity` (`authoring` from `Provenance`, `applications` from `SkillStats.apply_diversity`) and `live_mix` | C0 |
 | `POST` | `/v1/skills/search` | Retrieval debug: query, top-k, scores, drop reasons | C1 |
-| `POST` | `/v1/skills/{skill_id}/versions/{version}/promote` | Enqueue golden-gated promote; returns `job_id` | C1 |
+| `POST` | `/v1/skills/{skill_id}/versions/{version}/promote` | Enqueue golden-gated promote; returns `job_run_id` (decision-only refusal, REC-009) | C1 |
 
 Promote MUST NOT set `approved` in the request handler. It MUST invoke the same gate as
 `recertia skills promote` and record progress under jobs (§3.4). The caller MUST hold
 the `promote` or `admin` API-key scope, or a console session with the `reviewer` role.
-A `runs`-only key is not sufficient.
+A `runs`-only key is not sufficient. A golden-gate refusal is decision-only
+(`decision`, `refusal_kind`, `failing_count`, `audit_ref`); it MUST NOT include
+`failing_fixtures`, fixture ids, golden paths, or criterion text. Fixture detail
+lives in the operator audit store (`RECERTIA_OPERATOR_AUDIT_ROOT`) and is printed
+only with `recertia skills promote … --operator-detail`.
 
 ### 3.3 Proposals and reviews
 
@@ -329,7 +333,9 @@ requires the golden gate / merge path configured for the deployment.
 
 1. Skill browser MUST distinguish `draft|candidate|shadow|approved|benched|quarantined`.
 2. Proposal detail MUST render ReplayPack status (`not established` when interval spans 0).
-3. Promote UI MUST display failing golden task ids on regression — never a bare boolean.
+3. Promote UI MUST display a decision-only refusal on regression (`decision`,
+   `refusal_kind`, `failing_count`, `audit_ref`) — never a bare boolean, and never
+   fixture ids or golden paths.
 4. Practice panel MUST label curriculum traffic as excluded from user-facing lift.
 
 ### 6.3 Accessibility and safety
