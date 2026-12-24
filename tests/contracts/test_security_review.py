@@ -145,7 +145,11 @@ def test_ast_controls_flag_missing_umask_and_origin(tmp_path: Path) -> None:
     api = tmp_path / "src" / "recertia" / "api"
     api.mkdir(parents=True)
     (api / "__init__.py").write_text("def create_app():\n    return None\n", encoding="utf-8")
-    (api / "console_session_routes.py").write_text(
+    # cookie-post-origin-check reads routes/auth.py (console_session_routes.py is gone).
+    routes = api / "routes"
+    routes.mkdir()
+    (routes / "auth.py").write_text(
+        "def _reject_foreign_origin(request):\n    return None\n"
         "def dev_login():\n    return None\n"
         "def logout():\n    return None\n"
         "def switch_tenant():\n    return None\n",
@@ -161,6 +165,32 @@ def test_ast_controls_flag_missing_umask_and_origin(tmp_path: Path) -> None:
     assert live["api-umask-077"] is True
     assert live["cookie-post-origin-check"] is True
     assert live["oidc-authorize-nonce"] is True
+
+
+def test_cookie_origin_control_requires_every_cookie_post(tmp_path: Path) -> None:
+    """A retired console_session_routes.py plant would not be read; all three POSTs must call."""
+
+    auth = tmp_path / "src" / "recertia" / "api" / "routes" / "auth.py"
+    auth.parent.mkdir(parents=True)
+    from scripts.security_review import check_ast_controls
+
+    auth.write_text(
+        "def _reject_foreign_origin(request):\n    return None\n"
+        "def dev_login():\n    _reject_foreign_origin(None)\n"
+        "def logout():\n    _reject_foreign_origin(None)\n"
+        "def switch_tenant():\n    _reject_foreign_origin(None)\n",
+        encoding="utf-8",
+    )
+    assert {c.id: c.ok for c in check_ast_controls(tmp_path)}["cookie-post-origin-check"] is True
+
+    auth.write_text(
+        "def _reject_foreign_origin(request):\n    return None\n"
+        "def dev_login():\n    return None\n"
+        "def logout():\n    _reject_foreign_origin(None)\n"
+        "def switch_tenant():\n    _reject_foreign_origin(None)\n",
+        encoding="utf-8",
+    )
+    assert {c.id: c.ok for c in check_ast_controls(tmp_path)}["cookie-post-origin-check"] is False
 
 
 def test_subprocess_list_form_is_clean(tmp_path: Path) -> None:
