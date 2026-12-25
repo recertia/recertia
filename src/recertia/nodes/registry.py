@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from contracts.run import RunState
 from recertia.nodes.classify_failure import classify_failure

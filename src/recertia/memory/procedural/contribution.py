@@ -7,7 +7,7 @@ task-class control baseline from a selected skill (refactor-plan S4).
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.eval import BinomialSample
 from contracts.stats import Contribution, RetrievalAblationEffect
@@ -33,7 +33,7 @@ def estimate_contribution(
         return Contribution(
             applications=shadow.trials,
             successes=shadow.successes,
-            last_evaluated_at=datetime.now(timezone.utc),
+            last_evaluated_at=datetime.now(UTC),
         )
     if shadow.trials == 0 or suppression.trials == 0:
         return Contribution(
@@ -41,7 +41,7 @@ def estimate_contribution(
             successes=shadow.successes,
             suppressed_applications=suppression.trials,
             suppressed_successes=suppression.successes,
-            last_evaluated_at=datetime.now(timezone.utc),
+            last_evaluated_at=datetime.now(UTC),
         )
     interval = newcombe_wilson_difference(
         shadow,
@@ -54,7 +54,7 @@ def estimate_contribution(
         suppressed_successes=suppression.successes,
         interval_low=interval.low if interval else None,
         interval_high=interval.high if interval else None,
-        last_evaluated_at=datetime.now(timezone.utc),
+        last_evaluated_at=datetime.now(UTC),
     )
 
 
@@ -75,7 +75,7 @@ def estimate_retrieval_ablation(
         retrieval_suppressed_successes=retrieval_suppressed.successes,
         interval_low=interval.low if interval else None,
         interval_high=interval.high if interval else None,
-        last_evaluated_at=datetime.now(timezone.utc),
+        last_evaluated_at=datetime.now(UTC),
     )
 
 

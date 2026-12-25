@@ -9,7 +9,7 @@ import os
 import re
 import tarfile
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +45,7 @@ class BackupError(ValueError):
 
 
 def default_archive_name(*, at: datetime | None = None) -> str:
-    stamp = (at or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
+    stamp = (at or datetime.now(UTC)).strftime("%Y%m%dT%H%M%SZ")
     return f"recertia-{stamp}.tar.gz"
 
 

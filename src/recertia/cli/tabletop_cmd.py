@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -18,10 +17,10 @@ def tabletop_cmd(
     run_id: str = typer.Argument(...),
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
     tenant: str = typer.Option("default", "--tenant"),
-    restore_from: Optional[Path] = typer.Option(None, "--restore-from", help="Backup archive."),
-    restore_dest: Optional[Path] = typer.Option(None, "--restore-dest"),
+    restore_from: Path | None = typer.Option(None, "--restore-from", help="Backup archive."),
+    restore_dest: Path | None = typer.Option(None, "--restore-dest"),
     follow_up: str = typer.Option("", "--follow-up"),
-    output: Optional[Path] = typer.Option(None, "--output", help="Write the tabletop log JSON."),
+    output: Path | None = typer.Option(None, "--output", help="Write the tabletop log JSON."),
 ) -> None:
     """Walk ledger → transcript → failure class; optionally restore a backup."""
 

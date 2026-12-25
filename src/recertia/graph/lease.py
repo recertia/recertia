@@ -9,7 +9,7 @@ import sqlite3
 import sys
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from recertia.errors import Busy
@@ -241,7 +241,7 @@ class RunLease:
                         raise RunBusy("run lease busy")
                     else:
                         incarnation = int(row[1]) + 1
-            now = datetime.now(timezone.utc).isoformat()
+            now = datetime.now(UTC).isoformat()
             conn.execute(
                 """
                 INSERT INTO run_leases (
@@ -315,7 +315,7 @@ class RunLease:
                 WHERE tenant_id=? AND run_id=? AND fencing_token=?
                 """,
                 (
-                    datetime.now(timezone.utc).isoformat(),
+                    datetime.now(UTC).isoformat(),
                     time.monotonic(),
                     self._tenant_id,
                     self._run_id,
@@ -327,11 +327,11 @@ class RunLease:
             conn.close()
 
     def _expired(self, heartbeat_at: str, heartbeat_mono: float | None) -> bool:
-        now_wall = datetime.now(timezone.utc)
+        now_wall = datetime.now(UTC)
         try:
             then = datetime.fromisoformat(heartbeat_at)
             if then.tzinfo is None:
-                then = then.replace(tzinfo=timezone.utc)
+                then = then.replace(tzinfo=UTC)
             if (now_wall - then).total_seconds() >= self._ttl_s:
                 return True
         except ValueError:

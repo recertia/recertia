@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -16,12 +16,12 @@ def lift_cmd(
     ctx: typer.Context,
     task_class: str = typer.Option("repo-chore", "--task-class"),
     eval_db: Path = typer.Option(Path(".recertia/evals.db"), "--eval-db"),
-    snapshot_id: Optional[str] = typer.Option(None, "--snapshot-id"),
-    ledger_path: Optional[Path] = typer.Option(None, "--ledger"),
+    snapshot_id: str | None = typer.Option(None, "--snapshot-id"),
+    ledger_path: Path | None = typer.Option(None, "--ledger"),
 ) -> None:
     """Report causal_lift for a task class (specs §19). Never claims lift when CI includes zero."""
 
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.evals import EvalService
@@ -94,7 +94,7 @@ def lift_cmd(
             action="lift_report",
             target=task_class,
             evidence=result.model_dump(mode="json"),
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
 
 

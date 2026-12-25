@@ -25,10 +25,10 @@ if TYPE_CHECKING:
 _ACTIVE_SANDBOX_LIMITS: contextvars.ContextVar[SandboxLimits | None] = contextvars.ContextVar(
     "recertia_active_sandbox_limits", default=None
 )
-_ACTIVE_MODEL: contextvars.ContextVar["ModelClient | None"] = contextvars.ContextVar(
+_ACTIVE_MODEL: contextvars.ContextVar[ModelClient | None] = contextvars.ContextVar(
     "recertia_active_model", default=None
 )
-_ACTIVE_STEP_CONTEXT: contextvars.ContextVar["StepInvokeContext | None"] = contextvars.ContextVar(
+_ACTIVE_STEP_CONTEXT: contextvars.ContextVar[StepInvokeContext | None] = contextvars.ContextVar(
     "recertia_active_step_context", default=None
 )
 
@@ -46,9 +46,9 @@ class HandlerContext:
     """Explicit invoke context. ContextVar shims stay for unmigrated handlers."""
 
     workdir: Path
-    executor: "CommandExecutor | None" = None
+    executor: CommandExecutor | None = None
     limits: SandboxLimits | None = None
-    model: "ModelClient | None" = None
+    model: ModelClient | None = None
     step: StepInvokeContext | None = None
     run_id: str | None = None
     owner_id: str | None = None
@@ -78,7 +78,7 @@ def active_sandbox_limits() -> SandboxLimits:
     return _ACTIVE_SANDBOX_LIMITS.get() or SandboxLimits()
 
 
-def active_model() -> "ModelClient | None":
+def active_model() -> ModelClient | None:
     """Model client for the in-flight invoke (``agent_subtask`` / model-backed tools)."""
 
     return _ACTIVE_MODEL.get()
@@ -106,8 +106,8 @@ class ToolRuntime:
         approval_gate: ApprovalGate | None = None,
         sandbox_limits: SandboxLimits | None = None,
         sandbox_policy: object | None = None,
-        model: "ModelClient | None" = None,
-        result_cache: "ToolResultCache | None" = None,
+        model: ModelClient | None = None,
+        result_cache: ToolResultCache | None = None,
     ) -> None:
         self._registry = registry
         self.scheduler = scheduler or ClaimScheduler()

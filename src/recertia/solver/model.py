@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import time
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 from recertia.observability.metrics import metrics
 from recertia.solver.resilience import (
@@ -85,7 +85,7 @@ class ModelClient(ABC):
             return None
         return (self.provider, self.model_id, self.credential_id or "")
 
-    def shares_identity_with(self, other: "ModelClient") -> bool:
+    def shares_identity_with(self, other: ModelClient) -> bool:
         if self is other:
             return True
         left = self.model_identity()

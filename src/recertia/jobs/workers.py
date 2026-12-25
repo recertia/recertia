@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from collections.abc import Iterable
+from datetime import UTC, datetime
 from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from contracts.criteria import SkillCertificationCriterion
 from contracts.replay import WorldState
@@ -804,14 +805,14 @@ def draft_from_mine_proposal(proposal: Proposal) -> SkillVersion:
             ],
             provenance=Provenance(
                 distilled_from_run="job-miner-arxiv",
-                distilled_at=datetime.now(timezone.utc),
+                distilled_at=datetime.now(UTC),
                 curation="mined_from_paper",
                 derivation="mined_artifact",
                 authoring_prior_version="ap-paper-v1",
                 attribution_summary=f"arXiv:{arxiv_id} {title[:80]}",
                 source_run_ids=[f"arxiv:{arxiv_id}"],
             ),
-            hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+            hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
         )
 
     criterion = SkillCertificationCriterion(
@@ -853,10 +854,10 @@ def draft_from_mine_proposal(proposal: Proposal) -> SkillVersion:
         ],
         provenance=Provenance(
             distilled_from_run="job-miner",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="mined_from_human_artifact",
             derivation="mined_artifact",
             authoring_prior_version="ap-test",
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )

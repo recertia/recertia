@@ -10,12 +10,13 @@ import logging
 import sqlite3
 import threading
 import weakref
+from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from time import monotonic as _monotonic
-from typing import Any, Callable, ClassVar
+from typing import Any, ClassVar
 
 from contracts.budget import Budget
 from contracts.common import Arm
@@ -251,7 +252,7 @@ class AsyncRunWorker:
             goal=req.goal,
             request=request,
             task_class=task_class,
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
             submitted_by="async-worker",
         )
         from recertia.paths import tenant_skills_root

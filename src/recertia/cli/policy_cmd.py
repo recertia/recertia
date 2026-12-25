@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import typer
 
@@ -29,7 +29,7 @@ def _principal(ctx: typer.Context | None):
 @policy_app.callback(invoke_without_command=True)
 def policy_root(
     ctx: typer.Context,
-    path: Optional[Path] = typer.Option(None, "--path", help="Policy JSON; default env/file."),
+    path: Path | None = typer.Option(None, "--path", help="Policy JSON; default env/file."),
 ) -> None:
     if ctx.invoked_subcommand is None:
         policy_show(ctx, path)
@@ -38,7 +38,7 @@ def policy_root(
 @policy_app.command("show")
 def policy_show(
     ctx: typer.Context,
-    path: Optional[Path] = typer.Option(None, "--path", help="Policy JSON; default env/file."),
+    path: Path | None = typer.Option(None, "--path", help="Policy JSON; default env/file."),
 ) -> None:
     """Print the loaded Policy document."""
 

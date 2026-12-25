@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from typing import Optional
 
 PAYLOAD_CAP_BYTES = 8 * 1024 * 1024
 LEAKAGE_CODES = (
@@ -51,8 +50,8 @@ class HygieneRequest:
     task_class: str
     sandbox_policy_id: str
     idempotency_key: str
-    trajectory_id: Optional[str] = None
-    import_payload: Optional[dict] = None
+    trajectory_id: str | None = None
+    import_payload: dict | None = None
 
     def __post_init__(self) -> None:
         if not self.idempotency_key:
@@ -71,9 +70,9 @@ class HygieneResult:
     checks_passed: int = 0
     checks_total: int = 0
     strict_success: bool = False
-    artifact_id: Optional[str] = None
-    fresh_execution_id: Optional[str] = None
-    duplicate_of: Optional[str] = None
+    artifact_id: str | None = None
+    fresh_execution_id: str | None = None
+    duplicate_of: str | None = None
 
     def __post_init__(self) -> None:
         if self.reason not in HYGIENE_REASONS:
@@ -96,8 +95,8 @@ class ScreenedArtifact:
     producing_job_id: str
     ledger_receipt: str
     created_at: str
-    parent_trajectory_id: Optional[str] = None
-    import_hash: Optional[str] = None
+    parent_trajectory_id: str | None = None
+    import_hash: str | None = None
 
     def __post_init__(self) -> None:
         if bool(self.parent_trajectory_id) == bool(self.import_hash):
@@ -117,8 +116,8 @@ class NegativeCase:
     ledger_receipt: str
     created_at: str
     stores_body: bool = False
-    parent_trajectory_id: Optional[str] = None
-    import_hash: Optional[str] = None
+    parent_trajectory_id: str | None = None
+    import_hash: str | None = None
 
 
 @dataclass
@@ -182,7 +181,7 @@ class SkillLineage:
     screened_payload_sha256: str
     criteria_hash: str
     recalibration_manifest_id: str = ""
-    parent_skill_id: Optional[str] = None
+    parent_skill_id: str | None = None
 
 
 @dataclass
@@ -234,7 +233,7 @@ class ExecResult:
     checks_total: int
     strict_success: bool
     elapsed_s: float = 0.0
-    error: Optional[str] = None
+    error: str | None = None
 
     def __post_init__(self) -> None:
         if self.error not in (None, "timeout", "sandbox_error"):

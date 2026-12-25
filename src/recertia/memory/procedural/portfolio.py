@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from contracts.skill import SkillVersion
@@ -98,7 +98,7 @@ def _recency_sort_key(last_used_at: datetime | None) -> tuple[int, float]:
     moment = (
         last_used_at
         if last_used_at.tzinfo is not None
-        else last_used_at.replace(tzinfo=timezone.utc)
+        else last_used_at.replace(tzinfo=UTC)
     )
     return (0, -moment.timestamp())
 

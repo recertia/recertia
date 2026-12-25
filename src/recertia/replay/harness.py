@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.replay import ReplayObservation, ReplayRequest, WorldState
 from contracts.trajectory import Trajectory
@@ -27,7 +27,7 @@ class ReplayHarness:
                 mode=request.mode,
                 status="failed",
                 reason="trajectory not found",
-                at=datetime.now(timezone.utc),
+                at=datetime.now(UTC),
             )
         if request.mode == "retrieval_only":
             return self._retrieval_only(traj, request.world)
@@ -38,7 +38,7 @@ class ReplayHarness:
             mode=request.mode,
             status="skipped",
             reason="full_execution requires RECERTIA_ALLOW_FULL_REPLAY=1 and orchestrator_factory",
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
 
     def _retrieval_only(self, traj: Trajectory, world: WorldState) -> ReplayObservation:
@@ -70,7 +70,7 @@ class ReplayHarness:
             counterfactual_skill_id=counterfactual_skill,
             plan_would_change=plan_would_change,
             status="completed",
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
 
     def _validate_only(self, traj: Trajectory) -> ReplayObservation:
@@ -81,7 +81,7 @@ class ReplayHarness:
                 mode="validate_only",
                 status="skipped",
                 reason="no criterion_scored events",
-                at=datetime.now(timezone.utc),
+                at=datetime.now(UTC),
             )
         passed = all(
             (e.payload_inline or {}).get("passed") for e in scored if e.payload_inline is not None
@@ -99,5 +99,5 @@ class ReplayHarness:
                 for e in scored
             ],
             status="completed",
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )

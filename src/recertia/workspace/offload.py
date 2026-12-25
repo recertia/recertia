@@ -11,7 +11,7 @@ import json
 import shutil
 import tarfile
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from recertia.paths import PathEscapeError, contained_path
@@ -99,7 +99,7 @@ class WorkingSetOffload:
             sha256=digest,
             bytes_offloaded=archive.stat().st_size,
             original_bytes=original,
-            offloaded_at=datetime.now(timezone.utc).isoformat(),
+            offloaded_at=datetime.now(UTC).isoformat(),
         )
 
     def restore(self, handle: OffloadHandle, dest: Path) -> None:

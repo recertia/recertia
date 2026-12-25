@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -25,11 +24,11 @@ def faithfulness_run(
     interventions: str = typer.Option(
         "empty,corrupt,irrelevant,filler", "--interventions"
     ),
-    donor_skill_id: Optional[str] = typer.Option(None, "--donor-skill-id"),
+    donor_skill_id: str | None = typer.Option(None, "--donor-skill-id"),
     donor_version: int = typer.Option(1, "--donor-version"),
     eval_db: Path = typer.Option(Path(".recertia/evals.db"), "--eval-db"),
-    ledger_path: Optional[Path] = typer.Option(None, "--ledger"),
-    runs_root: Optional[Path] = typer.Option(None, "--runs-root"),
+    ledger_path: Path | None = typer.Option(None, "--ledger"),
+    runs_root: Path | None = typer.Option(None, "--runs-root"),
     golden_root: Path = typer.Option(Path("evals/golden"), "--golden-root"),
     trials: int = typer.Option(
         0,
@@ -202,7 +201,7 @@ def faithfulness_run(
                 "tagged": True,
                 "production_path": False,
             },
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
 
 
@@ -257,7 +256,7 @@ def _default_runner(
                         task_id=fixture_id,
                         request=request,
                         task_class=task_class,
-                        submitted_at=datetime.now(timezone.utc),
+                        submitted_at=datetime.now(UTC),
                         is_eval_fixture=True,
                     ),
                     [criterion],

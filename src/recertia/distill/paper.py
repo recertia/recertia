@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import hashlib
 import re
-from datetime import datetime, timezone
-from typing import Iterable
+from collections.abc import Iterable
+from datetime import UTC, datetime
 
 from contracts.criteria import SkillCertificationCriterion
 from contracts.fact import Fact, FactProvenance
@@ -90,7 +90,7 @@ def distill_paper(
         claims = [sentences[0][:200]]
 
     skill_id = paper.skill_id_slug()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     title = paper.title.strip()[:120]
     if len(title) < 8:
         title = f"arXiv paper {paper.arxiv_id}"
@@ -187,7 +187,7 @@ def facts_from_paper(
 ) -> list[Fact]:
     """Semantic facts keyed by arxiv id (slug prefix ``arxiv-<id>-…``)."""
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     id_slug = paper.skill_id_slug()  # arxiv-2605-22148
     evidence_base = paper.abs_url or f"https://arxiv.org/abs/{paper.arxiv_id}"
     facts: list[Fact] = []

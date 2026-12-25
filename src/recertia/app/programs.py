@@ -5,7 +5,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
@@ -279,7 +279,7 @@ class ProgramService:
         for step in prog.steps:
             if not step.goal.desired:
                 raise ConfigError(f"step {step.step_id} missing goal")
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         read_version = prog.version
         prog = prog.model_copy(update={"status": "active", "disclaimer_acked_at": now})
         prog = self._refresh_step_statuses(prog, runtime)

@@ -8,7 +8,7 @@ private keys, cloud/CI/API tokens). A failing scan refuses storage — the gate 
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.skill import Hygiene, SkillVersion
 
@@ -43,8 +43,8 @@ def scan_findings(blob: str) -> list[str]:
 def scan_skill(version: SkillVersion) -> Hygiene:
     blob = version.model_dump_json()
     if scan_findings(blob):
-        return Hygiene(secret_scan="failed", scanned_at=datetime.now(timezone.utc))
-    return Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc))
+        return Hygiene(secret_scan="failed", scanned_at=datetime.now(UTC))
+    return Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC))
 
 
 def require_clean(version: SkillVersion) -> SkillVersion:
@@ -65,7 +65,7 @@ def require_clean(version: SkillVersion) -> SkillVersion:
             update={
                 "hygiene": Hygiene(
                     secret_scan="passed",
-                    scanned_at=datetime.now(timezone.utc),
+                    scanned_at=datetime.now(UTC),
                 )
             }
         )

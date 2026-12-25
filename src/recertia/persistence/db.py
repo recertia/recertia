@@ -8,7 +8,7 @@ import sqlite3
 import time
 from collections.abc import Callable
 from contextlib import suppress
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -302,7 +302,7 @@ def apply_migrations(conn: sqlite3.Connection, directory: Path) -> list[str]:
                     conn.execute(statement)
                 conn.execute(
                     "INSERT INTO schema_migrations(version, checksum, applied_at) VALUES (?, ?, ?)",
-                    (version, digest, datetime.now(timezone.utc).isoformat()),
+                    (version, digest, datetime.now(UTC).isoformat()),
                 )
                 newly.append(version)
                 continue

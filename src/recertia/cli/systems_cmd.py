@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -15,8 +14,8 @@ def register_systems_commands(app: typer.Typer) -> None:
 
 def systems_cmd(
     ctx: typer.Context,
-    spans: Optional[Path] = typer.Option(None, "--spans", help="Telemetry JSONL to fold."),
-    output: Optional[Path] = typer.Option(None, "--output"),
+    spans: Path | None = typer.Option(None, "--spans", help="Telemetry JSONL to fold."),
+    output: Path | None = typer.Option(None, "--output"),
     brief: bool = typer.Option(False, "--brief", help="Stuck jobs, lift-by-class, redundancy."),
 ) -> None:
     """Print the six-property snapshot. Does not claim lift or a 4.6× memory cut."""

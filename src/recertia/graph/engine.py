@@ -14,7 +14,7 @@ import logging
 import time
 from collections.abc import Callable, Sequence
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -88,21 +88,21 @@ class GraphOrchestrator:
         self,
         runs_root: Path | str,
         *,
-        retriever: "Retriever | None" = None,
-        store: "SkillStore | None" = None,
+        retriever: Retriever | None = None,
+        store: SkillStore | None = None,
         env_fingerprint: dict[str, str] | None = None,
-        tools: "ToolRuntime | None" = None,
-        model: "ModelClient | None" = None,
-        verifier_model: "ModelClient | None" = None,
-        transcripts: "TranscriptStore | None" = None,
-        applicator: "SkillApplicator | None" = None,
-        episodic: "EpisodicStore | None" = None,
-        affordances: "AffordanceStore | None" = None,
-        facts: "FactStore | None" = None,
-        reviewer: "ReviewService | None" = None,
+        tools: ToolRuntime | None = None,
+        model: ModelClient | None = None,
+        verifier_model: ModelClient | None = None,
+        transcripts: TranscriptStore | None = None,
+        applicator: SkillApplicator | None = None,
+        episodic: EpisodicStore | None = None,
+        affordances: AffordanceStore | None = None,
+        facts: FactStore | None = None,
+        reviewer: ReviewService | None = None,
         one_off_log: Path | None = None,
-        policy: "Policy | None" = None,
-        on_finalize: Callable[["RunState"], None] | None = None,
+        policy: Policy | None = None,
+        on_finalize: Callable[[RunState], None] | None = None,
         max_criterion_timeout_s: int | None = None,
         persistence: RunPersistence | None = None,
         hooks: Sequence[HopHook] | None = None,
@@ -545,7 +545,7 @@ class GraphOrchestrator:
                 route=chosen.predicate_name,
                 reason=outcome.note or chosen.description,
                 attempt_no=attempt_no_for_ctx,
-                at=datetime.now(timezone.utc),
+                at=datetime.now(UTC),
             )
             new_state = new_state.model_copy(update={"route_log": [*new_state.route_log, route_entry]})
 

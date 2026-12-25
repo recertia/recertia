@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 class OrchestratorBundle:
     """Orchestrator plus closable index handle and a pinned run manifest template."""
 
-    orchestrator: "GraphOrchestrator"
+    orchestrator: GraphOrchestrator
     index: SkillIndex
     model_config: ModelConfig | None = None
 
@@ -114,11 +114,11 @@ def build_default_orchestrator(
     golden_root: Path | str | None = None,
     env_fingerprint: dict[str, str] | None = None,
     approve_default_tools: bool = True,
-    principal: "Principal | None" = None,
-    surface: "Surface" = "cli",
+    principal: Principal | None = None,
+    surface: Surface = "cli",
     model_config: ModelConfig | None = None,
-    model: "ModelClient | None" = None,
-    verifier_model: "ModelClient | None" = None,
+    model: ModelClient | None = None,
+    verifier_model: ModelClient | None = None,
     runtime_root: Path | str | None = None,
 ) -> OrchestratorBundle:
     """Wire SkillStore, Retriever, tools, applicator, episodic/facts/affordances.

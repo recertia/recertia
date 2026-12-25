@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +27,7 @@ _AUDIT_UNAVAILABLE_MESSAGE = (
 def _finish_failed(ctx: Any, job: Any, error: str) -> None:
     job.status = "failed"
     job.error = error
-    job.finished_at = datetime.now(timezone.utc).isoformat()
+    job.finished_at = datetime.now(UTC).isoformat()
     ctx.job_runs.save(job)
 
 
@@ -181,7 +181,7 @@ def register_skills_routes(app: FastAPI, rs: RouteState) -> None:
                     f"promote refused: lifecycle={status.lifecycle!r} (golden gate required)"
                 )
             job.status = "succeeded"
-            job.finished_at = datetime.now(timezone.utc).isoformat()
+            job.finished_at = datetime.now(UTC).isoformat()
             job.meta["lifecycle"] = status.lifecycle
         except PromotionError as exc:
             if exc.refusal_kind == REFUSAL_AUDIT_UNAVAILABLE:

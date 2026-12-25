@@ -8,8 +8,9 @@ does not set ``RECERTIA_HYGIENE_ENABLED``, ``RECERTIA_CALIBRATED_SCORING``, or
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from recertia.ledger.hashchain import HashChainLedger
 from recertia.rsi.attribution import attribute

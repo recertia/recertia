@@ -6,7 +6,7 @@ import json
 import sqlite3
 import threading
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
@@ -81,7 +81,7 @@ class ProposalStore:
         if not record.proposal_id:
             record.proposal_id = uuid4().hex[:12]
         if not record.created_at:
-            record.created_at = datetime.now(timezone.utc).isoformat()
+            record.created_at = datetime.now(UTC).isoformat()
         with self._lock, self._conn:
             self._conn.execute(
                 """
@@ -166,7 +166,7 @@ class ProposalStore:
             "decision": decision,
             "actor": actor,
             "note": note,
-            "at": datetime.now(timezone.utc).isoformat(),
+            "at": datetime.now(UTC).isoformat(),
         }
         with self._lock, self._conn:
             changed = self._conn.execute(

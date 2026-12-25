@@ -5,8 +5,9 @@ from __future__ import annotations
 import heapq
 import json
 import sqlite3
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, Protocol
+from typing import Protocol
 
 from recertia.persistence.db import open_db_with_init
 from recertia.retrieval.index import EMBED_DIM, cosine, embed_text

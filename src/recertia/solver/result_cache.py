@@ -7,7 +7,8 @@ tools are never stored. TTL is short; callers invalidate on snapshot change.
 from __future__ import annotations
 
 import copy
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from recertia.cache import CACHEABLE_SIDE_EFFECTS, CacheStats, ExactMatchTtl, is_cacheable_side_effect
 from recertia.observability.systems import canonical_tool_key

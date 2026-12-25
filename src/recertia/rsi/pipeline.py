@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import math
-from datetime import datetime, timezone
-from typing import Callable, Optional
+from collections.abc import Callable
+from datetime import UTC, datetime
 
 from recertia.rsi.attribution import attribute
 from recertia.rsi.hygiene import HygieneGate
@@ -25,7 +25,7 @@ from recertia.rsi.world import World
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class RetrievalIndex:
@@ -35,7 +35,7 @@ class RetrievalIndex:
         self.world = world
         self.generations: dict[int, list[str]] = {0: []}
         self.live = 0
-        self.prepared: Optional[dict] = None
+        self.prepared: dict | None = None
 
     def live_ids(self) -> list[str]:
         return list(self.generations.get(self.live, []))
@@ -90,7 +90,7 @@ class RetrievalIndex:
         self.world.ledger.append("index_restored", {"generation": generation})
 
     @classmethod
-    def from_ledger(cls, world: World) -> "RetrievalIndex":
+    def from_ledger(cls, world: World) -> RetrievalIndex:
         """Crash between prepare and commit leaves the prior generation live."""
         index = cls(world)
         # Rebuild generations from prepare events, but the live pointer
@@ -340,7 +340,7 @@ def promote(
     return activated
 
 
-def retrieve(world: World, index: RetrievalIndex, skill_id: Optional[str] = None) -> list[SkillVersion]:
+def retrieve(world: World, index: RetrievalIndex, skill_id: str | None = None) -> list[SkillVersion]:
     """Execution plane. Screened artifacts are invisible. Spec 9.6."""
     live = set(index.live_ids())
     out = []
@@ -550,7 +550,7 @@ def capacity_report(
     }
 
 
-def replay(world: World, head: Optional[str] = None) -> dict:
+def replay(world: World, head: str | None = None) -> dict:
     """Fold the ledger up to head. Spec R11."""
     receipt = head or world.ledger.head()
     entries = world.ledger.up_to(receipt)

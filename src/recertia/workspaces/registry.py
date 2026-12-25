@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.workspace import RegisteredWorkspace
@@ -49,7 +49,7 @@ class WorkspaceRegistry:
         self._conn.close()
 
     def _now(self) -> str:
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(UTC).isoformat()
 
     def _row_to_model(self, row: sqlite3.Row) -> RegisteredWorkspace:
         return RegisteredWorkspace(

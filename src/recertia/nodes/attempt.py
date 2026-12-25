@@ -22,8 +22,9 @@ from __future__ import annotations
 import logging
 import sqlite3
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
 from contracts.budget import Budget, BudgetReservation, Spend, budget_excess
 from contracts.failure import FailureSignal
@@ -55,7 +56,7 @@ class UsageDelta:
         }
 
     @classmethod
-    def from_dict(cls, payload: dict) -> "UsageDelta":
+    def from_dict(cls, payload: dict) -> UsageDelta:
         return cls(
             tool_calls=int(payload.get("tool_calls", 0)),
             tokens=int(payload.get("tokens", 0)),
@@ -92,12 +93,12 @@ class RuntimeWindow:
             cost_usd=max(0.0, cost),
         )
 
-    def new_invocations(self) -> tuple["ToolResult", ...]:
+    def new_invocations(self) -> tuple[ToolResult, ...]:
         if self._tools is None:
             return ()
         return tuple(self._tools.invocations[self._invocations_at_open :])
 
-    def new_conflicts(self) -> tuple["ResourceConflict", ...]:
+    def new_conflicts(self) -> tuple[ResourceConflict, ...]:
         if self._tools is None:
             return ()
         return tuple(self._tools.scheduler.conflicts[self._conflicts_at_open :])
@@ -131,7 +132,7 @@ class AttemptMeter:
         *,
         reserved: BudgetReservation | None = None,
         clock: Callable[[], float] = time.monotonic,
-    ) -> "AttemptMeter":
+    ) -> AttemptMeter:
         """Start metering against a run's committed spend and outstanding reservations.
 
         ``reserved`` is overridable because a path that is retiring its own reservation into

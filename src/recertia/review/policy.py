@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -21,7 +21,7 @@ class PolicyProposal(BaseModel):
     eval_comparison: str
     approver: str | None = None
     status: Literal["proposed", "approved", "rejected"] = "proposed"
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class PolicyError(Exception):
@@ -72,7 +72,7 @@ def approve_policy_change(
             "after_hash": proposal.after_hash,
             "eval_comparison": proposal.eval_comparison,
         },
-        at=datetime.now(timezone.utc),
+        at=datetime.now(UTC),
     )
     if apply_to is not None and new_contents is not None:
         apply_to.write_text(new_contents, encoding="utf-8")

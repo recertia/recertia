@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -30,9 +29,9 @@ def soak_record(
     ctx: typer.Context,
     metrics: Path = typer.Option(..., "--metrics", help="weekly-metrics.json"),
     log_path: Path = typer.Option(Path(".recertia/soak-log.json"), "--log"),
-    week: Optional[str] = typer.Option(None, "--week", help="ISO week, e.g. 2026-W33."),
-    probes: Optional[Path] = typer.Option(None, "--probes"),
-    canary: Optional[Path] = typer.Option(None, "--canary"),
+    week: str | None = typer.Option(None, "--week", help="ISO week, e.g. 2026-W33."),
+    probes: Path | None = typer.Option(None, "--probes"),
+    canary: Path | None = typer.Option(None, "--canary"),
 ) -> None:
     """Append a week. Empty-eval-DB payloads are recorded and not counted."""
 
@@ -62,7 +61,7 @@ def soak_record(
 def soak_status(
     ctx: typer.Context,
     log_path: Path = typer.Option(Path(".recertia/soak-log.json"), "--log"),
-    tabletop: Optional[Path] = typer.Option(None, "--tabletop"),
+    tabletop: Path | None = typer.Option(None, "--tabletop"),
 ) -> None:
     """Print consecutive counted weeks and whether the ops gate is ready."""
 

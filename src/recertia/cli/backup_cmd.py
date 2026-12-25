@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -22,7 +21,7 @@ def register_backup_commands(app: typer.Typer) -> None:
 def backup_root(
     ctx: typer.Context,
     root: Path = typer.Option(Path(".recertia"), "--root"),
-    output: Optional[Path] = typer.Option(None, "--output", help="Archive path (.tar.gz)."),
+    output: Path | None = typer.Option(None, "--output", help="Archive path (.tar.gz)."),
 ) -> None:
     """Create a gzip tar of ``--root``. Default command when no subcommand is given."""
 
@@ -35,7 +34,7 @@ def backup_root(
 def backup_create(
     ctx: typer.Context,
     root: Path = typer.Option(Path(".recertia"), "--root"),
-    output: Optional[Path] = typer.Option(None, "--output"),
+    output: Path | None = typer.Option(None, "--output"),
 ) -> None:
     """Create a gzip tar of ``--root``."""
 

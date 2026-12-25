@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from recertia.fsutil.atomic import atomic_write_bytes
@@ -50,7 +50,7 @@ def repair_locked(ledger: HashChainLedger, *, actor: str, dry_run: bool) -> Repa
                 prefix_entries=len(entries),
                 prefix_sha256=prefix_sha,
             )
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
         dest = ledger.path.parent / "quarantine" / stamp / "torn-tail.bin"
         atomic_write_bytes(dest, raw[complete_len:], durability=ledger._durability)
         fd = os.open(ledger.path, os.O_RDWR)

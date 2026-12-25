@@ -34,7 +34,7 @@ def confined_path(workdir: Path, value: object) -> Path:
 
 def _command_binding(
     second: object,
-) -> tuple[Path, "SandboxLimits", "HandlerContext | None"]:
+) -> tuple[Path, SandboxLimits, HandlerContext | None]:
     """Accept a Path (tests and unmigrated callers) or a HandlerContext."""
 
     from recertia.solver.runtime import HandlerContext, active_sandbox_limits
@@ -51,9 +51,9 @@ def _run_handler_command(
     command: str,
     *,
     workdir: Path,
-    limits: "SandboxLimits",
+    limits: SandboxLimits,
     timeout_s: int,
-    ctx: "HandlerContext | None",
+    ctx: HandlerContext | None,
 ):
     if ctx is not None and ctx.executor is not None:
         from recertia.ports.execution import CommandRequest
@@ -76,7 +76,7 @@ def _run_handler_command(
     )
 
 
-def shell_handler(inputs: dict, workdir: "Path | HandlerContext") -> ToolResult:
+def shell_handler(inputs: dict, workdir: Path | HandlerContext) -> ToolResult:
     from recertia.solver.command_policy import CommandPolicyError, enforce_model_shell
     from recertia.solver.sandbox import SandboxError
 
@@ -241,7 +241,7 @@ def fetch_handler(inputs: dict, workdir: Path) -> ToolResult:
     return ToolResult(tool="fetch", ok=True, stdout=text[-8000:])
 
 
-def agent_subtask_handler(inputs: dict, workdir: "Path | HandlerContext") -> ToolResult:
+def agent_subtask_handler(inputs: dict, workdir: Path | HandlerContext) -> ToolResult:
     """Model-backed repair loop: propose one shell command, then execute it."""
 
     from dataclasses import replace

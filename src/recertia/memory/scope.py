@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.fact import Fact
 from contracts.scope import RedactionReport, Scope, ScopePromotion, is_upscope
@@ -75,7 +75,7 @@ def promote_fact_scope(
         to_scope=to_scope,
         reviewer=reviewer,
         redaction=report,
-        promoted_at=datetime.now(timezone.utc),
+        promoted_at=datetime.now(UTC),
         ledger_target=f"fact:{fact.fact_id}",
     )
     if ledger is not None:
@@ -123,7 +123,7 @@ def promote_skill_scope(
         to_scope=to_scope,
         reviewer=reviewer,
         redaction=report,
-        promoted_at=datetime.now(timezone.utc),
+        promoted_at=datetime.now(UTC),
         ledger_target=f"skill:{stamped.skill_id}@v{stamped.version}",
     )
     if ledger is not None:

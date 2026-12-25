@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 import tempfile
 from pathlib import Path
-from typing import NoReturn, Optional
+from typing import NoReturn
 
 import typer
 
@@ -43,7 +43,7 @@ def _refuse(message: str) -> NoReturn:
 def tenant_export(
     tenant: str = typer.Option(..., "--tenant"),
     root: Path = typer.Option(Path(".recertia"), "--root"),
-    dest: Optional[Path] = typer.Option(
+    dest: Path | None = typer.Option(
         None, "--dest", help="Directory under --root or the system temp directory."
     ),
     dry_run: bool = typer.Option(

@@ -13,7 +13,7 @@ import json
 import math
 from collections.abc import MutableMapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from recertia.autonomy import DEFAULT_AUTONOMY
@@ -51,7 +51,7 @@ class SoakSkill:
 def _aware(value: datetime) -> datetime:
     if value.tzinfo is None or value.tzinfo.utcoffset(value) is None:
         raise ValueError("soak clock must be timezone-aware")
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 def _iso(value: datetime) -> str:
@@ -139,9 +139,9 @@ def promotion_decision_times(
             continue
         at = entry.at
         if at.tzinfo is None or at.tzinfo.utcoffset(at) is None:
-            at = at.replace(tzinfo=timezone.utc)
+            at = at.replace(tzinfo=UTC)
         else:
-            at = at.astimezone(timezone.utc)
+            at = at.astimezone(UTC)
         if started <= at <= current:
             found.append(at)
     found.sort()

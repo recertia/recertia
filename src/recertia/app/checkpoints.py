@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from contracts.audited_task_state import AuditedTaskState
 from recertia.graph.persistence import open_run_persistence

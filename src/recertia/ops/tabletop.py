@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -132,7 +132,7 @@ def run_tabletop(
     """Walk the tabletop path and optionally restore a backup. Never sets GA."""
 
     started = time.monotonic()
-    at = datetime.now(timezone.utc)
+    at = datetime.now(UTC)
     inspection = inspect_run(run_id, runs_root=runs_root, tenant=tenant)
     restore_meta: dict[str, Any] = {
         "restore_source": str(restore_from) if restore_from else None,

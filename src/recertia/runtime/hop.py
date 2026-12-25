@@ -9,7 +9,7 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -193,7 +193,7 @@ def insert_hop(
             "INSERT INTO route_entries (tenant_id, run_id, seq, entry_json) VALUES (?, ?, ?, ?)",
             (tenant_id, run_id, seq, route_entry.model_dump_json()),
         )
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     for outbox in outbox_rows:
         db.execute(
             """

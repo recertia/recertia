@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.audited_task_state import AuditorDelta
 from contracts.run import RunState
@@ -45,7 +45,7 @@ class TrajectoryEmitter:
             node=node,
             attempt_no=attempt_no,
             event_kind=event_kind,  # type: ignore[arg-type]
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
             memory_snapshot_id=self.memory_snapshot_id or state.manifest.index_snapshot_id,
             library_commit=self.library_commit or state.manifest.library_commit,
             criteria_hash=state.manifest.criteria_hash,

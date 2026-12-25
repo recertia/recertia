@@ -27,7 +27,7 @@ ProcessRole = Literal["api", "worker", "cli", "executor"]
 _TRUE = frozenset({"1", "true", "yes", "on"})
 _FALSE = frozenset({"0", "false", "no", "off", ""})
 
-_DEPLOYMENT_CHECKS: list[Callable[["Settings"], None]] = []
+_DEPLOYMENT_CHECKS: list[Callable[[Settings], None]] = []
 
 # Names read by load_settings. The inventory test compares this set to src/.
 KNOWN_ENV_KEYS = frozenset(
@@ -138,7 +138,7 @@ KNOWN_ENV_KEYS = frozenset(
 )
 
 
-def register_deployment_check(fn: Callable[["Settings"], None]) -> None:
+def register_deployment_check(fn: Callable[[Settings], None]) -> None:
     """Later phases (REL-10, REL-11) append startup rules here."""
 
     _DEPLOYMENT_CHECKS.append(fn)

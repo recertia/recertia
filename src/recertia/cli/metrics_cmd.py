@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -17,13 +16,13 @@ def metrics_cmd(
     ctx: typer.Context,
     task_class: str = typer.Option("repo-chore", "--task-class"),
     eval_db: Path = typer.Option(Path(".recertia/evals.db"), "--eval-db"),
-    snapshot_id: Optional[str] = typer.Option(None, "--snapshot-id"),
+    snapshot_id: str | None = typer.Option(None, "--snapshot-id"),
     skills_root: Path = typer.Option(Path("skills"), "--skills-root"),
     canary_root: Path = typer.Option(
         Path("evals/canary/planted-failure"), "--canary-root"
     ),
-    model_version: Optional[str] = typer.Option(None, "--model-version"),
-    output: Optional[Path] = typer.Option(None, "--output", help="Write JSON report."),
+    model_version: str | None = typer.Option(None, "--model-version"),
+    output: Path | None = typer.Option(None, "--output", help="Write JSON report."),
 ) -> None:
     """Build a MetricReport from the eval store (honest unavailable reasons when sparse)."""
 

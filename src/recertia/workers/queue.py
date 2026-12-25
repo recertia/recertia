@@ -13,7 +13,7 @@ import sqlite3
 import threading
 import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
@@ -33,7 +33,7 @@ QueueStatus = Literal["succeeded", "failed", "cancelled"]
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 @dataclass(frozen=True)
@@ -230,7 +230,7 @@ class RunQueue:
         item is claimable again after ``delay_s``. ``error_code`` records why.
         """
 
-        due = (datetime.now(timezone.utc) + timedelta(seconds=max(0.0, delay_s))).isoformat()
+        due = (datetime.now(UTC) + timedelta(seconds=max(0.0, delay_s))).isoformat()
         with self._lock:
             cur = self._conn.execute(
                 """
@@ -430,7 +430,7 @@ class RunQueue:
                     )
                 else:
                     delay = min(2 ** (attempt + 1), 60)
-                    due = (datetime.now(timezone.utc) + timedelta(seconds=delay)).isoformat()
+                    due = (datetime.now(UTC) + timedelta(seconds=delay)).isoformat()
                     self._conn.execute(
                         """
                         UPDATE run_queue

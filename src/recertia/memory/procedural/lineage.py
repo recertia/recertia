@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import threading
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.skill import SkillVersion
@@ -154,7 +154,7 @@ class RevokeQueue:
             "source_kind": source_kind,
             "source_id": source_id,
             "reason": reason,
-            "enqueued_at": datetime.now(timezone.utc).isoformat(),
+            "enqueued_at": datetime.now(UTC).isoformat(),
         }
         from recertia.fsutil import JsonlAppender, durability_from_settings
         from recertia.settings import load_settings
@@ -191,7 +191,7 @@ class LineageServices:
     queue: RevokeQueue
 
     @classmethod
-    def open(cls, root: Path | str) -> "LineageServices":
+    def open(cls, root: Path | str) -> LineageServices:
         root_path = Path(root)
         return cls(
             index=LineageIndex(root_path / "lineage.jsonl"),

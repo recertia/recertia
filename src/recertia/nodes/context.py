@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Protocol, TypeVar
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar
 
 from contracts.ledger import LedgerAction, LedgerEntry
 from contracts.run import MemoryBundle, RunState
@@ -177,17 +178,17 @@ class NodeContext:
     store: SkillStoreCapability | None = None
     env_fingerprint: dict[str, str] = field(default_factory=dict)
     # Solver / memory services
-    tools: "ToolRuntime | None" = None
-    model: "ModelClient | None" = None
+    tools: ToolRuntime | None = None
+    model: ModelClient | None = None
     # Independent verifier identity; a solver model must never judge its own artifact.
-    verifier_model: "ModelClient | None" = None
-    transcripts: "TranscriptStore | None" = None
-    applicator: "SkillApplicator | None" = None
-    episodic: "EpisodicStore | None" = None
-    affordances: "AffordanceStore | None" = None
+    verifier_model: ModelClient | None = None
+    transcripts: TranscriptStore | None = None
+    applicator: SkillApplicator | None = None
+    episodic: EpisodicStore | None = None
+    affordances: AffordanceStore | None = None
     # Distillation / review services
-    facts: "FactStore | None" = None
-    reviewer: "ReviewService | None" = None
+    facts: FactStore | None = None
+    reviewer: ReviewService | None = None
     one_off_log: Path | None = None
     deterministic_guide: bool = False
     patch_templates: Any = None

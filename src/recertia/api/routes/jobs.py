@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -115,25 +115,25 @@ def register_jobs_routes(app: FastAPI, rs: RouteState) -> None:
             except NotFound as exc:
                 job_rec.status = "failed"
                 job_rec.error = exc.message
-                job_rec.finished_at = datetime.now(timezone.utc).isoformat()
+                job_rec.finished_at = datetime.now(UTC).isoformat()
                 ctx.job_runs.save(job_rec)
                 raise HTTPException(status_code=404, detail=exc.message) from exc
             except Forbidden as exc:
                 job_rec.status = "failed"
                 job_rec.error = exc.message
-                job_rec.finished_at = datetime.now(timezone.utc).isoformat()
+                job_rec.finished_at = datetime.now(UTC).isoformat()
                 ctx.job_runs.save(job_rec)
                 raise HTTPException(status_code=403, detail=exc.message) from exc
             except ConfigError as exc:
                 job_rec.status = "failed"
                 job_rec.error = exc.message
-                job_rec.finished_at = datetime.now(timezone.utc).isoformat()
+                job_rec.finished_at = datetime.now(UTC).isoformat()
                 ctx.job_runs.save(job_rec)
                 raise HTTPException(status_code=400, detail=exc.message) from exc
             except Exception as exc:  # noqa: BLE001
                 job_rec.status = "failed"
                 job_rec.error = str(exc)
-                job_rec.finished_at = datetime.now(timezone.utc).isoformat()
+                job_rec.finished_at = datetime.now(UTC).isoformat()
                 ctx.job_runs.save(job_rec)
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
         finally:
@@ -156,7 +156,7 @@ def register_jobs_routes(app: FastAPI, rs: RouteState) -> None:
             persisted.append(rec.to_dict())
         job_rec.status = "succeeded"
         job_rec.proposals = persisted
-        job_rec.finished_at = datetime.now(timezone.utc).isoformat()
+        job_rec.finished_at = datetime.now(UTC).isoformat()
         ctx.job_runs.save(job_rec)
         return job_rec.to_dict()
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
@@ -102,7 +102,7 @@ def ingest_trajectory(
         artifacts=[a.ref for a in imported.artifacts],
         approach=f"external:{imported.source}",
         session_id=imported.import_id,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
     )
     EpisodicStore(tenant_root / "episodic").write(case)
 

@@ -16,7 +16,7 @@ import threading
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -547,7 +547,7 @@ def _load_from_checkpoints(root: Path, tenant_id: str, run_id: str) -> RunRecord
             task_class=state.task.task_class or "repo-chore",
             tenant_id=tenant_id,
             state=state,
-            created_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
             has_goal=state.task.goal is not None,
         )
     finally:

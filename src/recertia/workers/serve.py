@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.budget import Budget
@@ -115,7 +115,7 @@ def execute_claim(root: Path, claim: Claim, *, queue: RunQueue | None = None) ->
                     task_id=claim.run_id,
                     request=request,
                     task_class=task_class,
-                    submitted_at=datetime.now(timezone.utc),
+                    submitted_at=datetime.now(UTC),
                     submitted_by="recertia-worker",
                 ),
                 criteria,

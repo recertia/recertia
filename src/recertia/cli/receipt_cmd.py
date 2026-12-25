@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -80,7 +79,7 @@ def receipt_close(
         "--genesis",
         help="Inventory the live tree as an upgrade_genesis receipt.",
     ),
-    skills_root: Optional[Path] = typer.Option(
+    skills_root: Path | None = typer.Option(
         None, "--skills-root", help="Checkout that owns skills/ (default: cwd)."
     ),
 ) -> None:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.trajectory import Trajectory, TrajectoryEvent
@@ -39,7 +39,7 @@ class TrajectoryStore:
             "task_class": task_class,
             "arm": arm,
             "is_eval_fixture": is_eval_fixture,
-            "written_at": datetime.now(timezone.utc).isoformat(),
+            "written_at": datetime.now(UTC).isoformat(),
         }
         self._meta_path(run_id).write_text(json.dumps(meta, indent=2) + "\n")
 

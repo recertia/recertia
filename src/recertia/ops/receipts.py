@@ -11,9 +11,10 @@ import hashlib
 import json
 import shutil
 import subprocess
-from datetime import datetime, timezone
+from collections.abc import Mapping
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal, Mapping
+from typing import Any, Literal
 
 from contracts.ledger import LedgerEntry
 from contracts.receipt import ResidueManifestEntry, StoreReceipt
@@ -177,7 +178,7 @@ def build_close_receipt(
         residue_manifest=manifest,
         compression_moves=[],
         ledger_seq=None,
-        at=datetime.now(timezone.utc),
+        at=datetime.now(UTC),
     )
     return draft.model_copy(update={"receipt_hash": _receipt_hash(draft)})
 

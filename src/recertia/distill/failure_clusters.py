@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import SkillCertificationCriterion
@@ -113,7 +113,7 @@ def author_pitfall_skill(
     proof = author_sensitivity_proof(cert, negative_workdir=negative_workdir)
     cert = cert.model_copy(update={"sensitivity_proof": proof})
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return SkillVersion(
         skill_id=skill_id,
         version=1,

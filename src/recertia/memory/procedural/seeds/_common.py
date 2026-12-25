@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.criteria import (
     SensitivityProof,
@@ -11,7 +11,7 @@ from contracts.criteria import (
 )
 from contracts.skill import Hygiene, Provenance
 
-_NOW = datetime(2026, 7, 31, 0, 0, 0, tzinfo=timezone.utc)
+_NOW = datetime(2026, 7, 31, 0, 0, 0, tzinfo=UTC)
 _HYGIENE = Hygiene(secret_scan="passed", scanned_at=_NOW)
 _AUTHOR = "seed-library"
 

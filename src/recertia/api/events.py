@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import threading
-from datetime import datetime, timezone
+from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 from uuid import uuid4
 
 from recertia.api.auth import validate_tenant_id
@@ -53,7 +54,7 @@ class RunEventLog:
             "run_id": run_id,
             "tenant_id": tenant_id,
             "type": event_type,
-            "at": datetime.now(timezone.utc).isoformat(),
+            "at": datetime.now(UTC).isoformat(),
             "payload": payload or {},
         }
         with self._lock:

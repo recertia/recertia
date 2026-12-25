@@ -7,7 +7,7 @@ import json
 import os
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.fact import Fact
@@ -243,7 +243,7 @@ class FactStore:
         return [fact for _, _, fact in heapq.nsmallest(limit, ranked)]
 
     def _record_contradiction(self, existing: Fact, incoming: Fact) -> Fact:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         demoted_existing = existing.model_copy(
             update={
                 "status": "contradicted",

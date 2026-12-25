@@ -13,7 +13,7 @@ import json
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
@@ -279,7 +279,7 @@ class HashChainLedger:
             action=action,
             target=target,
             evidence=evidence or {},
-            at=at or datetime.now(timezone.utc),
+            at=at or datetime.now(UTC),
         )
         hook = self._hook if self._hook is not None else _settings_hook()
         if hook is not None:

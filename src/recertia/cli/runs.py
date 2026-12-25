@@ -5,9 +5,8 @@ from __future__ import annotations
 import json
 import uuid
 from contextlib import nullcontext
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Optional
 
 import typer
 from pydantic import ValidationError
@@ -95,16 +94,16 @@ def register_run_commands(app: typer.Typer) -> None:
 
 
 def run_cmd(
-    spec: Optional[Path] = typer.Option(
+    spec: Path | None = typer.Option(
         None, "--spec", exists=True, help="Path to a run spec JSON file (legacy or goal-aware)."
     ),
-    goal: Optional[Path] = typer.Option(
+    goal: Path | None = typer.Option(
         None, "--goal", exists=True, help="Path to a Goal JSON file (Variant B preferred)."
     ),
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root", help="Where run state is persisted."),
-    run_id: Optional[str] = typer.Option(None, "--run-id", help="Defaults to a fresh UUID."),
-    workdir: Optional[Path] = typer.Option(None, "--workdir"),
-    workspace_id: Optional[str] = typer.Option(
+    run_id: str | None = typer.Option(None, "--run-id", help="Defaults to a fresh UUID."),
+    workdir: Path | None = typer.Option(None, "--workdir"),
+    workspace_id: str | None = typer.Option(
         None,
         "--workspace-id",
         help="Use a registered host workspace under --runs-root (RW2). Optional --workdir as subpath.",
@@ -133,12 +132,12 @@ def run_cmd(
     ablation: bool = typer.Option(
         False, "--ablation", help="Assign control arm via T3 ablation sampler (outside nodes)."
     ),
-    model: Optional[str] = typer.Option(
+    model: str | None = typer.Option(
         None,
         "--model",
         help="Model provider selection: stub | anthropic:<id> | openai:<id>.",
     ),
-    verifier: Optional[str] = typer.Option(
+    verifier: str | None = typer.Option(
         None,
         "--verifier",
         help="Optional verifier model id (same provider family), e.g. anthropic:claude-…",
@@ -175,19 +174,19 @@ def run_cmd(
 
 def _execute_run(
     *,
-    spec: Optional[Path],
-    goal: Optional[Path],
+    spec: Path | None,
+    goal: Path | None,
     runs_root: Path,
-    run_id: Optional[str],
-    workdir: Optional[Path],
-    workspace_id: Optional[str],
+    run_id: str | None,
+    workdir: Path | None,
+    workspace_id: str | None,
     tenant: str,
     skills_root: Path,
     facts_root: Path,
     index: Path,
     ablation: bool,
-    model: Optional[str],
-    verifier: Optional[str],
+    model: str | None,
+    verifier: str | None,
 ) -> None:
     try:
         model_config = load_model_config(model=model, verifier=verifier)
@@ -229,7 +228,7 @@ def _execute_run(
             goal_task_class=task_goal.task_class if task_goal else None,
             default="repo-chore",
         ),
-        submitted_at=datetime.now(timezone.utc),
+        submitted_at=datetime.now(UTC),
         is_eval_fixture=bool(task_data.get("is_eval_fixture", False)),
     )
     criteria = [TaskCriterion(**c) for c in data.get("criteria", [])]
@@ -317,7 +316,7 @@ def _execute_run(
 def resume_cmd(
     run_id: str = typer.Argument(...),
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
-    spec: Optional[Path] = typer.Option(
+    spec: Path | None = typer.Option(
         None, "--spec", help="Re-supply script/workdir if not resuming in place."
     ),
     skills_root: Path = typer.Option(Path("skills"), "--skills-root"),
@@ -349,7 +348,7 @@ def _execute_resume(
     *,
     run_id: str,
     runs_root: Path,
-    spec: Optional[Path],
+    spec: Path | None,
     skills_root: Path,
     facts_root: Path,
 ) -> None:
@@ -414,7 +413,7 @@ def _ledger_path(runs_root: Path, tenant: str | None) -> Path:
 def ledger_verify(
     ctx: typer.Context,
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
-    tenant: Optional[str] = typer.Option(None, "--tenant"),
+    tenant: str | None = typer.Option(None, "--tenant"),
     check_sig: bool = typer.Option(
         False,
         "--check-sig",
@@ -458,7 +457,7 @@ def ledger_verify(
 @ledger_app.command("rekey")
 def ledger_rekey(
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
-    tenant: Optional[str] = typer.Option(None, "--tenant"),
+    tenant: str | None = typer.Option(None, "--tenant"),
     dry_run: bool = typer.Option(
         False,
         "--dry-run",
@@ -491,7 +490,7 @@ def ledger_repair(
     ctx: typer.Context,
     truncate_torn_tail: bool = typer.Option(False, "--truncate-torn-tail"),
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
-    tenant: Optional[str] = typer.Option(None, "--tenant"),
+    tenant: str | None = typer.Option(None, "--tenant"),
     dry_run: bool = typer.Option(False, "--dry-run"),
 ) -> None:
     """Truncate a partial EOF and record ``ledger_repaired``. Mid-chain damage is refused."""

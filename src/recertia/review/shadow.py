@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Callable
 from uuid import uuid4
 
 from contracts.criteria import CriterionResult, TaskCriterion
@@ -101,7 +101,7 @@ def persist_shadow_observation(
         source="caller",
         preregistered=True,
     )
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     state = RunState(
         run_id=rid,
         task=Task(

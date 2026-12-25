@@ -7,7 +7,7 @@ import json
 import os
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -109,7 +109,7 @@ def quarantine_file(path: Path, *, quarantine_dir: Path, reason: str) -> Path | 
 
     if not path.exists():
         return None
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     dest_dir = quarantine_dir / stamp
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / path.name

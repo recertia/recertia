@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +24,7 @@ from recertia.distill.candidate import (
 from recertia.distill.task_class import is_computer_use_class, skill_task_class
 from recertia.memory.procedural.store import SkillStore
 
-_NOW = datetime(2026, 8, 24, tzinfo=timezone.utc)
+_NOW = datetime(2026, 8, 24, tzinfo=UTC)
 _SKILL_ID_SAFE = re.compile(r"[^a-z0-9-]+")
 
 

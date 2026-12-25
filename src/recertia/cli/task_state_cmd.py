@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -18,7 +17,7 @@ def register_task_state_commands(app: typer.Typer) -> None:
 @task_state_app.command("show")
 def task_state_show(
     state_path: Path = typer.Argument(..., help="Path to AuditedTaskState JSON"),
-    previous: Optional[Path] = typer.Option(
+    previous: Path | None = typer.Option(
         None, "--previous", help="Prior version for stuck detection"
     ),
     brief: bool = typer.Option(False, "--brief", help="Systems brief only"),

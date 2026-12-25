@@ -5,9 +5,9 @@ from __future__ import annotations
 import hashlib
 import shutil
 import tempfile
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Callable
 
 from contracts.criteria import (
     SensitivityProof,
@@ -67,7 +67,7 @@ def author_sensitivity_proof(
         criterion_id=criterion.id,
         negative_fixture=str(negative_workdir),
         rejected=rejected,
-        checked_at=datetime.now(timezone.utc),
+        checked_at=datetime.now(UTC),
         checked_against=f"sha256:{negative_fingerprint}",
         evidence_hash=sensitivity_evidence_hash(criterion, negative_fingerprint),
     )

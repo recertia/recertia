@@ -5,11 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Protocol
+from typing import Any, Protocol
 from uuid import uuid4
 
 from contracts.budget import Budget
@@ -410,7 +410,7 @@ class RunService:
                 request=request,
                 task_class=task_class,
                 status="queued",
-                created_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
                 tenant_id=tenant_id,
                 terminal=None,
                 has_goal=getattr(body, "goal", None) is not None,

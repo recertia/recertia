@@ -6,7 +6,7 @@ import json
 import sqlite3
 import threading
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -98,7 +98,7 @@ class JobRunStore:
             job=job,
             tenant_id=tenant_id,
             status="queued",
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
             dry_run=dry_run,
             meta=meta or {},
         )

@@ -14,8 +14,9 @@ import json
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Literal, TypeVar
+from typing import Literal, TypeVar
 
 from recertia.persistence.db import open_db_with_init
 from recertia.persistence.import_legacy import import_lock_timeout_s

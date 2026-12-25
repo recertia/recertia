@@ -7,8 +7,9 @@ Index rebuilds and mutating tools flush via ``drop_if`` / ``clear``.
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 CACHEABLE_SIDE_EFFECTS = frozenset({"read", "pure"})
 

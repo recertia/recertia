@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -62,7 +61,7 @@ def skills_search(
     index_path: Path = typer.Option(Path(".recertia/skill_index.db"), "--index"),
     workdir: Path = typer.Option(Path("."), "--workdir"),
     explain: bool = typer.Option(False, "--explain", help="Print scores and drop reasons."),
-    env: Optional[str] = typer.Option(
+    env: str | None = typer.Option(
         None, "--env", help="JSON object of tool→version for fingerprint matching."
     ),
 ) -> None:
@@ -122,10 +121,10 @@ def skills_promote(
     skill_id: str = typer.Argument(..., help="Skill id to promote."),
     version: int = typer.Option(..., "--version", help="Immutable version number."),
     skills_root: Path = typer.Option(Path("skills"), "--skills-root"),
-    golden_dir: Optional[Path] = typer.Option(
+    golden_dir: Path | None = typer.Option(
         None, "--golden-dir", help="Single-fixture golden directory (M1 path)."
     ),
-    golden_root: Optional[Path] = typer.Option(
+    golden_root: Path | None = typer.Option(
         None, "--golden-root", help="Task-class golden root (M4 path)."
     ),
     runs_root: Path = typer.Option(Path(".recertia/promote-runs"), "--runs-root"),
@@ -134,7 +133,7 @@ def skills_promote(
         False, "--require-task-class-gate", help="Require full task-class harness."
     ),
     model_validated_on: str = typer.Option("m1-seed", "--model-validated-on"),
-    audit_root: Optional[Path] = typer.Option(
+    audit_root: Path | None = typer.Option(
         None,
         "--audit-root",
         help="Operator-only audit root for refusal detail (default: RECERTIA_OPERATOR_AUDIT_ROOT).",
@@ -239,8 +238,8 @@ def skills_promote(
 def skills_list(
     ctx: typer.Context,
     skills_root: Path = typer.Option(Path("skills"), "--skills-root"),
-    task_class: Optional[str] = typer.Option(None, "--task-class"),
-    lifecycle: Optional[str] = typer.Option(None, "--lifecycle"),
+    task_class: str | None = typer.Option(None, "--task-class"),
+    lifecycle: str | None = typer.Option(None, "--lifecycle"),
 ) -> None:
     """List skill versions, optionally filtered by task class and lifecycle."""
 

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from recertia.persistence.idempotency import IdempotencyStore
@@ -156,7 +157,7 @@ class AppState:
             task_class=state.task.task_class or "repo-chore",
             tenant_id=tenant_id,
             state=state,
-            created_at=existing.created_at if existing else datetime.now(timezone.utc),
+            created_at=existing.created_at if existing else datetime.now(UTC),
             has_goal=state.task.goal is not None,
         )
         mode = getattr(existing, "mode", None) or "async"

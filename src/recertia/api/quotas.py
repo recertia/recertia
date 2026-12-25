@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 import threading
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from recertia.errors import QuotaExceeded
@@ -81,7 +81,7 @@ class QuotaStore:
             self._conn.execute("UPDATE inflight SET count = 0")
 
     def _day(self) -> str:
-        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        return datetime.now(UTC).strftime("%Y-%m-%d")
 
     def admit(
         self,

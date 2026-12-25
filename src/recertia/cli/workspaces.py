@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -31,10 +30,10 @@ def workspaces_register(
     ctx: typer.Context,
     workspace_id: str = typer.Option(..., "--id", help="Stable workspace_id slug."),
     host_root: Path = typer.Option(..., "--host-root", help="Absolute host directory."),
-    display_name: Optional[str] = typer.Option(None, "--name", help="Display label."),
+    display_name: str | None = typer.Option(None, "--name", help="Display label."),
     tenant: str = typer.Option("default", "--tenant"),
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
-    notes: Optional[str] = typer.Option(None, "--notes"),
+    notes: str | None = typer.Option(None, "--notes"),
     actor: str = typer.Option("cli", "--actor"),
 ) -> None:
     """Register an allowlisted host root for API/Pilot ``workspace_id`` binds."""

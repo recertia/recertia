@@ -27,7 +27,7 @@ class RunCreate(BaseModel):
     model: str | None = None
 
     @model_validator(mode="after")
-    def _require_goal_or_request(self) -> "RunCreate":
+    def _require_goal_or_request(self) -> RunCreate:
         if self.goal is None and (self.request is None or not self.request.strip()):
             raise ValueError("Provide goal or non-empty request")
         if self.mode not in {"sync", "async"}:

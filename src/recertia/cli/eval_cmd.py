@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -19,7 +18,7 @@ def eval_run(
     ctx: typer.Context,
     task_class: str = typer.Option("repo-chore", "--task-class"),
     golden_root: Path = typer.Option(Path("evals/golden"), "--golden-root"),
-    golden_dir: Optional[Path] = typer.Option(None, "--golden-dir"),
+    golden_dir: Path | None = typer.Option(None, "--golden-dir"),
     skills_root: Path = typer.Option(Path("skills"), "--skills-root"),
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
     eval_db: Path = typer.Option(Path(".recertia/evals.db"), "--eval-db"),

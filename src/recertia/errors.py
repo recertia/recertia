@@ -6,7 +6,8 @@ is the caller's signal to set ``Retry-After``.
 
 from __future__ import annotations
 
-from typing import ClassVar, Mapping
+from collections.abc import Mapping
+from typing import ClassVar
 
 
 class RecertiaError(Exception):

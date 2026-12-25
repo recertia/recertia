@@ -6,7 +6,7 @@ import hashlib
 import json
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.eval import BinomialSample, ControlBaseline, EvalObservation, RunResolution
@@ -249,7 +249,7 @@ class EvalStore:
             terminal=state.terminal,
             fixture_id=fixture_id,
             is_eval_fixture=is_fixture,
-            recorded_at=datetime.now(timezone.utc),
+            recorded_at=datetime.now(UTC),
             strategy=strategy_override if strategy_override is not None else state.strategy,
             attempt_no=state.attempt_no,
             cost_usd=state.spent.cost_usd,
@@ -587,7 +587,7 @@ class EvalStore:
     ) -> None:
         """Persist a labelled probe run for ``retrieval_precision_at_3`` / decay."""
 
-        at = recorded_at or datetime.now(timezone.utc)
+        at = recorded_at or datetime.now(UTC)
         body = json.dumps(payload or {}, sort_keys=True)
         with self._lock, self._conn:
             self._conn.execute(
@@ -705,7 +705,7 @@ class EvalStore:
                     effect.model_dump_json(),
                     effect.last_evaluated_at.isoformat()
                     if effect.last_evaluated_at
-                    else datetime.now(timezone.utc).isoformat(),
+                    else datetime.now(UTC).isoformat(),
                 ),
             )
 
@@ -796,6 +796,6 @@ def baseline_from_control(
         model_version=model_version,
         control=control,
         interval=wilson_interval(control.successes, control.trials),
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         report_id=report_id,
     )

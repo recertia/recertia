@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
-from typing import Optional
 
 from recertia.rsi.ledger import Ledger
 from recertia.rsi.models import (
@@ -26,7 +25,7 @@ class Flags:
     phase4_retirement: bool = False
 
     @classmethod
-    def from_env(cls) -> "Flags":
+    def from_env(cls) -> Flags:
         def on(name: str) -> bool:
             return os.environ.get(name, "0") == "1"
 
@@ -59,7 +58,7 @@ class PolicyStore:
     def __init__(self) -> None:
         self._gates: set[str] = set()
         self.versions: dict[str, CalibConstants] = {}
-        self.active_version: Optional[str] = None
+        self.active_version: str | None = None
 
     def approve_gate(self, token: str) -> None:
         if not token:
@@ -74,7 +73,7 @@ class PolicyStore:
         self.versions[constants.version] = constants
         self.active_version = constants.version
 
-    def get(self, version: Optional[str] = None) -> Optional[CalibConstants]:
+    def get(self, version: str | None = None) -> CalibConstants | None:
         key = version or self.active_version
         if key is None:
             return None

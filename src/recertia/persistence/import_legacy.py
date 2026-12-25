@@ -6,7 +6,7 @@ import json
 import os
 import shutil
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from recertia.persistence.db import apply_migrations, open_db
@@ -235,7 +235,7 @@ def _import_under_lock(layout: RunsRootLayout) -> bool:
                     _copy_operations(dest, layout.operations_db)
                 dest.execute(
                     "INSERT INTO schema_migrations(version, checksum, applied_at) VALUES (?, ?, ?)",
-                    (IMPORT_ID, IMPORT_ID, datetime.now(timezone.utc).isoformat()),
+                    (IMPORT_ID, IMPORT_ID, datetime.now(UTC).isoformat()),
                 )
                 dest.commit()
             except Exception:
@@ -476,7 +476,7 @@ def _insert_runs_from_checkpoints(dest: sqlite3.Connection, tenant_id: str) -> N
         ) latest ON c.run_id = latest.run_id AND c.seq = latest.seq
         """
     ).fetchall()
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     for run_id, state_json, created_at in rows:
         status = _status_from_state(state_json)
         dest.execute(

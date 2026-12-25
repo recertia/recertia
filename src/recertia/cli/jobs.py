@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -39,15 +38,15 @@ def jobs_run(
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
     dry_run: bool = typer.Option(False, "--dry-run", help="Print proposals; do not persist."),
     max_proposals: int = typer.Option(10, "--max-proposals"),
-    hint: Optional[list[str]] = typer.Option(
+    hint: list[str] | None = typer.Option(
         None, "--hint", help="Mine job: human-artifact hint (repeatable)."
     ),
-    arxiv_id: Optional[list[str]] = typer.Option(
+    arxiv_id: list[str] | None = typer.Option(
         None,
         "--arxiv-id",
         help="Mine job: arXiv id (e.g. 2605.22148). Repeatable. Fetches via export.arxiv.org.",
     ),
-    arxiv_query: Optional[str] = typer.Option(
+    arxiv_query: str | None = typer.Option(
         None,
         "--arxiv-query",
         help="Mine job: arXiv search_query (e.g. 'ti:\"self-evolving agents\"').",
@@ -75,13 +74,13 @@ def jobs_run(
         "--facts-root",
         help="Mine job: FactStore root when --distill-paper --submit.",
     ),
-    one_off: Optional[list[str]] = typer.Option(
+    one_off: list[str] | None = typer.Option(
         None, "--one-off", help="Practice job: one-off cluster reason (repeatable)."
     ),
-    tool_upgraded: Optional[str] = typer.Option(
+    tool_upgraded: str | None = typer.Option(
         None, "--tool-upgraded", help="Recertify job: tool name that upgraded."
     ),
-    skill_id: Optional[str] = typer.Option(
+    skill_id: str | None = typer.Option(
         None, "--skill-id", help="parallelise/serialise: target skill id."
     ),
     skill_version: int = typer.Option(1, "--skill-version", help="parallelise/serialise version."),
@@ -91,13 +90,13 @@ def jobs_run(
     merge_conflicts: int = typer.Option(
         0, "--merge-conflicts", help="serialise: explicit merge conflict/gap count."
     ),
-    edits_log: Optional[Path] = typer.Option(
+    edits_log: Path | None = typer.Option(
         None, "--edits-log", help="correction: JSONL of reviewer edits."
     ),
     submit: bool = typer.Option(
         False, "--submit", help="Persist mined drafts as candidates (mine only)."
     ),
-    task_class: Optional[str] = typer.Option(
+    task_class: str | None = typer.Option(
         None,
         "--task-class",
         help="Quota class for computer-use practice share (ADR-0019, snake_case).",

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.guide import ExecutionGuide
 from contracts.run import SkillCandidateRef
@@ -47,7 +47,7 @@ def stitch_guide(
         avoid=avoided,
         fallback=fallback,
         source_skills=[(s.skill_id, s.version) for s in kept],
-        adapted_at=now or datetime.now(timezone.utc),
+        adapted_at=now or datetime.now(UTC),
         method="deterministic_stitch",
     )
 

@@ -22,7 +22,7 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -265,7 +265,7 @@ class AffordanceStore:
                         imported = True
                 conn.execute(
                     "INSERT INTO schema_migrations(version, checksum, applied_at) VALUES (?, ?, ?)",
-                    (IMPORT_MARKER, status, datetime.now(timezone.utc).isoformat()),
+                    (IMPORT_MARKER, status, datetime.now(UTC).isoformat()),
                 )
             else:
                 imported = self.path.is_file()

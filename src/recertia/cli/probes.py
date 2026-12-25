@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -20,11 +19,11 @@ def probes_run(
     probes: Path = typer.Option(Path("evals/probes/repo-chore.json"), "--probes"),
     skills_root: Path = typer.Option(Path("skills"), "--skills-root"),
     eval_db: Path = typer.Option(Path(".recertia/evals.db"), "--eval-db"),
-    index_path: Optional[Path] = typer.Option(None, "--index"),
-    workdir_root: Optional[Path] = typer.Option(None, "--workdir-root"),
+    index_path: Path | None = typer.Option(None, "--index"),
+    workdir_root: Path | None = typer.Option(None, "--workdir-root"),
     task_class: str = typer.Option("repo-chore", "--task-class"),
     persist: bool = typer.Option(True, "--persist/--no-persist"),
-    output: Optional[Path] = typer.Option(None, "--output"),
+    output: Path | None = typer.Option(None, "--output"),
     min_precision: float = typer.Option(0.7, "--min-precision"),
 ) -> None:
     """Run probes through retrieve; persist precision@3; fail if mean < floor."""

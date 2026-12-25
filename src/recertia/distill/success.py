@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import SkillCertificationCriterion, TaskCriterion
@@ -86,7 +86,7 @@ def distill_success(
     proof = author_sensitivity_proof(cert)
     cert = cert.model_copy(update={"sensitivity_proof": proof})
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     used_tools = sorted({step.tool for step in steps if step.tool})
     preconditions = [
         Precondition(
@@ -305,7 +305,7 @@ def _cert_from_locked(
 
 
 def _extract_facts(state: RunState, workdir: Path, skill_id: str) -> list[Fact]:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     facts: list[Fact] = []
     for path in sorted(p for p in workdir.rglob("*") if p.is_file())[:3]:
         rel = path.relative_to(workdir).as_posix()

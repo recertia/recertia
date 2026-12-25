@@ -7,8 +7,8 @@ become siblings. Dead-leaf pruning is a view: the JSONL is left intact.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
 
 from contracts.trajectory import TrajectoryEvent
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -24,7 +23,7 @@ def memory_query(
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
     index_path: Path = typer.Option(Path(".recertia/skill_index.db"), "--index"),
     workdir: Path = typer.Option(Path("."), "--workdir"),
-    env: Optional[str] = typer.Option(None, "--env", help="JSON object of tool→version."),
+    env: str | None = typer.Option(None, "--env", help="JSON object of tool→version."),
     limit: int = typer.Option(8, "--limit"),
 ) -> None:
     """Print scores and drop reasons across skills, facts, and cases."""

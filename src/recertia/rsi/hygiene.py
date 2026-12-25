@@ -9,8 +9,8 @@ import gzip
 import hashlib
 import json
 import threading
-from datetime import datetime, timezone
-from typing import Callable, Optional
+from collections.abc import Callable
+from datetime import UTC, datetime
 
 from recertia.rsi.leakage import SCAN_VERSION, screen_leakage
 from recertia.rsi.models import (
@@ -29,7 +29,7 @@ Executor = Callable[[dict], ExecResult]
 class _Flight:
     def __init__(self) -> None:
         self.event = threading.Event()
-        self.result: Optional[HygieneResult] = None
+        self.result: HygieneResult | None = None
 
 
 class HygieneGate:
@@ -89,7 +89,7 @@ class HygieneGate:
                 return True, flight
             return False, flight
 
-    def _identity(self, req: HygieneRequest) -> tuple[Optional[str], Optional[str]]:
+    def _identity(self, req: HygieneRequest) -> tuple[str | None, str | None]:
         if req.trajectory_id is not None:
             return req.trajectory_id, None
         raw = json.dumps(req.import_payload, sort_keys=True, separators=(",", ":"))
@@ -98,8 +98,8 @@ class HygieneGate:
     def _execute(
         self,
         req: HygieneRequest,
-        parent: Optional[str],
-        import_hash: Optional[str],
+        parent: str | None,
+        import_hash: str | None,
     ) -> HygieneResult:
         crit = self.world.criteria.get(req.criteria_hash)
         if crit is None or crit.task_class != req.task_class:
@@ -231,11 +231,11 @@ class HygieneGate:
         self,
         req: HygieneRequest,
         reason: str,
-        parent: Optional[str],
-        import_hash: Optional[str],
+        parent: str | None,
+        import_hash: str | None,
         sha: str,
-        executed: Optional[ExecResult],
-        raw: Optional[bytes] = None,
+        executed: ExecResult | None,
+        raw: bytes | None = None,
     ) -> HygieneResult:
         del raw  # never persisted on the reject path
         now = _now()
@@ -301,4 +301,4 @@ class HygieneGate:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -23,7 +22,7 @@ def canary_cmd(
     canary_root: Path = typer.Option(
         Path("evals/canary/planted-failure"), "--canary-root"
     ),
-    output: Optional[Path] = typer.Option(None, "--output"),
+    output: Path | None = typer.Option(None, "--output"),
 ) -> None:
     """Run the planted-failure canary. Default is the local shell verifier."""
 

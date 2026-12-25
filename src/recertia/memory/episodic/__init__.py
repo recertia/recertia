@@ -10,7 +10,7 @@ import hashlib
 import itertools
 import json
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -46,7 +46,7 @@ class CaseRecord(BaseModel):
     skill_version: int | None = None
     distilled_into: str | None = None
     session_id: str | None = None
-    recorded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    recorded_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class EpisodicStore:

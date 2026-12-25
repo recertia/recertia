@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from contracts.eval import BinomialSample
@@ -59,5 +59,5 @@ def build_replay_pack(
         estimate=lift.estimate,
         interval=lift.interval,
         status=lift.status,
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.cluster import FailureClusterRow
@@ -62,7 +62,7 @@ class ClusterStore:
         min_sessions: int = 2,
         at: datetime | None = None,
     ) -> FailureClusterRow:
-        when = at or datetime.now(timezone.utc)
+        when = at or datetime.now(UTC)
         with self._lock:
             rows = self._load()
             key = self.key(task_class, signature)

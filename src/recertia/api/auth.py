@@ -10,12 +10,13 @@ import secrets
 import sqlite3
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from contextlib import closing
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
-from typing import Any, Callable
+from typing import Any
 
 from recertia.errors import SecretUnavailable
 from recertia.persistence.db import open_db
@@ -163,7 +164,7 @@ class ApiKeyStore:
 
     @staticmethod
     def _now() -> str:
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(UTC).isoformat()
 
     @staticmethod
     def _resolve_bind(bind_tenant: bool | None) -> bool:
@@ -278,8 +279,8 @@ class ApiKeyStore:
         except ValueError:
             return False
         if at.tzinfo is None:
-            at = at.replace(tzinfo=timezone.utc)
-        return (datetime.now(timezone.utc) - at).total_seconds() < 3600
+            at = at.replace(tzinfo=UTC)
+        return (datetime.now(UTC) - at).total_seconds() < 3600
 
     def issue(self, *, tenant_id: str, scopes: set[str] | frozenset[str], actor: str) -> IssuedApiKey:
         tenant_id = validate_tenant_id(tenant_id)

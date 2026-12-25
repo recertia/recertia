@@ -9,10 +9,11 @@ import signal
 import subprocess
 import sys
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator, Literal
+from typing import Literal
 
 from recertia.ports.execution import LocalExecutionCapability
 from recertia.settings import load_settings

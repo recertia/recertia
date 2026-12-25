@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Literal
+from typing import Any, Literal
 
 from contracts.review import ReviewDecision
 from contracts.skill import SkillVersion
@@ -55,7 +56,7 @@ class ReviewService:
                         "skill_id": version.skill_id,
                         "version": version.version,
                         "run_id": run_id,
-                        "enqueued_at": datetime.now(timezone.utc).isoformat(),
+                        "enqueued_at": datetime.now(UTC).isoformat(),
                     }
                 )
                 + "\n"
@@ -195,7 +196,7 @@ class ReviewService:
             reviewer=reviewer,
             note=note,
             golden_report_ref=golden_report_ref,
-            decided_at=datetime.now(timezone.utc),
+            decided_at=datetime.now(UTC),
             policy="m3-review-service",
         )
         path = self.decisions_dir / f"{decision.decision_id}.json"

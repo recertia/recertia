@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Any, Sequence
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import Any
 
 from contracts.eval import BinomialSample, MetricReport
 from contracts.skill import SkillVersion
@@ -232,7 +233,7 @@ def build_metric_report(
         retrieval_precision_at_3=retrieval_precision,
         retrieval_decay=retrieval_decay,
         unavailable=unavailable,
-        at=datetime.now(timezone.utc),
+        at=datetime.now(UTC),
     )
 
 

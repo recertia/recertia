@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib.resources import files
 from pathlib import Path
 
@@ -41,7 +41,7 @@ def load_policy(path: Path | str | None = None) -> Policy:
 
 
 def iso_week_id(at: datetime | None = None) -> str:
-    when = at or datetime.now(timezone.utc)
+    when = at or datetime.now(UTC)
     return when.strftime("%G-W%V")
 
 

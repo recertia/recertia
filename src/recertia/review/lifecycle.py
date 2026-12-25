@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.status import Retirement, SkillStatus
 from recertia.evals.store import EvalStore
@@ -111,7 +111,7 @@ def maybe_advance_shadow_to_candidate(
             action="advance_to_candidate",
             target=f"{skill_id}@v{version}",
             evidence={"lift": lift, "trust": trust, "path": "shadow"},
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
     return candidate
 
@@ -136,7 +136,7 @@ def quarantine_on_failures(
             action="quarantine_version",
             target=f"{skill_id}@v{version}",
             evidence={"consecutive_failures": consecutive_failures},
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
     return quarantined
 
@@ -187,7 +187,7 @@ def maybe_bench_on_contribution(
             "lifecycle": "benched",
             "active": False,
             "retirement": Retirement(
-                benched_at=datetime.now(timezone.utc),
+                benched_at=datetime.now(UTC),
                 reason="negative_contribution",
                 evidence=decision.evidence or f"estimate={contrib.estimate}",
             ),
@@ -215,7 +215,7 @@ def maybe_bench_on_contribution(
                 "interval_high": contrib.interval_high,
                 "state": "benched",
             },
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
     # Parents of a benched child → needs_recert (M5 + M8).
     _mark_parents_needs_recert(store, skill_id, version, ledger=ledger)
@@ -240,7 +240,7 @@ def restore_benched(
             "lifecycle": "candidate",
             "active": False,
             "retirement": status.retirement.model_copy(
-                update={"restored_at": datetime.now(timezone.utc)}
+                update={"restored_at": datetime.now(UTC)}
             ),
         }
     )
@@ -251,7 +251,7 @@ def restore_benched(
             action="policy_change",
             target=f"{skill_id}@v{version}",
             evidence={"state": "restored"},
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
     return restored
 
@@ -279,5 +279,5 @@ def _mark_parents_needs_recert(
                             "reason": "child_benched",
                             "child": f"{child_id}@v{child_version}",
                         },
-                        at=datetime.now(timezone.utc),
+                        at=datetime.now(UTC),
                     )

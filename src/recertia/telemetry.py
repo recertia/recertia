@@ -9,11 +9,12 @@ from __future__ import annotations
 import contextvars
 import json
 from collections import deque
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 REQUIRED_EVENTS = frozenset(
     {
@@ -39,7 +40,7 @@ _TELEMETRY_MAX_EVENTS = 1024
 class SpanEvent:
     name: str
     attributes: dict[str, Any] = field(default_factory=dict)
-    at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 @dataclass
@@ -48,7 +49,7 @@ class SpanRecord:
     attributes: dict[str, Any] = field(default_factory=dict)
     events: list[SpanEvent] = field(default_factory=list)
     status: str = "ok"
-    started_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     ended_at: datetime | None = None
 
 
@@ -109,7 +110,7 @@ class Telemetry:
             record.status = "error"
             raise
         finally:
-            record.ended_at = datetime.now(timezone.utc)
+            record.ended_at = datetime.now(UTC)
             for exporter in self._exporters:
                 exporter.export_span(record)
             if otel_cm is not None:

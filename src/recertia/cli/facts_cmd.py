@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -18,10 +17,10 @@ def register_facts_commands(app: typer.Typer) -> None:
 @facts_app.command("list")
 def facts_list(
     ctx: typer.Context,
-    scope: Optional[str] = typer.Option(None, "--scope", help="run|project|org|global"),
+    scope: str | None = typer.Option(None, "--scope", help="run|project|org|global"),
     runs_root: Path = typer.Option(Path(".recertia"), "--runs-root"),
     tenant: str = typer.Option("default", "--tenant"),
-    facts_root: Optional[Path] = typer.Option(None, "--facts-root"),
+    facts_root: Path | None = typer.Option(None, "--facts-root"),
 ) -> None:
     """List facts, optionally filtered by scope."""
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from recertia.jobs import Proposal, ProposalKind
@@ -24,9 +24,7 @@ class ProposalLog:
                 continue
             row = json.loads(line)
             created = row.get("created_at")
-            created_at = (
-                datetime.fromisoformat(created) if isinstance(created, str) else datetime.now(timezone.utc)
-            )
+            created_at = datetime.fromisoformat(created) if isinstance(created, str) else datetime.now(UTC)
             kind: ProposalKind = row.get("kind") or "curate"
             out.append(
                 Proposal(

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Protocol
 
 from contracts.applicability import ApplicabilityReason, ApplicabilityReport, EnvironmentModel
@@ -109,7 +109,7 @@ def refuse_if_inapplicable(
             action="applicability_reject",
             target=f"{version.skill_id}@v{version.version}",
             evidence=report.model_dump(mode="json"),
-            at=datetime.now(timezone.utc),
+            at=datetime.now(UTC),
         )
     return report
 

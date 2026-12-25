@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Optional
 
 
 def canonical(obj) -> str:
@@ -33,7 +32,7 @@ class Ledger:
         )
         return receipt
 
-    def get(self, receipt: str) -> Optional[dict]:
+    def get(self, receipt: str) -> dict | None:
         for entry in self.entries:
             if entry["receipt"] == receipt:
                 return entry

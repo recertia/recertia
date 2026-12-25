@@ -8,7 +8,7 @@ MEA was requested but incomplete is a ledger note — helpers cannot emit it.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from contracts.audited_task_state import (
@@ -49,7 +49,7 @@ def create_audited_state(
 ) -> AuditedTaskState:
     """Controller-owned v0 projection from locked intake criteria."""
 
-    now = at or datetime.now(timezone.utc)
+    now = at or datetime.now(UTC)
     goal = state.task.goal
     goal_id = (goal.goal_id if goal is not None and goal.goal_id else None) or state.task.task_id
     objective = (
@@ -128,7 +128,7 @@ def propose_validate_delta(
 ) -> tuple[AuditorDelta | None, str | None]:
     """Build an AuditorDelta from validate results. Does not apply CAS."""
 
-    now = at or datetime.now(timezone.utc)
+    now = at or datetime.now(UTC)
     gate = require_fresh_auditor_context(
         executor_conversation_id=executor_conversation_id(state.run_id, attempt_no),
         auditor_conversation_id=auditor_conversation_id(state.run_id, attempt_no),

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.eval import BinomialSample
 from contracts.faithfulness import (
@@ -307,7 +307,7 @@ def evaluate_faithfulness(
         arms=arms,
         baseline_successes=baseline.successes,
         baseline_trials=baseline.trials,
-        at=datetime.now(timezone.utc),
+        at=datetime.now(UTC),
     )
 
 
