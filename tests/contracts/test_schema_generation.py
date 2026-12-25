@@ -20,6 +20,26 @@ def test_schema_directory_has_no_drift_from_contracts():
     )
 
 
+def test_schema_directory_filenames_match_models_registry():
+    """Leftover schema/*.schema.json files are invisible to a MODELS-only content diff."""
+    sys.path.insert(0, str(REPO_ROOT))
+    from scripts.generate_schemas import MODELS, _unexpected_schema_files
+
+    on_disk = {path.name for path in (REPO_ROOT / "schema").glob("*.schema.json")}
+    assert on_disk == set(MODELS)
+    assert _unexpected_schema_files(REPO_ROOT / "schema") == []
+
+
+def test_unexpected_schema_files_reports_leftovers(tmp_path: Path) -> None:
+    sys.path.insert(0, str(REPO_ROOT))
+    from scripts.generate_schemas import _unexpected_schema_files
+
+    (tmp_path / "skill_version.schema.json").write_text("{}\n", encoding="utf-8")
+    (tmp_path / "stale.schema.json").write_text("{}\n", encoding="utf-8")
+    (tmp_path / "notes.txt").write_text("ignored\n", encoding="utf-8")
+    assert _unexpected_schema_files(tmp_path) == ["stale.schema.json"]
+
+
 def test_schema_ids_use_public_github_org():
     sys.path.insert(0, str(REPO_ROOT))
     from scripts.generate_schemas import MODELS, SCHEMA_ID_BASE

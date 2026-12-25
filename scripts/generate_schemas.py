@@ -3,7 +3,7 @@
 
 Usage:
     python3 scripts/generate_schemas.py            # write into schema/
-    python3 scripts/generate_schemas.py --check     # write into a temp dir and diff; exit 1 on drift
+    python3 scripts/generate_schemas.py --check     # temp-dir diff; exit 1 on drift or leftover files
 
 Never hand-edit the files this writes. If a schema needs to change, change the model in
 ``contracts/`` and re-run this script.
@@ -106,9 +106,18 @@ def write_all(target_dir: Path) -> None:
         (target_dir / filename).write_text(render(model))
 
 
+def _unexpected_schema_files(schema_dir: Path) -> list[str]:
+    on_disk = {path.name for path in schema_dir.glob("*.schema.json")}
+    return sorted(on_disk - set(MODELS))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true", help="fail if schema/ would change")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="fail if schema/ would change or contains files not in MODELS",
+    )
     args = parser.parse_args()
 
     schema_dir = REPO_ROOT / "schema"
@@ -121,15 +130,21 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         write_all(tmp_path)
+        extra = _unexpected_schema_files(schema_dir)
         drift = []
         for filename in MODELS:
             generated = (tmp_path / filename).read_text()
-            existing = (schema_dir / filename).read_text() if (schema_dir / filename).exists() else None
+            existing_path = schema_dir / filename
+            existing = existing_path.read_text() if existing_path.exists() else None
             if generated != existing:
                 drift.append(filename)
-        if drift:
-            print("Schema drift detected in:", ", ".join(drift))
-            print("Run `python3 scripts/generate_schemas.py` and commit the result.")
+        if extra or drift:
+            if extra:
+                print("Unexpected schema files not in MODELS:", ", ".join(extra))
+                print("Delete leftover files or add them to MODELS.")
+            if drift:
+                print("Schema drift detected in:", ", ".join(drift))
+                print("Run `python3 scripts/generate_schemas.py` and commit the result.")
             return 1
         print("schema/ matches contracts/ — no drift.")
         return 0
