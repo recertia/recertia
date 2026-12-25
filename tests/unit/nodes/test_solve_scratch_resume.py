@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +19,7 @@ from recertia.solver.registry import ToolResult
 from recertia.solver.transcript import TranscriptStore
 from recertia.workspace import WorkspaceManager
 
-NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 1, tzinfo=UTC)
 
 
 class _CountingModel(StubModelClient):

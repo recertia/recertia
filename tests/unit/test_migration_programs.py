@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -225,7 +225,7 @@ def _bind_solved_run(
         request="x",
         task_class="repo-chore",
         status="solved",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id=tenant_id,
         terminal="solved",
         has_goal=True,
@@ -264,7 +264,7 @@ def test_gp_t3_bind_run_and_linear_gate(tmp_path: Path) -> None:
         request="x",
         task_class="repo-chore",
         status="solved",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id="t1",
         terminal="solved",
         has_goal=True,
@@ -326,7 +326,7 @@ def test_bind_rejects_mismatched_criteria_hash(tmp_path: Path) -> None:
         request="x",
         task_class="repo-chore",
         status="solved",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id="t1",
         terminal="solved",
         has_goal=True,

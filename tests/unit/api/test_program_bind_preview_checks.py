@@ -8,7 +8,7 @@ rejected bind stores nothing, so it does not count as a preview either.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +56,7 @@ def _solved_run_matching_the_current_goal(
         request="x",
         task_class="repo-chore",
         status="solved",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id="t1",
         terminal="solved",
         has_goal=True,

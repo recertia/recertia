@@ -10,7 +10,7 @@ memory, inflating the failure rates retrieval and failure classification depend 
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -34,7 +34,7 @@ from recertia.solver.runtime import ToolRuntime, active_model
 from recertia.solver.transcript import TranscriptStore
 from recertia.workspace import WorkspaceManager
 
-NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 1, tzinfo=UTC)
 _OPEN_AFFORDANCE_STORES: list[AffordanceStore] = []
 _OPEN_OPERATION_LEDGERS: list[OperationLedger] = []
 

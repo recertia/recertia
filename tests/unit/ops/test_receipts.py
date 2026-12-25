@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import tarfile
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -32,7 +32,7 @@ def _receipt(**overrides: object) -> StoreReceipt:
         "prev_receipt_hash": "0" * 64,
         "receipt_hash": "a" * 64,
         "closed_by": "operator",
-        "at": datetime(2026, 9, 23, tzinfo=timezone.utc),
+        "at": datetime(2026, 9, 23, tzinfo=UTC),
     }
     payload.update(overrides)
     return StoreReceipt.model_validate(payload)
@@ -107,7 +107,7 @@ def test_store_write_does_not_emit_close_receipt(tmp_path: Path) -> None:
         criterion_id="ok",
         negative_fixture="empty",
         rejected=True,
-        checked_at=datetime.now(timezone.utc),
+        checked_at=datetime.now(UTC),
     )
     version = SkillVersion(
         skill_id="unit-demo-skill",
@@ -134,7 +134,7 @@ def test_store_write_does_not_emit_close_receipt(tmp_path: Path) -> None:
         ],
         provenance=Provenance(
             distilled_from_run="unit-run",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="self_distilled",
             authoring_prior_version="ap-test",
         ),
@@ -157,7 +157,7 @@ def test_store_write_does_not_emit_close_receipt(tmp_path: Path) -> None:
         )
         state = RunState(
             run_id="unit-run",
-            task=Task(task_id="t", request="do a thing", submitted_at=datetime.now(timezone.utc)),
+            task=Task(task_id="t", request="do a thing", submitted_at=datetime.now(UTC)),
             draft=version.model_dump(mode="json"),
         )
         outcome = store(state, ctx)

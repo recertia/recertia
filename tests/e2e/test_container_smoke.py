@@ -7,7 +7,7 @@ Skipped when Docker/Podman is missing or the runtime cannot run a probe containe
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -92,7 +92,7 @@ def test_container_smoke_solves_goal_via_oci(tmp_path: Path, monkeypatch: pytest
         goal=goal,
         request=goal.context,
         task_class="repo-chore",
-        submitted_at=datetime.now(timezone.utc),
+        submitted_at=datetime.now(UTC),
     )
     base = TaskCriterion(
         id="marker",

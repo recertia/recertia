@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.policy import JobQuota
@@ -22,16 +22,16 @@ def test_policy_loads_and_merges_quota_sidecar(tmp_path: Path) -> None:
     spent = policy.job_quota.model_copy(
         update={"tokens_spent": 12_000, "hex_tokens_spent": 100, "hex_jobs_by_class": {"x": 1}}
     )
-    sidecar.save(spent, at=datetime(2026, 8, 12, tzinfo=timezone.utc))
-    merged = sidecar.merge(policy.job_quota, at=datetime(2026, 8, 12, tzinfo=timezone.utc))
+    sidecar.save(spent, at=datetime(2026, 8, 12, tzinfo=UTC))
+    merged = sidecar.merge(policy.job_quota, at=datetime(2026, 8, 12, tzinfo=UTC))
     assert merged.tokens_spent == 12_000
     assert merged.hex_jobs_by_class["x"] == 1
 
-    rolled = sidecar.merge(policy.job_quota, at=datetime(2026, 8, 24, tzinfo=timezone.utc))
+    rolled = sidecar.merge(policy.job_quota, at=datetime(2026, 8, 24, tzinfo=UTC))
     assert rolled.tokens_spent == 0
     assert rolled.hex_jobs_by_class == {}
-    assert iso_week_id(datetime(2026, 8, 12, tzinfo=timezone.utc)) != iso_week_id(
-        datetime(2026, 8, 24, tzinfo=timezone.utc)
+    assert iso_week_id(datetime(2026, 8, 12, tzinfo=UTC)) != iso_week_id(
+        datetime(2026, 8, 24, tzinfo=UTC)
     )
 
 

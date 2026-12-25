@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -42,7 +42,7 @@ def _approved_runtime(registry: ToolRegistry, scheduler: ClaimScheduler | None =
         gate.approve(tool, actor="test-operator")
     return ToolRuntime(registry, scheduler, approval_gate=gate)
 
-_NOW = datetime(2026, 7, 31, tzinfo=timezone.utc)
+_NOW = datetime(2026, 7, 31, tzinfo=UTC)
 
 
 def _criterion(cid: str, command: str) -> TaskCriterion:

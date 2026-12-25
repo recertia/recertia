@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.eval import EvalObservation
@@ -17,7 +17,7 @@ def _obs(run_id: str) -> EvalObservation:
         snapshot_id="s1",
         first_attempt_success=True,
         is_eval_fixture=False,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
         evidence_hash=f"hash-{run_id}",
     )
 

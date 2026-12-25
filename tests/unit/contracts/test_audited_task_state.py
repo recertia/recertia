@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -47,7 +47,7 @@ def _base_state(**kwargs) -> AuditedTaskState:
         "acceptance_criteria": [_criterion()],
         "criteria_snapshot_hash": "abc123",
         "provenance": _provenance(),
-        "updated_at": datetime(2026, 8, 23, tzinfo=timezone.utc),
+        "updated_at": datetime(2026, 8, 23, tzinfo=UTC),
         "max_rounds": 3,
     }
     defaults.update(kwargs)
@@ -62,7 +62,7 @@ def _delta(parent: int = 0, **kwargs) -> AuditorDelta:
         "criteria_snapshot_hash": "abc123",
         "isolation_policy_ref": "container_default",
         "budget_residual": ResidualBudget(),
-        "produced_at": datetime(2026, 8, 23, 12, tzinfo=timezone.utc),
+        "produced_at": datetime(2026, 8, 23, 12, tzinfo=UTC),
     }
     defaults.update(kwargs)
     return AuditorDelta(**defaults)
@@ -75,7 +75,7 @@ class TestAuditedTaskStateCAS:
             decision_id="d1",
             statement="file exists",
             evidence_refs=[ArtifactRef(kind="file", ref="/tmp/x")],
-            verified_at=datetime(2026, 8, 23, tzinfo=timezone.utc),
+            verified_at=datetime(2026, 8, 23, tzinfo=UTC),
         )
         delta = _delta(verified_decisions_added=[decision], current_phase="execute")
         new_state, err = apply_auditor_delta(state, delta)
@@ -145,7 +145,7 @@ class TestVerifiedDecision:
                 decision_id="d1",
                 statement="claim",
                 evidence_refs=[],
-                verified_at=datetime(2026, 8, 23, tzinfo=timezone.utc),
+                verified_at=datetime(2026, 8, 23, tzinfo=UTC),
             )
 
 

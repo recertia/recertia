@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import stat
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -20,7 +20,7 @@ from recertia.review.promotion_certificate import (
     write_certificate,
 )
 
-_NOW = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)
+_NOW = datetime(2026, 12, 21, 12, 0, tzinfo=UTC)
 
 
 def _criterion(*, proof: SensitivityProof | None = None) -> SkillCertificationCriterion:
@@ -115,7 +115,7 @@ def test_certificate_hash_changes_when_a_sealed_field_changes() -> None:
     assert _cert(policy_version="other").cert_hash != base
     assert _cert(confirming_runs=2).cert_hash != base
     assert _cert(lineage=["cert-demo-v1", "cert-demo-v2"]).cert_hash != base
-    assert _cert(decided_at=datetime(2026, 1, 1, tzinfo=timezone.utc)).cert_hash != base
+    assert _cert(decided_at=datetime(2026, 1, 1, tzinfo=UTC)).cert_hash != base
 
 
 def test_certificate_hash_is_not_a_hashed_field() -> None:

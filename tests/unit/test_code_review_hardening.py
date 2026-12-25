@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -95,11 +95,11 @@ def _version(skill_id: str) -> SkillVersion:
         ],
         provenance=Provenance(
             distilled_from_run="review",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="human_authored",
             authoring_prior_version="ap-test",
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )
 
 
@@ -197,7 +197,7 @@ def test_control_arm_does_not_write_episodic(tmp_path: Path) -> None:
             task_id="r-control",
             request="do thing",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(),
         arm="control",
@@ -214,7 +214,7 @@ def test_shadow_arm_does_not_write_episodic_or_draft(tmp_path: Path) -> None:
             task_id="r-shadow",
             request="do thing",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(),
         arm="shadow",
@@ -235,7 +235,7 @@ def test_eval_fixture_dead_end_does_not_write_episodic(tmp_path: Path) -> None:
             task_id="r-fix",
             request="fixture",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
             is_eval_fixture=True,
         ),
         manifest=RunManifest(),

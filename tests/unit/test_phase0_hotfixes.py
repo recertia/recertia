@@ -9,7 +9,7 @@ import os
 import subprocess
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
@@ -225,7 +225,7 @@ def test_timeout_clamped_after_compile_goal(tmp_path: Path) -> None:
             Task(
                 task_id="clamp-1",
                 goal=goal,
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
             [],
             workdir=workdir,
@@ -321,7 +321,7 @@ def _run_record(tenant: str, run_id: str):
         request="x",
         task_class="repo-chore",
         status="running",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id=tenant,
     )
 
@@ -744,7 +744,7 @@ def _state(run_id: str) -> RunState:
         task=Task(
             task_id=run_id,
             request="x",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
     )
 
@@ -770,7 +770,7 @@ def test_start_rejects_run_id_with_existing_checkpoints(tmp_path: Path) -> None:
     try:
         first.start(
             "again",
-            Task(task_id="again", request="x", submitted_at=datetime.now(timezone.utc)),
+            Task(task_id="again", request="x", submitted_at=datetime.now(UTC)),
             [TaskCriterion(id="ok", kind="command", run="true", source="caller", weight=1.0)],
             workdir=workdir,
             max_steps=1,
@@ -782,7 +782,7 @@ def test_start_rejects_run_id_with_existing_checkpoints(tmp_path: Path) -> None:
         with pytest.raises(RunIdExistsError):
             second.start(
                 "again",
-                Task(task_id="again", request="x", submitted_at=datetime.now(timezone.utc)),
+                Task(task_id="again", request="x", submitted_at=datetime.now(UTC)),
                 [TaskCriterion(id="ok", kind="command", run="true", source="caller")],
                 workdir=workdir,
             )

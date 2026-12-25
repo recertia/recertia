@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -18,7 +18,7 @@ from recertia.nodes.store import store
 
 
 def _draft() -> SkillVersion:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     proof = SensitivityProof(
         criterion_id="ok",
         negative_fixture="empty",

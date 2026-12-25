@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -38,7 +38,7 @@ from recertia.review.autonomy_config import AutonomyConfig
 from recertia.review.shadow import record_shadow_outcome, schedule_shadow_slots
 from recertia.workspace import WorkspaceManager
 
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 _OPEN_LEDGERS: list[OperationLedger] = []

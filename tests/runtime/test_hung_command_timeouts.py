@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -72,7 +72,7 @@ def test_hung_validate_command_is_bounded(tmp_path: Path) -> None:
     try:
         state = orch.start(
             "run-hang",
-            Task(task_id="t", request="r", submitted_at=datetime.now(timezone.utc)),
+            Task(task_id="t", request="r", submitted_at=datetime.now(UTC)),
             [crit],
             budget=Budget(max_attempts=1),
             workdir=wd,

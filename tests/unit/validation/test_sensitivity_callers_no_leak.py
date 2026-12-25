@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import tempfile
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -122,7 +122,7 @@ def test_intake_keeps_negative_fixture_out_of_task_workdir(
         task_id="rec046",
         request="write output.txt",
         task_class="repo-chore",
-        submitted_at=datetime.now(timezone.utc),
+        submitted_at=datetime.now(UTC),
     ))
 
     out = intake(state, ctx)
@@ -157,7 +157,7 @@ def test_intake_negative_fixture_is_not_inside_task_workdir(
         task_id="rec046",
         goal=Goal(desired=[DesiredState(id="parent-probe", kind="command", run=probe)]),
         task_class="repo-chore",
-        submitted_at=datetime.now(timezone.utc),
+        submitted_at=datetime.now(UTC),
     ))
 
     out = intake(state, ctx)

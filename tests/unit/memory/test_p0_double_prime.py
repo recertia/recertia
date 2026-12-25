@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.examples import bump_python_dep_status, bump_python_dep_version
@@ -136,9 +136,9 @@ def test_r13_still_warning_miner_draft_clean() -> None:
         steps=[Step(id="step_1", tool="shell", intent="Run the packaged command")],
         certification_criteria=draft.certification_criteria,
         provenance=Provenance(
-            distilled_from_run="r", distilled_at=datetime.now(timezone.utc)
+            distilled_from_run="r", distilled_at=datetime.now(UTC)
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )
     fired = lint_report(
         bare,

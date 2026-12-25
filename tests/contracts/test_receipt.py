@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -18,7 +18,7 @@ def _receipt(**overrides: object) -> StoreReceipt:
         "prev_receipt_hash": "0" * 64,
         "receipt_hash": "a" * 64,
         "closed_by": "operator",
-        "at": datetime(2026, 9, 23, tzinfo=timezone.utc),
+        "at": datetime(2026, 9, 23, tzinfo=UTC),
     }
     payload.update(overrides)
     return StoreReceipt.model_validate(payload)
@@ -49,7 +49,7 @@ def test_close_receipt_is_a_ledger_action() -> None:
         actor="operator",
         action="close_receipt",
         target="rcpt-1",
-        at=datetime(2026, 9, 23, tzinfo=timezone.utc),
+        at=datetime(2026, 9, 23, tzinfo=UTC),
     )
     assert entry.action == "close_receipt"
 

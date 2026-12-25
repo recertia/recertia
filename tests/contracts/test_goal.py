@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -72,7 +72,7 @@ def test_task_accepts_goal_without_request():
     t = Task(
         task_id="t1",
         goal=goal,
-        submitted_at=datetime.now(timezone.utc),
+        submitted_at=datetime.now(UTC),
     )
     assert t.goal is not None
     assert t.request is None
@@ -80,14 +80,14 @@ def test_task_accepts_goal_without_request():
 
 def test_task_rejects_empty_goal_and_empty_request():
     with pytest.raises(ValidationError, match="goal or non-empty request"):
-        Task(task_id="t1", submitted_at=datetime.now(timezone.utc))
+        Task(task_id="t1", submitted_at=datetime.now(UTC))
 
 
 def test_task_still_accepts_legacy_request_only():
     t = Task(
         task_id="t1",
         request="do the thing",
-        submitted_at=datetime.now(timezone.utc),
+        submitted_at=datetime.now(UTC),
     )
     assert t.request == "do the thing"
     assert t.goal is None

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import SkillCertificationCriterion, TaskCriterion
@@ -25,7 +25,7 @@ from recertia.validation.sensitivity import author_sensitivity_proof
 
 
 def _skill(skill_id: str = "used-skill", task_class: str = "repo-chore") -> SkillVersion:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cert = SkillCertificationCriterion(
         id="ok",
         kind="command",
@@ -163,7 +163,7 @@ def test_ledger_tag_cannot_be_mistaken_for_lift(tmp_path: Path) -> None:
         action="faithfulness_report",
         target="used-skill@v1",
         evidence={"score": 1.0, "tagged": True, "production_path": False},
-        at=datetime.now(timezone.utc),
+        at=datetime.now(UTC),
     )
     entry = ledger.entries()[0]
     assert entry.action == "faithfulness_report"
@@ -289,7 +289,7 @@ def test_run_intervened_trials_tags_eval_fixture_rows(tmp_path: Path) -> None:
     def runner(run_id: str, fixture_id: str, *, overlay, bundle_hook):
         body = overlay.get_version(skill.skill_id, skill.version)
         seen.append((body.steps[0].intent, bundle_hook))
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         return RunState(
             run_id=run_id,
             task=Task(

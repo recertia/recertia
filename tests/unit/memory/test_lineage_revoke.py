@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.examples import bump_python_dep_status, bump_python_dep_version
@@ -28,4 +28,4 @@ def test_enqueue_is_o1_and_drain_marks_needs_recert(tmp_path: Path) -> None:
     assert store.get_status(version.skill_id, version.version).lifecycle == "needs_recert"
     # Queue empty after drain.
     assert queue.drain(limit=10) == []
-    _ = datetime.now(timezone.utc)
+    _ = datetime.now(UTC)

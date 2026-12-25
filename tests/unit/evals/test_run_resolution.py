@@ -6,7 +6,7 @@ import inspect
 import json
 import sqlite3
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import CriterionResult, TaskCriterion
@@ -17,7 +17,7 @@ from recertia.evals.metrics import build_metric_report
 from recertia.evals.statistics import causal_lift
 from recertia.evals.store import EvalStore, reported_resolution
 
-_NOW = datetime(2026, 10, 20, tzinfo=timezone.utc)
+_NOW = datetime(2026, 10, 20, tzinfo=UTC)
 
 
 def _locked_state(

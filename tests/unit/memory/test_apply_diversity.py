@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import SkillCertificationCriterion
@@ -31,7 +31,7 @@ def test_note_apply_session_does_not_rewrite_version(tmp_path: Path) -> None:
 
 
 def test_single_session_applications_fail_approved_self_distilled_gate() -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     criterion = SkillCertificationCriterion(
         id="ok",
         kind="command",

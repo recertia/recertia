@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import TaskCriterion
@@ -17,7 +17,7 @@ def _start(orch: GraphOrchestrator, tmp_path: Path, run_id: str) -> None:
     workdir.mkdir()
     orch.start(
         run_id,
-        Task(task_id="t1", request="pause", submitted_at=datetime.now(timezone.utc)),
+        Task(task_id="t1", request="pause", submitted_at=datetime.now(UTC)),
         [
             TaskCriterion(
                 id="output-exists",

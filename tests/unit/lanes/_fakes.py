@@ -16,7 +16,7 @@ class FakeResp:
     def read(self) -> bytes:
         return self._body
 
-    def __enter__(self) -> "FakeResp":
+    def __enter__(self) -> FakeResp:
         return self
 
     def __exit__(self, *exc: object) -> None:

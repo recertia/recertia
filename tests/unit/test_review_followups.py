@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -21,7 +21,7 @@ def _version(skill_id: str) -> SkillVersion:
         criterion_id="ok",
         negative_fixture="empty",
         rejected=True,
-        checked_at=datetime.now(timezone.utc),
+        checked_at=datetime.now(UTC),
         evidence_hash="abc",
     )
     return SkillVersion(
@@ -49,11 +49,11 @@ def _version(skill_id: str) -> SkillVersion:
         ],
         provenance=Provenance(
             distilled_from_run="review",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="human_authored",
             authoring_prior_version="ap-test",
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )
 
 
@@ -104,7 +104,7 @@ def test_branch_budget_preflight_marks_timed_out(tmp_path: Path) -> None:
             task_id="t",
             request="branch budget",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(),
         strategy="portfolio",

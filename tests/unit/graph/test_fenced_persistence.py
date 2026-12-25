@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -27,11 +27,11 @@ def _state(run_id: str) -> RunState:
             task_id=run_id,
             request="x",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(index_snapshot_id="snap", criteria_hash="h"),
         criteria=[TaskCriterion(id="c", kind="command", run="true", source="caller")],
-        criteria_locked_at=datetime.now(timezone.utc),
+        criteria_locked_at=datetime.now(UTC),
     )
 
 

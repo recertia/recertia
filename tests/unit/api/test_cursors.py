@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import json
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +29,7 @@ from recertia.runtime.cursor import (
 from recertia.runtime.errors import InvalidCursor
 from recertia.runtime.registry import RunRegistry
 
-T0 = datetime(2026, 1, 1, 10, 0, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 1, 1, 10, 0, 0, tzinfo=UTC)
 
 
 def _client(tmp_path: Path, tenant_id: str = "t1") -> tuple[TestClient, Any, dict[str, str], Path]:

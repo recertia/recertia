@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -28,7 +28,7 @@ def _obs(
         snapshot_id=snapshot_id,
         first_attempt_success=success,
         is_eval_fixture=fixture,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
         evidence_hash=f"hash-{run_id}",
         strategy=strategy,
     )
@@ -93,7 +93,7 @@ def test_contribution_samples_ignore_faithfulness_rows(tmp_path: Path) -> None:
     from contracts.run import RunManifest, RunState, SkillCandidateRef, Task
 
     store = EvalStore(tmp_path / "evals.db")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     criterion = TaskCriterion(id="ok", kind="command", run="true", source="caller")
 
     def make_state(run_id: str, *, arm: str) -> RunState:

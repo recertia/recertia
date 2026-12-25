@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC
 from pathlib import Path
 
 import pytest
@@ -107,7 +108,7 @@ def test_review_service_uses_injected_gate(tmp_path: Path) -> None:
 
 
 def _version() -> object:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from contracts.criteria import SensitivityProof, SkillCertificationCriterion
     from contracts.skill import Hygiene, Provenance, SkillVersion, Step
@@ -116,7 +117,7 @@ def _version() -> object:
         criterion_id="ok",
         negative_fixture="empty",
         rejected=True,
-        checked_at=datetime.now(timezone.utc),
+        checked_at=datetime.now(UTC),
         evidence_hash="abc",
     )
     return SkillVersion(
@@ -144,9 +145,9 @@ def _version() -> object:
         ],
         provenance=Provenance(
             distilled_from_run="review",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="human_authored",
             authoring_prior_version="ap-test",
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )

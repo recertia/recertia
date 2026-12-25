@@ -5,7 +5,7 @@ and every FailureClass MUST have at least one producing source. This is the R3
 "Route completeness" check.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from contracts.branch import BranchState
@@ -21,7 +21,7 @@ from contracts.graph import (
 )
 from contracts.run import RunManifest, RunState, Task
 
-_NOW = datetime(2026, 7, 30, tzinfo=timezone.utc)
+_NOW = datetime(2026, 7, 30, tzinfo=UTC)
 
 
 def _base_state(**overrides) -> RunState:

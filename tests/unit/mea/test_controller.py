@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from contracts.audited_task_state import AuditedTaskState, ProvenanceBundle
@@ -38,7 +38,7 @@ def _state(**kwargs) -> AuditedTaskState:
         "acceptance_criteria": [_crit()],
         "criteria_snapshot_hash": "h",
         "provenance": ProvenanceBundle(source="synthetic"),
-        "updated_at": datetime(2026, 8, 23, tzinfo=timezone.utc),
+        "updated_at": datetime(2026, 8, 23, tzinfo=UTC),
         "max_rounds": 3,
         "rounds_consumed": 0,
         "budget_residual": ResidualBudget(max_attempts=4),

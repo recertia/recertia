@@ -7,7 +7,7 @@ sends the envelope the ``/v1/runs`` routes and the app-level handler send.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -71,7 +71,7 @@ def test_step_bind_while_the_root_lock_is_held_is_root_busy_and_retryable(
         request="x",
         task_class="repo-chore",
         status="solved",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id="t1",
         terminal="solved",
         has_goal=True,

@@ -8,7 +8,7 @@ ever skipped.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import TaskCriterion
@@ -22,7 +22,7 @@ SCRIPT = [
 
 
 def _task() -> Task:
-    return Task(task_id="t1", request="write output.txt", submitted_at=datetime.now(timezone.utc))
+    return Task(task_id="t1", request="write output.txt", submitted_at=datetime.now(UTC))
 
 
 def _baseline_hops(tmp_path: Path, crit: TaskCriterion) -> int:

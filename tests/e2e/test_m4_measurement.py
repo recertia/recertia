@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -127,11 +127,11 @@ def test_intentionally_bad_skill_blocked_by_regression_gate(tmp_path: Path) -> N
         ],
         provenance=Provenance(
             distilled_from_run="synth",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="human_authored",
             authoring_prior_version="ap-test",
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )
     store.write_version(bad)
     store.write_status(
@@ -178,7 +178,7 @@ def test_eval_firewall_skips_episodic_and_draft(tmp_path: Path) -> None:
                 task_id="t",
                 request="Ensure output.txt exists",
                 task_class="repo-chore",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
                 is_eval_fixture=True,
             ),
             [
@@ -192,7 +192,7 @@ def test_eval_firewall_skips_episodic_and_draft(tmp_path: Path) -> None:
                         criterion_id="gate",
                         negative_fixture="empty",
                         rejected=True,
-                        checked_at=datetime.now(timezone.utc),
+                        checked_at=datetime.now(UTC),
                     ),
                 )
             ],

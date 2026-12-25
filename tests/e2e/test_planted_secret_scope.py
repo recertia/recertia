@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.fact import Fact, FactProvenance
@@ -20,7 +20,7 @@ def test_planted_secret_redacted_on_upscope_and_isolated_by_tenant_readable(
         assertion="api_token=planted-secret-value-do-not-leak",
         scope="run",
         provenance=FactProvenance(asserting_run="run-a"),
-        authored_at=datetime.now(timezone.utc),
+        authored_at=datetime.now(UTC),
     )
     store.write(secret_fact)
 

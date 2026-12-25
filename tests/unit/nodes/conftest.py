@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -17,7 +17,7 @@ from recertia.workspace import WorkspaceManager
 def base_state() -> RunState:
     return RunState(
         run_id="unit-run",
-        task=Task(task_id="t", request="do a thing", submitted_at=datetime.now(timezone.utc)),
+        task=Task(task_id="t", request="do a thing", submitted_at=datetime.now(UTC)),
     )
 
 

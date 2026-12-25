@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -28,7 +28,7 @@ from recertia.review.autonomy_config import DEFAULT_AUTONOMY
 from recertia.review.field_failures import recertify_field_failures
 from recertia.review.promotion_audit import OperatorAuditStore
 
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def _proven(cid: str, command: str) -> SkillCertificationCriterion:

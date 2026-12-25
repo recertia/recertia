@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.budget import Budget
@@ -32,7 +32,7 @@ def _proven(cmd: str, criterion_id: str = "gate") -> TaskCriterion:
             criterion_id=criterion_id,
             negative_fixture="empty",
             rejected=True,
-            checked_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            checked_at=datetime(2026, 1, 1, tzinfo=UTC),
             checked_against="test",
         ),
     )
@@ -68,7 +68,7 @@ def test_scratch_review_without_golden_gate_is_rejected(tmp_path: Path) -> None:
                 task_id="t1",
                 request=request,
                 task_class="repo-chore",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
             [_proven("test -f greeting.txt")],
             budget=Budget(max_attempts=2),
@@ -106,7 +106,7 @@ def test_secret_bearing_draft_is_rejected(tmp_path: Path) -> None:
         criterion_id="ok",
         negative_fixture="empty",
         rejected=True,
-        checked_at=datetime.now(timezone.utc),
+        checked_at=datetime.now(UTC),
     )
     dirty = SkillVersion(
         skill_id="leaky-skill",
@@ -133,7 +133,7 @@ def test_secret_bearing_draft_is_rejected(tmp_path: Path) -> None:
         ],
         provenance=Provenance(
             distilled_from_run="r",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="self_distilled",
             authoring_prior_version="ap-test",
         ),
@@ -233,7 +233,7 @@ def test_contradictory_facts_are_retained(tmp_path: Path) -> None:
     from contracts.fact import Fact, FactProvenance
 
     store = FactStore(tmp_path / "facts")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     a = Fact(
         fact_id="python-layout",
         slug="src-layout",
@@ -267,7 +267,7 @@ def test_critic_proposes_criteria_when_caller_supplies_none(tmp_path: Path) -> N
                 task_id="t",
                 request="Ensure output.txt exists",
                 task_class="repo-chore",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
                 is_eval_fixture=True,
             ),
             [],  # critic fills these at intake

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.applicability import EnvironmentModel
@@ -24,7 +24,7 @@ def _cert(run: str = "true") -> SkillCertificationCriterion:
 
 
 def _skill(*, tool: str = "shell", run: str = "true", skill_id: str = "applicable-demo") -> SkillVersion:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return SkillVersion(
         skill_id=skill_id,
         version=1,

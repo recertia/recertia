@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.policy import IsolationSettings, Policy, StateManagement
@@ -188,7 +188,7 @@ def test_offload_round_trip_hash_stable(tmp_path: Path) -> None:
 
 
 def test_prefix_tree_retries_are_siblings_and_reconstructable() -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     def ev(seq: int, node: str, kind: str, attempt: int) -> TrajectoryEvent:
         return TrajectoryEvent(
@@ -244,7 +244,7 @@ def test_engine_emits_component_class(tmp_path: Path) -> None:
     try:
         orch.start(
             "run-sys",
-            Task(task_id="t1", request="write output.txt", submitted_at=datetime.now(timezone.utc)),
+            Task(task_id="t1", request="write output.txt", submitted_at=datetime.now(UTC)),
             [
                 TaskCriterion(
                     id="output-exists",
@@ -283,7 +283,7 @@ def test_operator_brief_lists_stuck_from_checkpoints(tmp_path: Path) -> None:
     try:
         orch.start(
             "stuck-run",
-            Task(task_id="t", request="pause me", submitted_at=datetime.now(timezone.utc)),
+            Task(task_id="t", request="pause me", submitted_at=datetime.now(UTC)),
             [
                 TaskCriterion(
                     id="x",

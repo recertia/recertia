@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import SkillCertificationCriterion, TaskCriterion, mint_rejecting_proof
@@ -17,7 +17,7 @@ from contracts.skill import FailureMode, Hygiene, Provenance, SkillVersion, Step
 
 SKILL = "leak-probe"
 FIXTURE = "HELDOUT-x"
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 ABS_PATH = re.compile(r"(?:^|[\s'\"=(:\[,])/[^\s'\"/]+/")
 
 

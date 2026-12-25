@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -19,7 +19,7 @@ from contracts.skill import (
     step_dependencies,
 )
 
-_NOW = datetime(2026, 7, 30, tzinfo=timezone.utc)
+_NOW = datetime(2026, 7, 30, tzinfo=UTC)
 
 
 def _version(*steps: Step) -> SkillVersion:

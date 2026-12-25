@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -64,7 +64,7 @@ def test_scope_promotion_requires_reviewer_and_redacts(tmp_path: Path) -> None:
         slug="api-token-note",
         assertion="The service password is hunter2 for staging.",
         provenance=FactProvenance(asserting_human="bob"),
-        authored_at=datetime.now(timezone.utc),
+        authored_at=datetime.now(UTC),
     )
     store.write(fact)
     with pytest.raises(ScopeError, match="reviewer"):

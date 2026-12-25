@@ -1,6 +1,6 @@
 """B2 / ADR-0003 amendment: TaskCriterion and SkillCertificationCriterion never merge."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from contracts.criteria import SkillCertificationCriterion, TaskCriterion
 from contracts.run import RunManifest, RunState, Task
 
-_NOW = datetime(2026, 7, 30, tzinfo=timezone.utc)
+_NOW = datetime(2026, 7, 30, tzinfo=UTC)
 
 
 def test_run_state_criteria_field_only_accepts_task_criterion():

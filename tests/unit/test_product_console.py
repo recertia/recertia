@@ -9,6 +9,8 @@ from typing import Any
 import pytest
 
 pytest.importorskip("fastapi")
+from datetime import UTC
+
 from fastapi.testclient import TestClient
 
 from recertia.api import create_app
@@ -73,7 +75,7 @@ def test_pc1_list_runs_tenant_isolation(tmp_path: Path) -> None:
     hb = _issue(app, tenant_id="tenant-b")
 
     # Seed in-memory run records directly (avoid full graph for isolation check).
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from recertia.api import RunRecord
 
@@ -82,7 +84,7 @@ def test_pc1_list_runs_tenant_isolation(tmp_path: Path) -> None:
         request="a",
         task_class="repo-chore",
         status="solved",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id="tenant-a",
         terminal="solved",
     )
@@ -91,7 +93,7 @@ def test_pc1_list_runs_tenant_isolation(tmp_path: Path) -> None:
         request="b",
         task_class="repo-chore",
         status="solved",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id="tenant-b",
         terminal="solved",
     )
@@ -116,7 +118,7 @@ def test_pc1_list_runs_tenant_isolation(tmp_path: Path) -> None:
 def test_pc2_promote_does_not_skip_golden_gate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from contracts.criteria import SensitivityProof, SkillCertificationCriterion
     from contracts.skill import Hygiene, Provenance, SkillVersion, Step
@@ -127,7 +129,7 @@ def test_pc2_promote_does_not_skip_golden_gate(
     client, app = _client(tmp_path, skills_root=skills)
     headers = _issue(app)
 
-    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
     # Skill with no golden fixtures — gate must refuse approval.
     ver = SkillVersion(
         skill_id="no-golden-skill",
@@ -245,7 +247,7 @@ def test_pc4_sse_after_cursor_skips_seen_events(tmp_path: Path) -> None:
     e2 = events.append("t1", "run-sse", "run.started", {"n": 2})
     e3 = events.append("t1", "run-sse", "run.finished", {"n": 3, "terminal": "solved"})
 
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from recertia.api import RunRecord
 
@@ -254,7 +256,7 @@ def test_pc4_sse_after_cursor_skips_seen_events(tmp_path: Path) -> None:
         request="x",
         task_class="repo-chore",
         status="solved",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id="t1",
         terminal="solved",
     )

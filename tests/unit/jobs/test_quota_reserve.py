@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -100,7 +100,7 @@ def test_exception_releases_the_reservation(tmp_path) -> None:
 def test_expired_reservation_is_released(tmp_path) -> None:
     with closing(JobQuotaRepository(tmp_path / "job_quota.sqlite")) as repo:
         quota = JobQuota(weekly_token_cap=100)
-        stale = datetime.now(timezone.utc) - timedelta(days=2)
+        stale = datetime.now(UTC) - timedelta(days=2)
         repo.reserve(
             quota,
             job="recertify",

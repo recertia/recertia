@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -49,9 +49,9 @@ def test_ledger_rekey_dry_run_counts_signatures(
 
     path = tmp_path / "ledger.jsonl"
     ledger = HashChainLedger(path)
-    ledger.append(actor="a", action="write", target="legacy", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="legacy", at=datetime.now(UTC))
     monkeypatch.setenv("RECERTIA_LEDGER_HMAC_KEY", "test-ledger-key")
-    ledger.append(actor="a", action="write", target="cutover", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="cutover", at=datetime.now(UTC))
     before = path.read_bytes()
     runner = CliRunner()
 
@@ -78,7 +78,7 @@ def test_ledger_actor_is_the_principal_subject() -> None:
 
 def test_unsigned_legacy_verifies_without_a_key(tmp_path: Path) -> None:
     ledger = HashChainLedger(tmp_path / "ledger.jsonl")
-    ledger.append(actor="a", action="write", target="skill", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="skill", at=datetime.now(UTC))
     ledger.verify(check_sig=True)
 
 
@@ -88,9 +88,9 @@ def test_signed_append_and_tampered_evidence_fails_check_sig(
     monkeypatch.setenv("RECERTIA_LEDGER_HMAC_KEY", "test-ledger-key")
     path = tmp_path / "ledger.jsonl"
     ledger = HashChainLedger(path)
-    entry = ledger.append(actor="a", action="write", target="skill", at=datetime.now(timezone.utc))
+    entry = ledger.append(actor="a", action="write", target="skill", at=datetime.now(UTC))
     assert isinstance(entry.evidence[SIG_FIELD], dict)
-    ledger.append(actor="a", action="write", target="skill-2", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="skill-2", at=datetime.now(UTC))
     ledger.verify(check_sig=True)
 
     lines = path.read_text(encoding="utf-8").splitlines()
@@ -111,13 +111,13 @@ def test_unsigned_entries_allowed_until_cutover(
 ) -> None:
     path = tmp_path / "ledger.jsonl"
     ledger = HashChainLedger(path)
-    ledger.append(actor="a", action="write", target="legacy", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="legacy", at=datetime.now(UTC))
     monkeypatch.setenv("RECERTIA_LEDGER_HMAC_KEY", "test-ledger-key")
-    ledger.append(actor="a", action="write", target="cutover", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="cutover", at=datetime.now(UTC))
     ledger.verify(check_sig=True)
 
     monkeypatch.delenv("RECERTIA_LEDGER_HMAC_KEY")
-    ledger.append(actor="a", action="write", target="after", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="after", at=datetime.now(UTC))
     monkeypatch.setenv("RECERTIA_LEDGER_HMAC_KEY", "test-ledger-key")
     with pytest.raises(LedgerVerificationError, match="signature"):
         ledger.verify(check_sig=True)
@@ -128,7 +128,7 @@ def test_signed_chain_without_the_key_fails_check_sig(
 ) -> None:
     monkeypatch.setenv("RECERTIA_LEDGER_HMAC_KEY", "test-ledger-key")
     path = tmp_path / "ledger.jsonl"
-    HashChainLedger(path).append(actor="a", action="write", target="skill", at=datetime.now(timezone.utc))
+    HashChainLedger(path).append(actor="a", action="write", target="skill", at=datetime.now(UTC))
     monkeypatch.delenv("RECERTIA_LEDGER_HMAC_KEY")
     with pytest.raises(LedgerVerificationError, match="not configured"):
         HashChainLedger(path).verify(check_sig=True)

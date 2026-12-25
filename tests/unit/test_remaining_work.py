@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -25,7 +25,7 @@ from recertia.jobs.workers import propose_hex_search
 from recertia.memory.procedural.store import SkillStore
 
 REPO = Path(__file__).resolve().parents[2]
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def test_rw1_metric_report_schema_includes_yield_precision_decay() -> None:

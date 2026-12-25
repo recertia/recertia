@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from contracts.audited_task_state import (
@@ -41,7 +41,7 @@ def _state(**kwargs) -> AuditedTaskState:
         "acceptance_criteria": [_crit("c1"), _crit("c2")],
         "criteria_snapshot_hash": "hash",
         "provenance": ProvenanceBundle(source="synthetic"),
-        "updated_at": datetime(2026, 8, 23, tzinfo=timezone.utc),
+        "updated_at": datetime(2026, 8, 23, tzinfo=UTC),
         "max_rounds": 12,
         "rounds_consumed": 1,
     }
@@ -58,7 +58,7 @@ class TestEvidenceCoverage:
             decision_id="d1",
             statement="ok",
             evidence_refs=[ArtifactRef(kind="file", ref="/x")],
-            verified_at=datetime(2026, 8, 23, tzinfo=timezone.utc),
+            verified_at=datetime(2026, 8, 23, tzinfo=UTC),
         )
         st = _state(verified_decisions=[decision])
         assert evidence_coverage(st) == 0.5
@@ -88,7 +88,7 @@ class TestStuckDetection:
             decision_id="d1",
             statement="ok",
             evidence_refs=[ArtifactRef(kind="file", ref="/x")],
-            verified_at=datetime(2026, 8, 23, tzinfo=timezone.utc),
+            verified_at=datetime(2026, 8, 23, tzinfo=UTC),
         )
         prev = _state(version=0, rounds_consumed=10, max_rounds=12)
         curr = _state(

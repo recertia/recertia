@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.criteria import SkillCertificationCriterion, TaskCriterion, mint_rejecting_proof
 from contracts.run import RunState, SkillCandidateRef, Task
@@ -12,7 +12,7 @@ from recertia.memory.procedural.store import SkillStore
 from recertia.nodes.context import NodeContext
 from recertia.nodes.validate import validate
 
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def test_certification_observations_do_not_change_route(

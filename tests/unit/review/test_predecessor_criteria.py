@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +25,7 @@ from recertia.review.promotion import (
 )
 from recertia.review.promotion_audit import OperatorAuditStore
 
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 _WRITE = "python3 -c \"open('MUST_EXIST.txt','w').write('ok')\""
 
 

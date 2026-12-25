@@ -7,7 +7,7 @@ for this slice; these tests lock the origin / argv gate that already ships.
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -169,7 +169,7 @@ def test_solve_script_sets_invoke_origin_script(tmp_path: Path) -> None:
         task=Task(
             task_id="t",
             request="run script",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         strategy="scratch",
     )

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
+from datetime import UTC
 from pathlib import Path
 
 import pytest
@@ -116,7 +117,7 @@ def test_thin_evidence_is_demoted_never_hard_dropped(
 
 
 def test_novel_task_routes_to_scratch(tmp_path: Path) -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from contracts.criteria import SensitivityProof, TaskCriterion
     from contracts.run import Task
@@ -144,7 +145,7 @@ def test_novel_task_routes_to_scratch(tmp_path: Path) -> None:
             Task(
                 task_id="novel-1",
                 request="compose a twelve-tone serialist symphony about garbage collection",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
             [
                 TaskCriterion(
@@ -157,7 +158,7 @@ def test_novel_task_routes_to_scratch(tmp_path: Path) -> None:
                         criterion_id="ok",
                         negative_fixture="false",
                         rejected=True,
-                        checked_at=datetime.now(timezone.utc),
+                        checked_at=datetime.now(UTC),
                     ),
                 )
             ],
@@ -208,7 +209,7 @@ def _resolve_repo_path(ref: str) -> Path:
 
 
 def test_matching_task_routes_to_apply(tmp_path: Path) -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from contracts.criteria import SensitivityProof, TaskCriterion
     from contracts.run import Task
@@ -236,7 +237,7 @@ def test_matching_task_routes_to_apply(tmp_path: Path) -> None:
                 task_id="apply-1",
                 request="Add *.pyc to the repository .gitignore",
                 task_class="repo-chore",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
             [
                 TaskCriterion(
@@ -249,7 +250,7 @@ def test_matching_task_routes_to_apply(tmp_path: Path) -> None:
                         criterion_id="has-entry",
                         negative_fixture="gitignore without *.pyc",
                         rejected=True,
-                        checked_at=datetime.now(timezone.utc),
+                        checked_at=datetime.now(UTC),
                     ),
                 )
             ],

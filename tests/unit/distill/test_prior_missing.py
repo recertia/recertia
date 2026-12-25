@@ -22,7 +22,7 @@ def _fresh_cache() -> Iterator[None]:
 class _MissingTraversable:
     """Minimal Traversable stand-in: joinpath works, is_file is always false."""
 
-    def joinpath(self, *parts: str) -> "_MissingTraversable":
+    def joinpath(self, *parts: str) -> _MissingTraversable:
         return self
 
     def is_file(self) -> bool:

@@ -7,7 +7,7 @@ guard and the controller properties that report still relies on.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from contracts.criteria import (
@@ -27,7 +27,7 @@ from recertia.memory.procedural.seeds import seed_approved_for_tests
 from recertia.memory.procedural.store import SkillStore
 from recertia.review.autonomy_config import AutonomyConfig
 
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 _MEASUREMENT_REPORT = (
     Path(__file__).resolve().parents[3] / "docs" / "architecture" / "portfolio-measurement.md"
 )

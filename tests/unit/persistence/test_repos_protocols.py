@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from recertia.persistence.sqlite.session import SqliteSessionRepo, SqliteTenantRepo
@@ -22,7 +22,7 @@ def test_sqlite_session_and_tenant_repos_roundtrip(tmp_path: Path) -> None:
         assert tenants.role_for(tenant, "missing") is None
 
     with closing(SqliteSessionRepo(tmp_path / "control.db")) as sessions:
-        expires = datetime.now(timezone.utc) + timedelta(hours=1)
+        expires = datetime.now(UTC) + timedelta(hours=1)
         sessions.put("sid", {"user": "ada"}, tenant=tenant, expires_at=expires)
         assert sessions.get("sid") == {"user": "ada"}
         sessions.delete("sid")

@@ -12,7 +12,7 @@ import multiprocessing
 import queue
 import sqlite3
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -69,7 +69,7 @@ def solved_run(run_id: str, criteria_hash: str, *, tenant_id: str = TENANT, stat
         request="x",
         task_class="repo-chore",
         status=status,
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         tenant_id=tenant_id,
         terminal=status,
         has_goal=True,

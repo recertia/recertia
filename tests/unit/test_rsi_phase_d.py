@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -30,7 +30,7 @@ from recertia.rsi.world import Flags
 _ROOT = Path(__file__).resolve().parents[2]
 _PHASE = _ROOT / "src" / "recertia" / "ops" / "rsi_phase_d.py"
 _SOAK_FILE = _ROOT / "docs" / "ops" / "rsi-soak.json"
-_START = datetime(2026, 11, 1, tzinfo=timezone.utc)
+_START = datetime(2026, 11, 1, tzinfo=UTC)
 _SOAK_ID = "base:2026-11-01T00:00:00Z"
 
 
@@ -431,7 +431,7 @@ def test_missing_baseline_still_forces_flags_off(tmp_path: Path) -> None:
 
 
 def test_checkout_record_is_not_a_pass() -> None:
-    record = checkout_record(datetime(2026, 11, 9, tzinfo=timezone.utc))
+    record = checkout_record(datetime(2026, 11, 9, tzinfo=UTC))
     assert record["passed"] is False
     assert record["aborted"] is False
     assert record["default_on"] is False

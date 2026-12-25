@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -67,11 +67,11 @@ def _skill(
         ],
         provenance=Provenance(
             distilled_from_run="m5",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="human_authored",
             authoring_prior_version="ap-test",
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )
 
 
@@ -104,12 +104,12 @@ def _record_evidence(
                     task_id=run_id,
                     request="evidence fixture",
                     task_class="repo-chore",
-                    submitted_at=datetime.now(timezone.utc),
+                    submitted_at=datetime.now(UTC),
                 ),
                 manifest=RunManifest(index_snapshot_id="evidence-snapshot", criteria_hash="locked"),
                 arm=arm,  # type: ignore[arg-type]
                 criteria=[criterion],
-                criteria_locked_at=datetime.now(timezone.utc),
+                criteria_locked_at=datetime.now(UTC),
                 chosen=(
                     SkillCandidateRef(skill_id=skill_id, version=1, score=1.0)
                     if chosen

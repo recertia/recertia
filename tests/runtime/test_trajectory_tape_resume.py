@@ -5,7 +5,7 @@ seq must be contiguous from 0, and a resumed run must not re-emit already-taped 
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -20,7 +20,7 @@ SCRIPT = ["python3 -c \"open('output.txt','w').write('done')\""]
 
 
 def _task() -> Task:
-    return Task(task_id="t1", request="w", submitted_at=datetime.now(timezone.utc))
+    return Task(task_id="t1", request="w", submitted_at=datetime.now(UTC))
 
 
 def _tape(runs: Path, run_id: str) -> list[TrajectoryEvent]:

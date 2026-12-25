@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from contracts.criteria import SkillCertificationCriterion
@@ -11,7 +11,7 @@ from recertia.validation.sensitivity import author_sensitivity_proof
 
 
 def _minimal(**overrides) -> SkillVersion:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cert = SkillCertificationCriterion(
         id="ok",
         kind="command",

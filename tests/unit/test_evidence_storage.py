@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import multiprocessing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -30,12 +30,12 @@ def _state(
             task_id=run_id,
             request="create output.txt",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(index_snapshot_id="snapshot-1", criteria_hash="locked"),
         arm=arm,  # type: ignore[arg-type]
         criteria=[criterion],
-        criteria_locked_at=datetime.now(timezone.utc),
+        criteria_locked_at=datetime.now(UTC),
         chosen=(
             SkillCandidateRef(skill_id="evidence-skill", version=1, score=1.0) if chosen else None
         ),
@@ -51,7 +51,7 @@ def _state(
 
 
 def _version() -> SkillVersion:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return SkillVersion(
         skill_id="process-safe",
         version=1,

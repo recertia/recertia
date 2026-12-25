@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -21,7 +21,7 @@ def _valid_payload(**overrides: object) -> dict:
         "import_id": "imp-001",
         "source": "synthetic",
         "source_ref": "fixture://repro",
-        "captured_at": datetime(2026, 8, 23, tzinfo=timezone.utc).isoformat(),
+        "captured_at": datetime(2026, 8, 23, tzinfo=UTC).isoformat(),
         "environment": {"os": "linux", "tools": ["browser"], "network_policy": "none"},
         "steps": [{"seq": 0, "action": "open", "target": "/login", "observed": "form"}],
         "outcome": "solved",

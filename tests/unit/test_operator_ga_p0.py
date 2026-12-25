@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -26,7 +26,7 @@ from recertia.solver.providers import AnthropicModelClient, OpenAIModelClient
 from recertia.solver.runtime import StepInvokeContext
 from recertia.solver.tools import ToolRuntime, default_registry
 
-_NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 8, 1, tzinfo=UTC)
 
 
 def test_estimate_cost_usd_nonzero_for_known_models() -> None:

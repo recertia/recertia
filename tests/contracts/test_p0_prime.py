@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -37,7 +37,7 @@ def test_skill_stats_canonical_example_carries_apply_diversity() -> None:
 
 
 def test_cluster_row_becomes_eligible_at_thresholds() -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     row = FailureClusterRow(task_class="repo-chore", signature="execution::boom")
     assert row.eligible is False
     row = row.note(run_id="r1", session_id="a", case_hash="h1", at=now)
@@ -75,7 +75,7 @@ def test_lint_content_hash_stable_and_ignores_hygiene() -> None:
 def test_execution_guide_is_frozen() -> None:
     guide = ExecutionGuide(
         primary=["a@v1"],
-        adapted_at=datetime(2026, 8, 12, tzinfo=timezone.utc),
+        adapted_at=datetime(2026, 8, 12, tzinfo=UTC),
     )
     with pytest.raises(Exception):
         guide.primary = ["nope"]  # type: ignore[misc]

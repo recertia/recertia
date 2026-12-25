@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.criteria import SensitivityProof, SkillCertificationCriterion
 from contracts.skill import Hygiene, InputBinding, Provenance, SkillVersion, Step, StepOutput
@@ -16,7 +16,7 @@ from recertia.evals.fake_edges import (
 from recertia.evals.metrics import build_metric_report
 from recertia.jobs.workers import propose_parallelise
 
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def _skill_with_edge(*, bind: bool = True) -> SkillVersion:

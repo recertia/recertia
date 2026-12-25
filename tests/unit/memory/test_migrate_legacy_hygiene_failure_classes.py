@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -92,7 +92,7 @@ def _snapshot_tree(root: Path) -> dict[str, tuple[bytes, int]]:
 def _build_legacy_fixture(root: Path) -> dict[str, list[str]]:
     """Create a temp fixture with every raw hygiene reason plus eligible legacy clusters."""
 
-    base_time = datetime(2026, 12, 1, 12, 0, 0, tzinfo=timezone.utc)
+    base_time = datetime(2026, 12, 1, 12, 0, 0, tzinfo=UTC)
     clusters: dict[str, FailureClusterRow] = {}
     hashes_by_reason: dict[str, list[str]] = {r: [] for r in HYGIENE_REASONS}
     step = 0

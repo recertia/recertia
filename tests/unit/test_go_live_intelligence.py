@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,7 +22,7 @@ from recertia.solver.model import StubModelClient
 from recertia.solver.providers import AnthropicModelClient, OpenAIModelClient
 from recertia.solver.tools import ToolRuntime, default_registry
 
-_NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 8, 1, tzinfo=UTC)
 
 
 def _criterion(cid: str = "ok") -> TaskCriterion:

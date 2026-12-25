@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -48,7 +48,7 @@ def _proven(cmd: str = "true") -> TaskCriterion:
             criterion_id="gate",
             negative_fixture="empty",
             rejected=True,
-            checked_at=datetime.now(timezone.utc),
+            checked_at=datetime.now(UTC),
         ),
     )
 
@@ -63,7 +63,7 @@ def _skill(
         criterion_id="ok",
         negative_fixture="empty",
         rejected=True,
-        checked_at=datetime.now(timezone.utc),
+        checked_at=datetime.now(UTC),
     )
     return SkillVersion(
         skill_id=skill_id,
@@ -87,11 +87,11 @@ def _skill(
         ],
         provenance=Provenance(
             distilled_from_run="t",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="human_authored",
             authoring_prior_version="ap",
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )
 
 
@@ -109,7 +109,7 @@ def test_portfolio_fan_out_respects_budget_and_selects(tmp_path: Path) -> None:
                 task_id="t",
                 request="PORTFOLIO: do the chore",
                 task_class="repo-chore",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
             [_proven("true"), _proven("true").model_copy(update={"id": "gate2"})],
             budget=Budget(max_attempts=2, max_cost_usd=1.0),
@@ -151,7 +151,7 @@ def test_decomposition_refused_when_criteria_not_partitionable(tmp_path: Path) -
             task=Task(
                 task_id="t",
                 request="DECOMPOSE: only one criterion",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
             criteria=[_proven()],
         )
@@ -181,7 +181,7 @@ def test_merge_gap_is_visible(tmp_path: Path) -> None:
         )
         state = RunState(
             run_id="r",
-            task=Task(task_id="t", request="x", submitted_at=datetime.now(timezone.utc)),
+            task=Task(task_id="t", request="x", submitted_at=datetime.now(UTC)),
             strategy="portfolio",
             branches=[
                 BranchState(

@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -15,7 +15,7 @@ assert _SPEC is not None and _SPEC.loader is not None
 _CAPACITY = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_CAPACITY)
 
-NOW = datetime(2026, 11, 8, 12, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 8, 12, 0, tzinfo=UTC)
 
 
 def _row(i: int, *, at: datetime | None = None, elapsed: float | None = 10.0) -> dict:

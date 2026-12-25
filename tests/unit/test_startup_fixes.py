@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -154,7 +154,7 @@ def test_retrieve_goal_only_without_request_does_not_pass_none(tmp_path: Path) -
             return MemoryBundle(), type("E", (), {"snapshot_id": "snap", "dropped": []})()
 
     goal = Goal(desired=[DesiredState(id="out", kind="file_exists", path="output.txt")])
-    task = Task(task_id="t", goal=goal, submitted_at=datetime.now(timezone.utc))
+    task = Task(task_id="t", goal=goal, submitted_at=datetime.now(UTC))
     state = RunState(run_id="r", task=task, criteria=[])
     with closing(OperationLedger(tmp_path / "ops.db")) as ops:
         ctx = NodeContext(

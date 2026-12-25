@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -19,7 +19,7 @@ from recertia.nodes.evolve import evolve
 from recertia.nodes.record_dead_end import record_dead_end
 from recertia.workspace import WorkspaceManager
 
-_NOW = datetime(2026, 12, 14, tzinfo=timezone.utc)
+_NOW = datetime(2026, 12, 14, tzinfo=UTC)
 _WHY = "step exited 1"
 
 

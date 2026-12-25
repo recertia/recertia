@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import CriterionResult, TaskCriterion
@@ -70,7 +70,7 @@ def _state(
             task_id="t-mea",
             goal=_goal(opt_in=opt_in),
             execution_strategy=strategy,  # type: ignore[arg-type]
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
             is_eval_fixture=True,
         ),
         criteria=criteria,

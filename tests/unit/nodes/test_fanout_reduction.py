@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.branch import BranchState
 from contracts.budget import Budget
@@ -11,7 +11,7 @@ from recertia.nodes.join import join
 
 
 def _task() -> Task:
-    return Task(task_id="t", request="DECOMPOSE: assemble output", submitted_at=datetime.now(timezone.utc))
+    return Task(task_id="t", request="DECOMPOSE: assemble output", submitted_at=datetime.now(UTC))
 
 
 def test_fan_out_refuses_unreservable_branch_attempts(ctx) -> None:

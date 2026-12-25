@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -66,7 +66,7 @@ def test_success_distill_does_not_open_cluster_index(tmp_path: Path) -> None:
             task_id="t",
             request="do a repo chore please",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(),
         budget=Budget(),
@@ -86,7 +86,7 @@ def test_record_dead_end_is_o1_upsert(tmp_path: Path) -> None:
             task_id="t",
             request="do a repo chore please",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
             submitted_by="alice",
         ),
         manifest=RunManifest(),

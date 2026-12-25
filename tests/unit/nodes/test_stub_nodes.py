@@ -6,6 +6,8 @@ test strategy of nodes as pure ``(state) -> (delta, route)`` functions with fake
 
 from __future__ import annotations
 
+from datetime import UTC
+
 from contracts.branch import BranchState
 from contracts.budget import Budget
 from contracts.failure import FailureVerdict
@@ -68,7 +70,7 @@ def test_review_rejects_missing_draft(base_state: RunState, ctx: NodeContext) ->
 
 
 def test_store_writes_skill_and_ledger(base_state: RunState, ctx: NodeContext, tmp_path) -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from contracts.criteria import SensitivityProof, SkillCertificationCriterion
     from contracts.skill import Hygiene, Provenance, SkillVersion, Step
@@ -78,7 +80,7 @@ def test_store_writes_skill_and_ledger(base_state: RunState, ctx: NodeContext, t
         criterion_id="ok",
         negative_fixture="empty",
         rejected=True,
-        checked_at=datetime.now(timezone.utc),
+        checked_at=datetime.now(UTC),
     )
     version = SkillVersion(
         skill_id="unit-demo-skill",
@@ -105,7 +107,7 @@ def test_store_writes_skill_and_ledger(base_state: RunState, ctx: NodeContext, t
         ],
         provenance=Provenance(
             distilled_from_run="unit-run",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="self_distilled",
             authoring_prior_version="ap-test",
         ),
@@ -144,7 +146,7 @@ def test_reject_draft_records_ledger(base_state: RunState, ctx: NodeContext) -> 
 
 
 def test_finalize_maps_predecessor_to_terminal(base_state: RunState, ctx: NodeContext) -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from contracts.run import RouteEntry
 
@@ -160,7 +162,7 @@ def test_finalize_maps_predecessor_to_terminal(base_state: RunState, ctx: NodeCo
             update={
                 "route_log": [
                     RouteEntry(
-                        node=predecessor, route="always", reason="x", at=datetime.now(timezone.utc)
+                        node=predecessor, route="always", reason="x", at=datetime.now(UTC)
                     )
                 ]
             }

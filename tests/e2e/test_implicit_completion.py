@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
@@ -81,7 +81,7 @@ def _skill(skill_id: str, *, scope: str = "project") -> SkillVersion:
         criterion_id="ok",
         negative_fixture="empty",
         rejected=True,
-        checked_at=datetime.now(timezone.utc),
+        checked_at=datetime.now(UTC),
     )
     return SkillVersion(
         skill_id=skill_id,
@@ -115,11 +115,11 @@ def _skill(skill_id: str, *, scope: str = "project") -> SkillVersion:
         ],
         provenance=Provenance(
             distilled_from_run="t",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation="human_authored",
             authoring_prior_version="ap",
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )
 
 
@@ -194,7 +194,7 @@ def test_skill_scope_promotion_and_tenant_isolation(tmp_path: Path) -> None:
         slug="tenant-a-note",
         assertion="Project A only note without secrets.",
         provenance=FactProvenance(asserting_human="a"),
-        authored_at=datetime.now(timezone.utc),
+        authored_at=datetime.now(UTC),
     )
     facts.write(fact)
     promote_fact_scope(facts, fact, to_scope="org", reviewer="alice")
@@ -256,7 +256,7 @@ def test_layered_fan_in_when_branch_count_high(tmp_path: Path) -> None:
     ]
     state = RunState(
         run_id="r",
-        task=Task(task_id="t", request="x", submitted_at=datetime.now(timezone.utc)),
+        task=Task(task_id="t", request="x", submitted_at=datetime.now(UTC)),
         strategy="portfolio",
         branches=branches,
     )

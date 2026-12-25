@@ -13,7 +13,7 @@ import random
 import threading
 import time
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -48,7 +48,7 @@ def _fact(fact_id: str, slug: str, assertion: str, confidence: float) -> Fact:
         assertion=assertion,
         confidence=confidence,
         provenance=FactProvenance(asserting_run="test"),
-        authored_at=datetime.now(timezone.utc),
+        authored_at=datetime.now(UTC),
     )
 
 
@@ -292,12 +292,12 @@ def _observed_state(run_id: str, *, arm: str, chosen=False, suppressed=False) ->
             task_id=run_id,
             request="do the chore",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(index_snapshot_id="snap", criteria_hash="locked"),
         arm=arm,  # type: ignore[arg-type]
         criteria=[criterion],
-        criteria_locked_at=datetime.now(timezone.utc),
+        criteria_locked_at=datetime.now(UTC),
         chosen=SkillCandidateRef(skill_id="sk", version=1, score=1.0) if chosen else None,
         suppressed_skill=(
             SkillCandidateRef(skill_id="sk", version=1, score=1.0) if suppressed else None
@@ -435,7 +435,7 @@ def test_fact_retrieve_ranking_matches_the_scan_it_replaced(tmp_path: Path) -> N
             status=rng.choice(["asserted", "verified", "contradicted", "demoted"]),
             confidence=round(rng.random(), 3),
             provenance=FactProvenance(asserting_run="test"),
-            authored_at=datetime.now(timezone.utc),
+            authored_at=datetime.now(UTC),
         )
         store.write(fact)
 
@@ -713,7 +713,7 @@ def test_retrieve_does_not_read_the_whole_episodic_index(tmp_path: Path) -> None
                 task_id="t1",
                 request="add an editorconfig file",
                 task_class="repo-chore",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
         )
         outcome = retrieve(state, ctx)

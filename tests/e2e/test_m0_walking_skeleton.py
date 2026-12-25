@@ -5,7 +5,7 @@ Each test below maps directly to one clause of M0's "Done when" list.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.budget import Budget
@@ -15,7 +15,7 @@ from recertia.graph.engine import GraphOrchestrator
 
 
 def _task(workdir: Path) -> Task:
-    return Task(task_id="t1", request="write output.txt", submitted_at=datetime.now(timezone.utc))
+    return Task(task_id="t1", request="write output.txt", submitted_at=datetime.now(UTC))
 
 
 def test_a_run_reaches_finalize_solved(tmp_path: Path, proven_criterion: TaskCriterion) -> None:

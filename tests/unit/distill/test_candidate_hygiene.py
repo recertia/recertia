@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -16,7 +16,7 @@ from recertia.jobs.arxiv import ArxivPaper
 
 
 def _skill(*, command: str = "true", run: str = "true") -> SkillVersion:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return SkillVersion(
         skill_id="hygiene-probe",
         version=1,
@@ -71,7 +71,7 @@ def test_success_distill_refuses_true_placeholder(tmp_path: Path) -> None:
             task_id="t",
             request="do nothing",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
     )
     draft, _facts, verdict = distill_success(

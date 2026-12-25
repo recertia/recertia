@@ -6,7 +6,7 @@ Goal matches tests/fixtures/mea/synthetic_multiphase_state_v0.json.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.goal import DesiredState, Goal
@@ -46,7 +46,7 @@ def test_default_path_writes_neither_sidecar_nor_fallback(tmp_path: Path) -> Non
             Task(
                 task_id="t-default",
                 goal=_multiphase_goal(opt_in=False),
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
             [],
             workdir=workdir,
@@ -82,7 +82,7 @@ def test_mea_multiphase_golden_writes_sidecar_and_delta(tmp_path: Path) -> None:
                 task_id="t-mea",
                 goal=_multiphase_goal(opt_in=True),
                 execution_strategy="mea",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
                 is_eval_fixture=True,
             ),
             [],
@@ -124,7 +124,7 @@ def test_incomplete_activation_notes_ledger_not_sidecar(tmp_path: Path) -> None:
                 task_id="t-fallback",
                 goal=_multiphase_goal(opt_in=True),
                 execution_strategy="mea",
-                submitted_at=datetime.now(timezone.utc),
+                submitted_at=datetime.now(UTC),
             ),
             [],
             workdir=workdir,

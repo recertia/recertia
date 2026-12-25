@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -40,7 +40,7 @@ def _imp(**kwargs) -> TrajectoryImport:
         "import_id": "imp_1",
         "source": "synthetic",
         "source_ref": "fixture/1",
-        "captured_at": datetime(2026, 8, 23, tzinfo=timezone.utc),
+        "captured_at": datetime(2026, 8, 23, tzinfo=UTC),
         "environment": EnvironmentDescriptor(os="linux", tools=["browser"]),
         "steps": [_step()],
         "outcome": "solved",

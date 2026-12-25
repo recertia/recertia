@@ -10,7 +10,7 @@ from __future__ import annotations
 import dataclasses
 import inspect
 import itertools
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -28,7 +28,7 @@ from recertia.memory.procedural.portfolio import (
 )
 from recertia.review.autonomy_config import DEFAULT_AUTONOMY, HARSH_AUTONOMY, AutonomyConfig
 
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def _version(skill_id: str, *, version: int = 1, task_class: str = "repo-chore") -> SkillVersion:
@@ -214,7 +214,7 @@ def test_never_used_sorts_after_used_without_comparing_none_to_datetime() -> Non
 def test_naive_last_used_at_is_read_as_utc_and_does_not_raise() -> None:
     naive = _candidate("naive-recent", estimate=0.2, last_used_at=datetime(2026, 6, 1))
     aware = _candidate(
-        "aware-older", estimate=0.2, last_used_at=datetime(2026, 1, 1, tzinfo=timezone.utc)
+        "aware-older", estimate=0.2, last_used_at=datetime(2026, 1, 1, tzinfo=UTC)
     )
     assert _ids(rank_skills([aware, naive], DEFAULT_AUTONOMY)) == [
         ("naive-recent", 1),

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -16,12 +16,12 @@ def test_append_and_verify_empty_ledger(tmp_path: Path) -> None:
 
 def test_append_chains_hashes(tmp_path: Path) -> None:
     ledger = HashChainLedger(tmp_path / "ledger.jsonl")
-    e1 = ledger.append(actor="a", action="write", target="skill-1", at=datetime.now(timezone.utc))
+    e1 = ledger.append(actor="a", action="write", target="skill-1", at=datetime.now(UTC))
     e2 = ledger.append(
         actor="a",
         action="advance_to_candidate",
         target="skill-1",
-        at=datetime.now(timezone.utc),
+        at=datetime.now(UTC),
     )
 
     assert e1.seq == 0
@@ -33,12 +33,12 @@ def test_append_chains_hashes(tmp_path: Path) -> None:
 def test_tampering_an_entry_is_detected(tmp_path: Path) -> None:
     path = tmp_path / "ledger.jsonl"
     ledger = HashChainLedger(path)
-    ledger.append(actor="a", action="write", target="skill-1", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="skill-1", at=datetime.now(UTC))
     ledger.append(
         actor="a",
         action="advance_to_candidate",
         target="skill-1",
-        at=datetime.now(timezone.utc),
+        at=datetime.now(UTC),
     )
 
     lines = path.read_text().splitlines()
@@ -55,8 +55,8 @@ def test_tampering_an_entry_is_detected(tmp_path: Path) -> None:
 def test_broken_chain_link_is_detected(tmp_path: Path) -> None:
     path = tmp_path / "ledger.jsonl"
     ledger = HashChainLedger(path)
-    ledger.append(actor="a", action="write", target="skill-1", at=datetime.now(timezone.utc))
-    ledger.append(actor="a", action="write", target="skill-2", at=datetime.now(timezone.utc))
+    ledger.append(actor="a", action="write", target="skill-1", at=datetime.now(UTC))
+    ledger.append(actor="a", action="write", target="skill-2", at=datetime.now(UTC))
 
     lines = path.read_text().splitlines()
     e0 = json.loads(lines[0])
@@ -71,5 +71,5 @@ def test_broken_chain_link_is_detected(tmp_path: Path) -> None:
 def test_tip_hash_tracks_the_last_entry(tmp_path: Path) -> None:
     ledger = HashChainLedger(tmp_path / "ledger.jsonl")
     assert ledger.tip_hash() == "0" * 64
-    e1 = ledger.append(actor="a", action="write", target="x", at=datetime.now(timezone.utc))
+    e1 = ledger.append(actor="a", action="write", target="x", at=datetime.now(UTC))
     assert ledger.tip_hash() == e1.entry_hash

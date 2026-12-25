@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -87,7 +87,7 @@ def _state() -> RunState:
             task_id="t",
             request="do a repo chore please",
             task_class=TASK,
-            submitted_at=datetime(2026, 11, 8, tzinfo=timezone.utc),
+            submitted_at=datetime(2026, 11, 8, tzinfo=UTC),
         ),
         manifest=RunManifest(),
         criteria=[TaskCriterion(id="c1", kind="command", run="test -f x", source="caller", timeout_s=30)],
@@ -114,7 +114,7 @@ def _distillable() -> dict:
         "import_id": "imp-d",
         "source": "synthetic",
         "source_ref": "fixture://repro",
-        "captured_at": datetime(2026, 8, 23, tzinfo=timezone.utc).isoformat(),
+        "captured_at": datetime(2026, 8, 23, tzinfo=UTC).isoformat(),
         "environment": {"os": "linux", "tools": ["shell"], "network_policy": "none"},
         "steps": [
             {

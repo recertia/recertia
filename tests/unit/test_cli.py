@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import UTC
 from pathlib import Path
 
 import pytest
@@ -345,7 +346,7 @@ def test_review_approve_on_a_proposal_that_vanishes_says_review_not_found_and_wr
 
 
 def test_facts_list_cases_show_proposals_queue(tmp_path: Path) -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from contracts.fact import Fact, FactProvenance
     from recertia.memory.episodic import CaseRecord, EpisodicStore
@@ -362,7 +363,7 @@ def test_facts_list_cases_show_proposals_queue(tmp_path: Path) -> None:
             slug="uses-python",
             assertion="This repository uses Python 3.12",
             provenance=FactProvenance(asserting_human="test"),
-            authored_at=datetime.now(timezone.utc),
+            authored_at=datetime.now(UTC),
         )
     )
     listed = runner.invoke(

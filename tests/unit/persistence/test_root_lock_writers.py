@@ -12,7 +12,7 @@ import os
 import tarfile
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -34,11 +34,11 @@ def _state(run_id: str) -> RunState:
             task_id=run_id,
             request="x",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(index_snapshot_id="snap", criteria_hash="h"),
         criteria=[TaskCriterion(id="c", kind="command", run="true", source="caller")],
-        criteria_locked_at=datetime.now(timezone.utc),
+        criteria_locked_at=datetime.now(UTC),
     )
 
 
@@ -962,7 +962,7 @@ def test_queue_worker_requeues_a_root_busy_claim_without_spending_an_attempt(
     before = _run_store_snapshot(tdir)
     release = _hold_root(root, holder)
     try:
-        started = datetime.now(timezone.utc).isoformat()
+        started = datetime.now(UTC).isoformat()
         assert serve.run_once(root, worker="w1") == 0
         row = _queue_row(root, "tenant-b", "b-new")
         assert (row.status, row.attempt, row.error_code) == ("queued", 0, "root_busy")  # type: ignore[attr-defined]
@@ -1139,7 +1139,7 @@ def test_root_busy_requeue_backs_off_for_root_busy_retry_s(
     _enqueue(root, "tenant-b", "b-new", payload)
     release = _hold_root(root, "backup")
     try:
-        lo = datetime.now(timezone.utc)
+        lo = datetime.now(UTC)
         if path == "serve":
             assert serve.run_once(root, worker="w1") == 0
         else:
@@ -1152,7 +1152,7 @@ def test_root_busy_requeue_backs_off_for_root_busy_retry_s(
             finally:
                 queue.close()
                 worker.shutdown(wait=True)
-        hi = datetime.now(timezone.utc)
+        hi = datetime.now(UTC)
         row = _queue_row(root, "tenant-b", "b-new")
         outcome = (row.status, row.attempt, row.error_code)  # type: ignore[attr-defined]
         assert outcome == ("queued", 0, "root_busy")

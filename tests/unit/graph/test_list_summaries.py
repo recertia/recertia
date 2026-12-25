@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Iterable
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -26,7 +26,7 @@ def _state(run_id: str, *, task_class: str = "repo-chore", terminal: str | None 
             task_id=run_id,
             request="x",
             task_class=task_class,
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         terminal=terminal,  # type: ignore[arg-type]
         attempt_no=2,
@@ -70,7 +70,7 @@ def test_list_summaries_reads_latest_hop_only(tmp_path: Path, monkeypatch: pytes
     store.close()
 
 
-T0 = datetime(2026, 1, 1, 10, 0, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 1, 1, 10, 0, 0, tzinfo=UTC)
 
 
 def _at(seconds: int, micros: int = 0) -> datetime:

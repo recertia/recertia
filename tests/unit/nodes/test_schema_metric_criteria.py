@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -23,7 +23,7 @@ def _proven(criterion: TaskCriterion) -> TaskCriterion:
                 criterion_id=criterion.id,
                 negative_fixture="empty",
                 rejected=True,
-                checked_at=datetime.now(timezone.utc),
+                checked_at=datetime.now(UTC),
                 checked_against=f"sha256:{fingerprint}",
                 evidence_hash=sensitivity_evidence_hash(criterion, fingerprint),
             )

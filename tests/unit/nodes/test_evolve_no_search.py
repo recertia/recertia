@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.budget import Budget
@@ -41,7 +41,7 @@ def test_evolve_applies_template_without_search(tmp_path: Path) -> None:
         failure_class="execution",
         operations=[{"op": "retry"}],
         content_hash="abc",
-        published_at=datetime.now(timezone.utc),
+        published_at=datetime.now(UTC),
     )
     store.publish(template)
     ws = _Workspaces()
@@ -57,7 +57,7 @@ def test_evolve_applies_template_without_search(tmp_path: Path) -> None:
     )
     state = RunState(
         run_id="r",
-        task=Task(task_id="t", request="do a repo chore please", submitted_at=datetime.now(timezone.utc)),
+        task=Task(task_id="t", request="do a repo chore please", submitted_at=datetime.now(UTC)),
         manifest=RunManifest(),
         budget=Budget(),
         workspace_snapshots=[WorkspaceSnapshot(snapshot_ref="clean", attempt_no=0)],

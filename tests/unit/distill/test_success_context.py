@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.applicability import EnvironmentModel
@@ -19,7 +19,7 @@ def test_distill_injects_environment_and_locked_criteria(tmp_path: Path) -> None
             task_id="t",
             request="write a marker file named output.txt in the workspace",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         criteria=[
             TaskCriterion(

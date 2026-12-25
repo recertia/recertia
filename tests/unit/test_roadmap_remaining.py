@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from contracts.criteria import SkillCertificationCriterion
@@ -54,10 +54,10 @@ def _skill(skill_id: str, *, curation: str = "self_distilled") -> SkillVersion:
         ],
         provenance=Provenance(
             distilled_from_run="r1",
-            distilled_at=datetime.now(timezone.utc),
+            distilled_at=datetime.now(UTC),
             curation=curation,  # type: ignore[arg-type]
         ),
-        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(timezone.utc)),
+        hygiene=Hygiene(secret_scan="passed", scanned_at=datetime.now(UTC)),
     )
 
 
@@ -123,7 +123,7 @@ def test_trajectory_replay_pack_and_curator_attachment(tmp_path: Path) -> None:
 
     traj = TrajectoryStore(tmp_path / "trajectories")
     traj.write_meta(run_id="run-a", task_id="t1", task_class="repo-chore")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     traj.append_many(
         "run-a",
         [
@@ -216,7 +216,7 @@ def test_eval_observation_accepts_curation_fields() -> None:
         task_class="repo-chore",
         snapshot_id="s",
         first_attempt_success=True,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
         curation="human_authored",
         practice_converted=False,
     )
@@ -232,7 +232,7 @@ def test_trajectory_emitter_emits_plan_and_terminal() -> None:
             task_id="e1",
             request="emit trajectory terminal event",
             task_class="repo-chore",
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         ),
         manifest=RunManifest(
             criteria_hash="h",

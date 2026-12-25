@@ -1,6 +1,6 @@
 """Semantic profiles catch what a structural schema cannot (ADR-0009, B5)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from contracts.branch import BranchState
 from contracts.budget import Budget
@@ -8,7 +8,7 @@ from contracts.criteria import TaskCriterion
 from contracts.profiles import validate_checkpointed_run
 from contracts.run import RunManifest, RunState, Task
 
-_NOW = datetime(2026, 7, 30, tzinfo=timezone.utc)
+_NOW = datetime(2026, 7, 30, tzinfo=UTC)
 
 
 def _task() -> Task:

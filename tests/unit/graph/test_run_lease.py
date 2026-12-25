@@ -8,7 +8,7 @@ import shutil
 import sqlite3
 from collections.abc import Callable
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -71,7 +71,7 @@ def test_start_refuses_a_held_lease(tmp_path: Path) -> None:
         with pytest.raises(RunBusy):
             orch.start(
                 "run-busy",
-                Task(task_id="t1", request="pause", submitted_at=datetime.now(timezone.utc)),
+                Task(task_id="t1", request="pause", submitted_at=datetime.now(UTC)),
                 [
                     TaskCriterion(
                         id="output-exists",
@@ -97,7 +97,7 @@ def test_checkpoint_and_operation_store_fencing_token(tmp_path: Path) -> None:
     try:
         orch.start(
             "run-fenced",
-            Task(task_id="t1", request="pause", submitted_at=datetime.now(timezone.utc)),
+            Task(task_id="t1", request="pause", submitted_at=datetime.now(UTC)),
             [
                 TaskCriterion(
                     id="output-exists",

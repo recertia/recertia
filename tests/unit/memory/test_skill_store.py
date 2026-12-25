@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -18,7 +18,7 @@ from recertia.memory.procedural.seeds import (
 )
 from recertia.memory.procedural.store import ApprovedLifecycleError, ImmutabilityError, SkillStore
 
-_NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+_NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def _minimal_version(skill_id: str = "demo-skill", secret: str | None = None) -> SkillVersion:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -20,7 +20,7 @@ def _obs(run_id: str, *, arm: str, success: bool, snapshot_id: str = "snap") -> 
         snapshot_id=snapshot_id,
         first_attempt_success=success,
         is_eval_fixture=False,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
         evidence_hash=f"hash-{run_id}",
     )
 
