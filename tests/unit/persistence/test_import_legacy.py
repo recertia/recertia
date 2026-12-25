@@ -178,7 +178,7 @@ def _open_in_other_thread(root: Path) -> BaseException | None:
         try:
             opened = open_run_persistence(root)
             opened.close()
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             box.append(exc)
 
     worker = threading.Thread(target=run)
@@ -656,7 +656,7 @@ def test_migrate_off_leftover_open_wait_is_bounded(tmp_path: Path, monkeypatch: 
         try:
             open_run_persistence(root, migrate="off").close()
             error: BaseException | None = None
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             error = exc
         outcome.append((error, time.monotonic() - started))
 
@@ -981,7 +981,7 @@ def test_busy_open_waits_then_succeeds_after_holder_releases(
             opened = open_run_persistence(root)
             seen["seq"] = opened.checkpoints.latest_seq("legacy-run")
             opened.close()
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             errors.append(exc)
 
     worker = threading.Thread(target=opener)

@@ -119,7 +119,7 @@ def solve_scratch_observe_act(
 
         try:
             result = ctx.op_once(step, _step)
-        except Exception as exc:  # noqa: BLE001 — solver boundary
+        except Exception as exc:
             return failed(
                 state,
                 meter,

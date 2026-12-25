@@ -159,7 +159,7 @@ def register_skills_routes(app: FastAPI, rs: RouteState) -> None:
                 getattr(ctx.settings, "operator_audit_root", ""),
                 forbidden_roots=[ctx.root, runs_root],
             )
-        except Exception:  # noqa: BLE001 - AuditSinkUnavailable or any open failure
+        except Exception:
             return _audit_unavailable_response(ctx, job, _AUDIT_UNAVAILABLE_MESSAGE)
         detail: str | None = None
         try:
@@ -198,7 +198,7 @@ def register_skills_routes(app: FastAPI, rs: RouteState) -> None:
         except Forbidden as exc:
             _finish_failed(ctx, job, exc.message)
             raise HTTPException(status_code=403, detail=exc.message) from exc
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             # An unexpected error can carry fixture ids, paths or contents: the text goes
             # to the operator sink only, never to the body, the job record or the log.
             detail = f"{type(exc).__name__}: {exc}"
@@ -213,7 +213,7 @@ def register_skills_routes(app: FastAPI, rs: RouteState) -> None:
                         "detail": detail,
                     }
                 )
-            except Exception:  # noqa: BLE001 - a sink failure fails closed
+            except Exception:
                 audit_ref = None
             if not audit_ref:
                 return _audit_unavailable_response(

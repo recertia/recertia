@@ -61,11 +61,11 @@ def calls(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     real_ct = heldout.verify_ciphertext
     real_read = heldout.read_public_manifest
 
-    def ct(manifest, path):  # noqa: ANN001
+    def ct(manifest, path):
         order.append("ciphertext")
         return real_ct(manifest, path)
 
-    def read(path):  # noqa: ANN001
+    def read(path):
         order.append("load")
         return real_read(path)
 
@@ -118,7 +118,7 @@ class _Spy:
         elif self.backend == "local":
             try:
                 container._local_run("true", workdir=run_dir, limits=SandboxLimits(), timeout_s=1)
-            except Exception:  # noqa: BLE001 - a swallowed refusal must still fail the run
+            except Exception:
                 pass
         return True
 
@@ -192,7 +192,7 @@ def test_verify_only_stops_before_containers(tmp_path: Path, capsys, calls) -> N
 # ------------------------------------------------------------------ fail closed
 
 
-def _expect_fail(tmp_path, capsys, manifest, ct, split, calls, phrase, code, upto) -> None:  # noqa: ANN001
+def _expect_fail(tmp_path, capsys, manifest, ct, split, calls, phrase, code, upto) -> None:
     spy = _Spy(calls)
     assert _run(tmp_path, manifest, ct, split, spy) == code
     assert "execute" not in calls and "container_preflight" not in calls
@@ -760,7 +760,7 @@ def test_provider_env_must_be_empty(tmp_path: Path, capsys, calls) -> None:
     assert "reason=provider_env_not_empty" in capsys.readouterr().out
 
 
-def test_require_offline_refuses_when_network_reachable(tmp_path, capsys, monkeypatch, calls) -> None:  # noqa: ANN001
+def test_require_offline_refuses_when_network_reachable(tmp_path, capsys, monkeypatch, calls) -> None:
     manifest, ct, split = _build(tmp_path)
     monkeypatch.setattr(heldout, "network_reachable", lambda: True)
     code = _run(tmp_path, manifest, ct, split, _Spy(calls), require_offline=True, verify_only=True)
@@ -820,7 +820,7 @@ def test_real_container_preflight_missing_image_fails_closed(monkeypatch: pytest
     monkeypatch.setattr(container, "container_runtime", lambda: "docker")
     seen: dict = {}
 
-    def no_image(runtime, command, *, workdir, spec, timeout_s, **kw):  # noqa: ANN001
+    def no_image(runtime, command, *, workdir, spec, timeout_s, **kw):
         seen["image"] = spec.image
         seen["network"] = spec.network
         return subprocess.CompletedProcess(args=[], returncode=125, stdout="", stderr="Unable to find image")
@@ -831,7 +831,7 @@ def test_real_container_preflight_missing_image_fails_closed(monkeypatch: pytest
     assert seen == {"image": DIGEST_IMAGE, "network": "none"}
 
 
-def test_real_container_preflight_refuses_tag_only_image_and_no_runtime(monkeypatch) -> None:  # noqa: ANN001
+def test_real_container_preflight_refuses_tag_only_image_and_no_runtime(monkeypatch) -> None:
     from recertia.solver import container
     from recertia.solver.sandbox import SandboxError
 
@@ -849,7 +849,7 @@ def test_real_container_preflight_refuses_tag_only_image_and_no_runtime(monkeypa
 
 
 @pytest.mark.parametrize("runtime", ["podman", None], ids=["podman", "unset"])
-def test_container_preflight_requires_docker_runtime(monkeypatch, runtime: str | None) -> None:  # noqa: ANN001
+def test_container_preflight_requires_docker_runtime(monkeypatch, runtime: str | None) -> None:
     """The runtime is pinned to docker; podman or an unpinned runtime is refused."""
 
     from recertia.solver import container
@@ -874,14 +874,14 @@ def test_preflight_refuses_a_non_docker_runtime_env(tmp_path: Path, capsys, call
     assert "FAIL reason=runtime_not_docker executed=0" in capsys.readouterr().out
 
 
-def test_digest_image_runs_with_pull_never_and_no_network(monkeypatch, tmp_path: Path) -> None:  # noqa: ANN001
+def test_digest_image_runs_with_pull_never_and_no_network(monkeypatch, tmp_path: Path) -> None:
     """Evidence for how containers run: the argv _container_run builds (container.py:264,299-300)."""
 
     from recertia.solver import container
 
     captured: dict = {}
 
-    def fake_run(args, **kwargs):  # noqa: ANN001
+    def fake_run(args, **kwargs):
         captured["args"] = args
         return subprocess.CompletedProcess(args=args, returncode=0, stdout="", stderr="")
 
@@ -992,7 +992,7 @@ def test_subclass_skipping_super_init_is_still_refused(tmp_path: Path, capsys, c
                 def __init__(self) -> None:
                     self.y = 2
 
-                def _complete_once(self, prompt, *, system):  # noqa: ANN001, ANN201
+                def _complete_once(self, prompt, *, system):
                     raise NotImplementedError
 
             for make in (NoSuper, LateNoSuper):
@@ -1025,7 +1025,7 @@ def test_provider_module_import_is_refused(tmp_path: Path, capsys, calls, fake_d
             super().__call__(fixture, task_class, run_dir)
             try:
                 importlib.import_module(module)
-            except Exception:  # noqa: BLE001 - swallowed, still fails the run
+            except Exception:
                 pass
             return True
 

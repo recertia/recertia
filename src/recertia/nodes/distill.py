@@ -295,7 +295,7 @@ def _commands_from_context(state: RunState, ctx: NodeContext) -> list[str]:
     if state.transcript_ref and ctx.transcripts is not None:
         try:
             payload = ctx.transcripts.read(state.transcript_ref)
-        except Exception:  # noqa: BLE001
+        except Exception:
             payload = {}
         cmds: list[str] = []
         for event in payload.get("events", []):

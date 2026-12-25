@@ -236,7 +236,7 @@ def build_default_orchestrator(
                         drain_eval_outbox(persistence.checkpoints, eval_store)
                     finally:
                         eval_store.close()
-                except Exception:  # noqa: BLE001 — eval recording must not fail runs
+                except Exception:
                     return
 
             orch = GraphOrchestrator(

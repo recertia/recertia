@@ -100,9 +100,9 @@ class SqliteVecIndex(JsonBlobVectorIndex):
                     self._conn.load_extension(ext)
                     self._name = "sqlite-vec"
                     break
-                except Exception:  # noqa: BLE001
+                except Exception:
                     continue
-        except Exception:  # noqa: BLE001
+        except Exception:
             self._name = "json-blob"
 
 

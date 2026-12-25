@@ -101,7 +101,7 @@ class AppState:
                 continue
             try:
                 store.close()
-            except Exception as exc:  # noqa: BLE001 - close the rest, then raise the first
+            except Exception as exc:
                 failure = failure or exc
         if failure is not None:
             raise failure

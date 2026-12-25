@@ -124,7 +124,7 @@ def test_og9_openrouter_error_json_includes_gateway_code() -> None:
             )
             self._payload = payload
 
-        def read(self, n: int = -1) -> bytes:  # noqa: ARG002
+        def read(self, n: int = -1) -> bytes:
             return self._payload
 
     def _raise(*_args: object, **_kwargs: object) -> None:

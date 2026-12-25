@@ -71,7 +71,7 @@ class Telemetry:
             from opentelemetry import trace  # type: ignore
 
             self._otel = trace.get_tracer("recertia")
-        except Exception:  # noqa: BLE001 — optional dependency
+        except Exception:
             self._otel = None
 
     def add_exporter(self, exporter: Any) -> None:

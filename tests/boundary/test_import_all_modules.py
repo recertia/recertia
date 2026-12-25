@@ -75,7 +75,7 @@ def test_import_all_modules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
         for name in names:
             try:
                 importlib.import_module(name)
-            except Exception as exc:  # noqa: BLE001 — collect every failure
+            except Exception as exc:
                 failures.append(f"{name}: {type(exc).__name__}: {exc}")
     assert failures == [], "import failures:\n" + "\n".join(failures)
     assert not (tmp_path / ".recertia").exists(), ".recertia/ was created during import-all"

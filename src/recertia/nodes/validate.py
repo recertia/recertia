@@ -124,7 +124,7 @@ def score_certification_observations(state: RunState, ctx: NodeContext) -> list[
                 op_seq, functools.partial(_score_criterion_dict, criterion, ctx)
             )
             observations.append(CriterionResult.model_validate(raw))
-        except Exception as exc:  # noqa: BLE001 — observations must not fail the run
+        except Exception as exc:
             observations.append(
                 CriterionResult(
                     criterion_id=criterion.id,

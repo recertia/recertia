@@ -548,7 +548,7 @@ def model_suggest(
             from recertia.solver.factory import build_model_client
 
             client = build_model_client(role="solver")
-        except Exception:  # noqa: BLE001
+        except Exception:
             return None
         # Stub clients are useless for drafting
         if getattr(client, "provider", None) == "stub":
@@ -562,7 +562,7 @@ def model_suggest(
     try:
         resp = client.complete(prompt, system=_SYSTEM)
         text = resp.text if hasattr(resp, "text") else str(resp)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
     data = _parse_model_json(text)

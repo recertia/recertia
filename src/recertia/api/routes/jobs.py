@@ -130,7 +130,7 @@ def register_jobs_routes(app: FastAPI, rs: RouteState) -> None:
                 job_rec.finished_at = datetime.now(UTC).isoformat()
                 ctx.job_runs.save(job_rec)
                 raise HTTPException(status_code=400, detail=exc.message) from exc
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 job_rec.status = "failed"
                 job_rec.error = str(exc)
                 job_rec.finished_at = datetime.now(UTC).isoformat()

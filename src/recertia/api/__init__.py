@@ -513,7 +513,7 @@ def _record_from_state(
     cost = None
     try:
         cost = float(state.spent.cost_usd)
-    except Exception:  # noqa: BLE001
+    except Exception:
         cost = None
     return RunRecord(
         run_id=run_id,

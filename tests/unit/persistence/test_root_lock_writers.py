@@ -92,14 +92,14 @@ def _start_writer(root: Path, run_id: str) -> tuple[threading.Thread, dict[str, 
         started = time.monotonic()
         try:
             opened = open_run_persistence(root)
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             box["error"] = exc
             box["elapsed"] = time.monotonic() - started
             return
         try:
             opened.checkpoints.save(run_id, 1, "n", None, _state(run_id))
             box["wrote"] = True
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             box["error"] = exc
         finally:
             opened.close()
@@ -624,7 +624,7 @@ def _in_thread(fn: object) -> tuple[threading.Thread, dict[str, object]]:
     def run() -> None:
         try:
             box["result"] = fn()  # type: ignore[operator]
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             box["error"] = exc
 
     thread = threading.Thread(target=run, daemon=True)

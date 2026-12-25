@@ -76,7 +76,7 @@ def _allocate_worker(root: str, result_path: str) -> None:
     try:
         version = allocate_and_write(SkillStore(root), _version())
         Path(result_path).write_text(str(version.version), encoding="utf-8")
-    except Exception as exc:  # noqa: BLE001 — child must leave a file, then fail
+    except Exception as exc:
         Path(result_path).write_text(f"ERR {type(exc).__name__}: {exc}", encoding="utf-8")
         raise
 

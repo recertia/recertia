@@ -216,7 +216,7 @@ class GraphOrchestrator:
                     arm=state.arm,
                     is_eval_fixture=state.task.is_eval_fixture,
                 )
-        except Exception:  # noqa: BLE001 — projection must not fail runs
+        except Exception:
             return
 
     def _commit_hop(
@@ -265,7 +265,7 @@ class GraphOrchestrator:
             return
         try:
             self.on_finalize(state)
-        except Exception:  # noqa: BLE001 — eval recording must not fail runs
+        except Exception:
             return
 
     def _build_node_context(

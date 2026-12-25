@@ -159,7 +159,7 @@ class EmbeddedQueueWorker:
                 try:
                     self._spawn()  # hand over: this thread claims nothing more
                     return
-                except Exception:  # noqa: BLE001 - leave a clean 'stopped' state
+                except Exception:
                     _log.exception("embedded queue worker hand-over failed")
             self._thread = None
             self._state = "stopped"

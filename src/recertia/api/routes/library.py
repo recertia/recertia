@@ -84,7 +84,7 @@ def register_library_routes(app: FastAPI, rs: RouteState) -> None:
                 "suffix_entries": report.suffix_entries,
                 "tip_hash": report.tip_hash,
             }
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
     # ----- C1 proposals / jobs -----

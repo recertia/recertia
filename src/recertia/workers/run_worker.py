@@ -354,7 +354,7 @@ class AsyncRunWorker:
         except RootBusy as exc:
             self._root_busy(req, exc)
             raise
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             code = exc.code if isinstance(exc, RecertiaError) else "run_failed"
             self.events.append(
                 req.tenant_id,

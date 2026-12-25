@@ -125,7 +125,7 @@ def test_concurrent_waiters_block_until_result_not_pending(tmp_path: Path) -> No
         def waiter():
             try:
                 results.append(ops.run_once("run-1", 1, "solve", 0, must_not_run))
-            except BaseException as exc:  # noqa: BLE001
+            except BaseException as exc:
                 errors.append(exc)
 
         holder = threading.Thread(
@@ -168,13 +168,13 @@ def test_live_owner_pending_not_reclaimed_after_legacy_timeout(tmp_path: Path) -
         def run_a() -> None:
             try:
                 results.append(ops.run_once("run-1", 1, "solve", 0, owner_a))
-            except BaseException as exc:  # noqa: BLE001
+            except BaseException as exc:
                 errors.append(exc)
 
         def run_b() -> None:
             try:
                 results.append(ops.run_once("run-1", 1, "solve", 0, owner_b))
-            except BaseException as exc:  # noqa: BLE001
+            except BaseException as exc:
                 errors.append(exc)
 
         holder = threading.Thread(target=run_a)
@@ -366,7 +366,7 @@ def _open_ledger_in_thread(db: Path) -> tuple[list[BaseException], float, bool]:
     def opener() -> None:
         try:
             OperationLedger(db, schema_lock=True).close()
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             errors.append(exc)
 
     worker = threading.Thread(target=opener, daemon=True)

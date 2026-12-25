@@ -61,7 +61,7 @@ def test_parallel_appends_two_instances_keep_chain_valid(tmp_path: Path) -> None
     def worker(actor: str) -> None:
         try:
             _append_many(str(path), 200, actor)
-        except BaseException as exc:  # noqa: BLE001 — surface worker failures
+        except BaseException as exc:
             errors.append(exc)
 
     threads = [threading.Thread(target=worker, args=(f"t{i}",)) for i in range(2)]

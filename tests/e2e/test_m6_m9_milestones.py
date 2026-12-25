@@ -306,7 +306,7 @@ def test_concurrent_version_allocation_has_no_gaps_or_dupes(tmp_path: Path) -> N
                 write_version_exclusive(store, ver)
                 with lock:
                     written.append(ver_no)
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             errors.append(exc)
 
     threads = [threading.Thread(target=worker) for _ in range(4)]

@@ -128,7 +128,7 @@ def _run_assertion(criterion: CriterionLike, workdir: Path) -> CriterionResult:
         passed = False
         excerpt = f"assertion rejected: {exc}"
         errored = True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         passed = False
         excerpt = f"assertion error: {exc}"
         errored = True
@@ -178,7 +178,7 @@ def _run_schema(criterion: CriterionLike, workdir: Path) -> CriterionResult:
             weight=criterion.weight,
             output_excerpt=f"schema ok: {criterion.target} ⊨ {criterion.schema_ref}",
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return CriterionResult(
             criterion_id=criterion.id,
             kind="schema",
@@ -220,7 +220,7 @@ def _run_metric(criterion: CriterionLike, workdir: Path) -> CriterionResult:
             weight=criterion.weight,
             output_excerpt=excerpt[:2000],
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return CriterionResult(
             criterion_id=criterion.id,
             kind="metric",
