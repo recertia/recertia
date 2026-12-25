@@ -22,10 +22,11 @@ def iter_complete_lines(path: Path) -> Iterator[bytes]:
     if not data:
         return
     if not data.endswith(b"\n"):
-        data = data.rsplit(b"\n", 1)[0]
-        if not data:
+        prefix, sep, _partial = data.rpartition(b"\n")
+        if not sep:
+            # The whole file is one torn write — no complete record exists.
             return
-        data += b"\n"
+        data = prefix + sep
     for line in data.splitlines(keepends=False):
         if line:
             yield line
