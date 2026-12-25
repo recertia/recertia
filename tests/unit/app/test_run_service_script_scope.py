@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
-from recertia.app.runs import RunService
+from recertia.app.runs import RunQuota, RunService
 from recertia.errors import Forbidden
 from recertia.ports.identity import Principal
 
@@ -47,7 +47,7 @@ def _runs_only() -> Principal:
 
 def test_script_without_exec_is_forbidden() -> None:
     pdp = _RecordingPdp()
-    service = RunService(_Quota(), {}, lambda tenant, run_id: None, pdp=pdp)
+    service = RunService(cast(RunQuota, _Quota()), {}, lambda tenant, run_id: None, pdp=pdp)
     service.bind(SimpleNamespace())
     with pytest.raises(Forbidden, match="exec"):
         service.create(_runs_only(), SimpleNamespace(script=["true"]))
@@ -73,7 +73,7 @@ def test_command_criterion_allowed_for_runs_scope_on_local_and_container() -> No
 
     for _backend in ("local", "container"):
         pdp = _Pdp()
-        service = RunService(_Quota(), {}, lambda tenant, run_id: None, pdp=pdp)
+        service = RunService(cast(RunQuota, _Quota()), {}, lambda tenant, run_id: None, pdp=pdp)
         service.bind(SimpleNamespace())
         with pytest.raises(_Stop):
             service.create(_runs_only(), SimpleNamespace(script=None))

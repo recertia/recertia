@@ -135,8 +135,11 @@ def test_write_baseline_keeps_existing_line_endings(tmp_path: Path, existing: by
 
 
 def test_committed_baseline_parses() -> None:
-    baseline = read_baseline(REPO_ROOT / "mypy-baseline.txt")
-    assert baseline and all(count > 0 for count in baseline.values())
+    path = REPO_ROOT / "mypy-baseline.txt"
+    assert read_baseline_version(path) is not None
+    baseline = read_baseline(path)
+    assert baseline == Counter()
+    assert all(count > 0 for count in baseline.values())
     assert all("\\" not in key.path for key in baseline)
 
 

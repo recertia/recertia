@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -14,7 +15,7 @@ from contracts.criteria import (
     TaskCriterion,
     mint_rejecting_proof,
 )
-from contracts.eval import BinomialSample
+from contracts.eval import BinomialSample, ControlBaseline
 from contracts.run import Task
 from contracts.skill import FailureMode, Hygiene, Provenance, SkillVersion, Step
 from contracts.stats import SkillStats
@@ -82,8 +83,8 @@ def test_control_baselines_persist_across_snapshots(tmp_path: Path) -> None:
     reopened = EvalStore(db)
     history = reopened.baselines_for("repo-chore")
     assert [h.snapshot_id for h in history] == ["snap-A", "snap-B"]
-    assert reopened.latest_baseline("repo-chore").snapshot_id == "snap-B"
-    assert reopened.latest_baseline("other-class").snapshot_id == "snap-A"
+    assert cast(ControlBaseline, reopened.latest_baseline("repo-chore")).snapshot_id == "snap-B"
+    assert cast(ControlBaseline, reopened.latest_baseline("other-class")).snapshot_id == "snap-A"
     assert len(reopened.baselines_for("other-class")) == 1
     reopened.close()
 

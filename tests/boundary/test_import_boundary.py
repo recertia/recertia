@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 def test_retrieve_plan_solve_must_not_write_memory() -> None:
     """Read-only nodes cannot call ``.write(`` on episodic / facts."""
 
-    names = ("retrieve.py", "plan.py")
+    names: tuple[str, ...] = ("retrieve.py", "plan.py")
     names += tuple(p.name for p in (REPO_ROOT / "src" / "recertia" / "nodes").glob("solve*.py"))
     nodes_dir = REPO_ROOT / "src" / "recertia" / "nodes"
     for name in names:

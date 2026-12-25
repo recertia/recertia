@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -79,7 +80,7 @@ def test_success_distill_refuses_true_placeholder(tmp_path: Path) -> None:
     )
     assert draft is None
     assert verdict.verdict == "one_off"
-    assert "true-noop" in verdict.reason or "replayable" in verdict.reason
+    assert "true-noop" in cast(str, verdict.reason) or "replayable" in cast(str, verdict.reason)
 
 
 def test_paper_distill_stamps_shared_hygiene() -> None:

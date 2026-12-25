@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import get_args
 
 import pytest
 from pydantic import ValidationError
@@ -41,7 +42,7 @@ def test_genesis_true_is_valid() -> None:
 
 
 def test_close_receipt_is_a_ledger_action() -> None:
-    assert "close_receipt" in LedgerAction.__args__
+    assert "close_receipt" in get_args(LedgerAction)
     entry = LedgerEntry(
         seq=0,
         prev_hash="0" * 64,

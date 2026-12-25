@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from pydantic import ValidationError
@@ -49,4 +50,5 @@ def test_probe_budget_hard_drops_before_invocation(tmp_path: Path) -> None:
 
 def test_command_succeeds_is_not_a_retrieval_precondition() -> None:
     with pytest.raises(ValidationError):
-        Precondition(kind="command_succeeds", value="touch should-not-run")
+        # Intentionally invalid kind: the runtime validator must reject it.
+        Precondition(kind=cast(Any, "command_succeeds"), value="touch should-not-run")

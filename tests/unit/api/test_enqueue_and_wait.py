@@ -7,13 +7,18 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("fastapi")
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from contracts.budget import Budget
+from contracts.common import Arm
+from contracts.criteria import TaskCriterion
+from contracts.run import RunManifest, RunState, Task
 from recertia.api import create_app
 from recertia.settings import load_settings
 
 
-def _client(tmp_path: Path) -> tuple[TestClient, str, object]:
+def _client(tmp_path: Path) -> tuple[TestClient, str, FastAPI]:
     app = create_app(root=tmp_path / "root")
     issued = app.state.api_keys.issue(tenant_id="t1", scopes={"runs"}, actor="test")
     return TestClient(app), issued.secret, app
@@ -55,9 +60,32 @@ def test_sync_mode_does_not_run_on_request_thread(
     seen: dict[str, int] = {}
     orig = GraphOrchestrator.start
 
-    def wrapped(self: GraphOrchestrator, *args: object, **kwargs: object) -> object:
+    def wrapped(
+        self: GraphOrchestrator,
+        run_id: str,
+        task: Task,
+        criteria: list[TaskCriterion],
+        *,
+        budget: Budget | None = None,
+        workdir: Path | str,
+        script: list[str] | None = None,
+        max_steps: int | None = None,
+        arm: Arm = "treatment",
+        manifest: RunManifest | None = None,
+    ) -> RunState:
         seen["tid"] = threading.get_ident()
-        return orig(self, *args, **kwargs)
+        return orig(
+            self,
+            run_id,
+            task,
+            criteria,
+            budget=budget,
+            workdir=workdir,
+            script=script,
+            max_steps=max_steps,
+            arm=arm,
+            manifest=manifest,
+        )
 
     monkeypatch.setattr(GraphOrchestrator, "start", wrapped)
     client, secret, _app = _client(tmp_path)

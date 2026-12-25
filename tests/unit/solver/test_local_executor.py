@@ -9,7 +9,7 @@ from recertia.solver.executor import LocalExecutor
 
 
 def _config(**overrides: object) -> ExecutionConfig:
-    base = dict(
+    base: dict[str, object] = dict(
         backend="local",
         runtime=None,
         image="python:3.12-slim",

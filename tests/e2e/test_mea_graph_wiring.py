@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
+from contracts.audited_task_state import AuditedTaskState
 from contracts.goal import DesiredState, Goal
 from contracts.policy import ImprovementFlags, Policy
 from contracts.run import Task
@@ -109,7 +111,10 @@ def test_mea_multiphase_golden_writes_sidecar_and_delta(tmp_path: Path) -> None:
     assert "mea_activation_fallback" not in ledger_actions
     # Resume from the same runs_root must see the sidecar.
     store = AuditedStateStore(runs_root / "audited_states")
-    assert store.load("run-mea") is not None and store.load("run-mea").version == audited.version
+    assert (
+        store.load("run-mea") is not None
+        and cast(AuditedTaskState, store.load("run-mea")).version == audited.version
+    )
 
 
 def test_incomplete_activation_notes_ledger_not_sidecar(tmp_path: Path) -> None:

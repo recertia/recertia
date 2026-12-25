@@ -7,12 +7,12 @@ from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
 from contracts.run import RunState, Task
-from recertia.app.runs import RunService
+from recertia.app.runs import RunQuota, RunService
 from recertia.errors import RecertiaError
 from recertia.graph.store import CheckpointStore
 from recertia.runtime.cursor import RunPosition, encode_cursor, encode_run_cursor
@@ -143,7 +143,7 @@ def _rec(run_id: str, created_at: datetime | None, **fields: Any) -> SimpleNames
 
 def _service(*records: SimpleNamespace) -> RunService:
     runs: dict[tuple[str, str], Any] = {(rec.tenant_id, rec.run_id): rec for rec in records}
-    return RunService(_Quota(), runs, lambda _tenant, _run: None)
+    return RunService(cast(RunQuota, _Quota()), runs, lambda _tenant, _run: None)
 
 
 def _walk(service: RunService, root: Path, limit: int, **filters: Any) -> list[str]:

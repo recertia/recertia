@@ -11,8 +11,9 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -75,11 +76,17 @@ def test_ids_ordinals_and_refs(path: Path) -> None:
 def test_freeze_vs_mutate_consistent(path: Path) -> None:
     prog = _load(path)
     bar_frozen = [
-        v for c in prog.program_bar_constraints if c.kind == "must_not_modify" for v in (c.value or [])
+        v
+        for c in prog.program_bar_constraints
+        if c.kind == "must_not_modify"
+        for v in cast(Iterable[str], c.value or [])
     ]
     for step in prog.steps:
         step_frozen = [
-            v for c in step.goal.constraints if c.kind == "must_not_modify" for v in (c.value or [])
+            v
+            for c in step.goal.constraints
+            if c.kind == "must_not_modify"
+            for v in cast(Iterable[str], c.value or [])
         ]
         frozen = list(step.freeze_paths) + bar_frozen + step_frozen
         bad = [(m, f) for m in step.mutate_paths for f in frozen if _overlaps(m, f)]

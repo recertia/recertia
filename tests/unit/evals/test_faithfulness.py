@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 from contracts.criteria import SkillCertificationCriterion, TaskCriterion
-from contracts.eval import BinomialSample
+from contracts.eval import BinomialSample, EvalObservation
 from contracts.run import RunManifest, RunState, Task
 from contracts.skill import FailureMode, Hygiene, Provenance, SkillVersion, Step
 from recertia.evals.faithfulness import (
@@ -315,7 +316,7 @@ def test_run_intervened_trials_tags_eval_fixture_rows(tmp_path: Path) -> None:
         runner=runner,
     )
     assert len(rows) == 1
-    obs = rows[0]
+    obs = cast(EvalObservation, rows[0])
     assert obs.strategy == "faithfulness:empty"
     assert obs.is_eval_fixture is True
     assert obs.fixture_id == "fx-1"

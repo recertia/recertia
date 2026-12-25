@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, cast
 from unittest.mock import MagicMock
 
 from contracts.budget import Budget
@@ -59,7 +60,7 @@ def test_success_distill_does_not_open_cluster_index(tmp_path: Path) -> None:
                 dead_end=DeadEnd(approach="scratch", why_failed="boom"),
             )
         )
-    episodic.clusters.eligible = MagicMock(side_effect=AssertionError("distill scanned clusters"))
+    setattr(episodic.clusters, "eligible", MagicMock(side_effect=AssertionError("distill scanned clusters")))
     state = RunState(
         run_id="run-1",
         task=Task(
@@ -75,7 +76,7 @@ def test_success_distill_does_not_open_cluster_index(tmp_path: Path) -> None:
     )
     outcome: NodeOutcome = distill(state, _ctx(tmp_path, episodic))
     assert outcome.state.reusability is not None
-    episodic.clusters.eligible.assert_not_called()
+    cast(Any, episodic.clusters.eligible).assert_not_called()
 
 
 def test_record_dead_end_is_o1_upsert(tmp_path: Path) -> None:

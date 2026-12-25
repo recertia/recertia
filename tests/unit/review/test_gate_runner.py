@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from contracts.skill import SkillVersion
 from recertia.graph.engine import GraphOrchestrator
 
 
@@ -107,7 +108,7 @@ def test_review_service_uses_injected_gate(tmp_path: Path) -> None:
     assert kwargs["runs_root"] == tmp_path / "runs"
 
 
-def _version() -> object:
+def _version() -> SkillVersion:
     from datetime import datetime
 
     from contracts.criteria import SensitivityProof, SkillCertificationCriterion

@@ -8,7 +8,9 @@ from recertia.graph.lease import RunLease
 try:
     from recertia.runtime.errors import LeaseLost
 except ImportError:
-    class LeaseLost(Exception): pass
+    _LeaseLostFallback = type("LeaseLost", (Exception,), {})
+
+    globals()["LeaseLost"] = _LeaseLostFallback
 ACT = typing.get_args(__import__("contracts.ledger", fromlist=["LedgerAction"]).LedgerAction)[0]
 HAS_IMPORT = "migrate" in open_run_persistence.__code__.co_varnames
 

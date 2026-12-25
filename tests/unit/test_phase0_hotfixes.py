@@ -882,7 +882,7 @@ def test_health_is_async(tmp_path: Path) -> None:
 
     app = create_app(root=tmp_path / "api-root")
     route = next(r for r in app.routes if getattr(r, "path", None) == "/health")
-    assert inspect.iscoroutinefunction(route.endpoint)
+    assert inspect.iscoroutinefunction(getattr(route, "endpoint"))
     client = TestClient(app)
     assert client.get("/health").json() == {"status": "ok"}
 

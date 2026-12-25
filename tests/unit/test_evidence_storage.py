@@ -3,6 +3,7 @@ from __future__ import annotations
 import multiprocessing
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -133,10 +134,13 @@ def test_version_allocation_is_safe_across_processes(tmp_path: Path) -> None:
     skills_root = tmp_path / "skills"
     result_dir = tmp_path / "results"
     result_dir.mkdir()
-    workers = [
+    workers = cast(
+        list[multiprocessing.Process],
+        [
         ctx.Process(target=_allocate_worker, args=(str(skills_root), str(result_dir / f"{index}.txt")))
-        for index in range(8)
-    ]
+            for index in range(8)
+        ],
+    )
     try:
         for worker in workers:
             worker.start()

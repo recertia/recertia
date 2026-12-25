@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 from contracts.budget import Budget
 from contracts.criteria import SensitivityProof, TaskCriterion
@@ -180,7 +181,7 @@ def test_failure_cluster_authors_pitfall_skill(tmp_path: Path) -> None:
     # Criteria fail on the recorded failure workspace (marker present).
     import subprocess
 
-    proc = subprocess.run(cert.run, shell=True, cwd=neg, capture_output=True)
+    proc = subprocess.run(cast(str, cert.run), shell=True, cwd=neg, capture_output=True)
     assert proc.returncode != 0
 
 

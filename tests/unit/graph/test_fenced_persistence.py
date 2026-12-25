@@ -6,10 +6,12 @@ import os
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, Literal
 
 import pytest
 
 from contracts.criteria import TaskCriterion
+from contracts.ledger import LedgerAction, LedgerEntry
 from contracts.run import RunManifest, RunState, Task
 from recertia.graph import lease as lease_mod
 from recertia.graph.lease import RunLease
@@ -175,7 +177,15 @@ def test_hashchain_append_holds_lease_lock_until_write(tmp_path: Path) -> None:
     stolen: list[str] = []
     real = HashChainLedger._append_locked
 
-    def during_write(self: HashChainLedger, **kwargs: object) -> object:
+    def during_write(
+        self: HashChainLedger,
+        *,
+        actor: str,
+        action: LedgerAction,
+        target: str,
+        evidence: dict[Any, Any] | None = None,
+        at: datetime | None = None,
+    ) -> LedgerEntry:
         conn = sqlite3.connect(str(root / "runtime.db"), timeout=0.2)
         try:
             conn.execute("PRAGMA busy_timeout=200")
@@ -186,19 +196,27 @@ def test_hashchain_append_holds_lease_lock_until_write(tmp_path: Path) -> None:
             stolen.append("blocked")
         finally:
             conn.close()
-        return real(self, **kwargs)
+        return real(self, actor=actor, action=action, target=target, evidence=evidence, at=at)
 
-    HashChainLedger._append_locked = during_write  # type: ignore[method-assign]
+    setattr(HashChainLedger, "_append_locked", during_write)
     try:
         entry = persist.ledger.append(
             actor="holder", action="write", target="r-hc", fencing_token=token
         )
     finally:
-        HashChainLedger._append_locked = real  # type: ignore[method-assign]
+        setattr(HashChainLedger, "_append_locked", real)
         persist.close()
         lock.release()
     assert stolen == ["blocked"]
     assert entry.target == "r-hc"
+
+
+def _mark_then_stale(effect: list[int]):
+    def _call() -> dict[str, bool]:
+        effect.append(1)
+        return {"stale": True}
+
+    return _call
 
 
 def test_tokenless_held_run_writes_rejected(tmp_path: Path) -> None:
@@ -217,7 +235,7 @@ def test_tokenless_held_run_writes_rejected(tmp_path: Path) -> None:
         effect: list[int] = []
         with pytest.raises(LeaseLost):
             persist.operations.run_once(
-                "r-held", 1, "solve", 0, lambda: effect.append(1) or {"stale": True}
+                "r-held", 1, "solve", 0, _mark_then_stale(effect)
             )
         assert effect == []
         with pytest.raises(LeaseLost):
@@ -257,8 +275,23 @@ def test_check_then_write_is_atomic(tmp_path: Path) -> None:
     store = CheckpointStore(root / "runtime.db", lease_db=root / "runtime.db", tenant_id="local")
     real = lease_mod.require_lease_token
 
-    def check_then_steal(*args: object, **kwargs: object) -> None:
-        real(*args, **kwargs)
+    def check_then_steal(
+        db_path: Path,
+        *,
+        tenant_id: str,
+        run_id: str,
+        fencing_token: int | None,
+        conn: sqlite3.Connection | None = None,
+        missing_row: Literal["reject", "allow"] = "reject",
+    ) -> None:
+        real(
+            db_path,
+            tenant_id=tenant_id,
+            run_id=run_id,
+            fencing_token=fencing_token,
+            conn=conn,
+            missing_row=missing_row,
+        )
         conn = sqlite3.connect(root / "runtime.db")
         conn.execute(
             "UPDATE run_leases SET fencing_token=fencing_token+1, incarnation=incarnation+1"
@@ -266,12 +299,12 @@ def test_check_then_write_is_atomic(tmp_path: Path) -> None:
         conn.commit()
         conn.close()
 
-    lease_mod.require_lease_token = check_then_steal  # type: ignore[method-assign]
+    setattr(lease_mod, "require_lease_token", check_then_steal)
     try:
         with pytest.raises(LeaseLost):
             store.save("r5", 1, "n", None, _state("r5"), fencing_token=token)
     finally:
-        lease_mod.require_lease_token = real  # type: ignore[method-assign]
+        setattr(lease_mod, "require_lease_token", real)
     assert store.latest("r5") is None
     a.release()
     store.close()
@@ -298,8 +331,23 @@ def test_two_file_check_then_write_is_atomic(tmp_path: Path) -> None:
     store = CheckpointStore(runs / "checkpoints.db", lease_db=db, tenant_id="local")
     real = lease_mod.require_lease_token
 
-    def check_then_steal(*args: object, **kwargs: object) -> None:
-        real(*args, **kwargs)
+    def check_then_steal(
+        db_path: Path,
+        *,
+        tenant_id: str,
+        run_id: str,
+        fencing_token: int | None,
+        conn: sqlite3.Connection | None = None,
+        missing_row: Literal["reject", "allow"] = "reject",
+    ) -> None:
+        real(
+            db_path,
+            tenant_id=tenant_id,
+            run_id=run_id,
+            fencing_token=fencing_token,
+            conn=conn,
+            missing_row=missing_row,
+        )
         conn = sqlite3.connect(db)
         conn.execute(
             "UPDATE run_leases SET fencing_token=fencing_token+1, incarnation=incarnation+1"
@@ -307,12 +355,12 @@ def test_two_file_check_then_write_is_atomic(tmp_path: Path) -> None:
         conn.commit()
         conn.close()
 
-    lease_mod.require_lease_token = check_then_steal  # type: ignore[method-assign]
+    setattr(lease_mod, "require_lease_token", check_then_steal)
     try:
         with pytest.raises(LeaseLost):
             store.save("r5", 1, "n", None, _state("r5"), fencing_token=token)
     finally:
-        lease_mod.require_lease_token = real  # type: ignore[method-assign]
+        setattr(lease_mod, "require_lease_token", real)
     assert store.latest("r5") is None
     a.release()
     store.close()

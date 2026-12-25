@@ -17,7 +17,9 @@ from recertia.persistence.root_lock import RootLock
 try:
     from recertia.runtime.errors import LeaseLost
 except ImportError:  # pre-#89 heads
-    class LeaseLost(Exception): pass
+    _LeaseLostFallback = type("LeaseLost", (Exception,), {})
+
+    globals()["LeaseLost"] = _LeaseLostFallback
 
 RESULTS: list[tuple[str, bool, str]] = []
 def record(name, ok, detail):

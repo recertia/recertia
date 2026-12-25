@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from typing import Any
 
 import pytest
 
@@ -51,8 +52,9 @@ def test_exact_limit_admits_one_over_rejects(dim: str, limit_field: str) -> None
 def test_spent_reserved_requested_all_count(dim: str, limit_field: str) -> None:
     limit = getattr(BUDGET, limit_field)
     part = limit / 2 if isinstance(limit, float) else limit // 2
-    spent = Spend(**{dim: part})
-    reserved = BudgetReservation(**{dim: part})
+    part_kwargs: dict[str, Any] = {dim: part}
+    spent = Spend(**part_kwargs)
+    reserved = BudgetReservation(**part_kwargs)
     rest = limit - 2 * part
     assert budget_excess(BUDGET, spent, reserved, BudgetReservation(**{dim: rest})) is None
     over = BudgetReservation(**{dim: rest + _bump(limit)})

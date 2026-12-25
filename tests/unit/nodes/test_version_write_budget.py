@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import cast
 
 import pytest
 
@@ -15,6 +16,7 @@ from recertia.nodes.context import NodeContext
 from recertia.nodes.distill import distill
 from recertia.nodes.review import review
 from recertia.nodes.store import store
+from recertia.review import ReviewService
 
 
 def _draft() -> SkillVersion:
@@ -132,7 +134,7 @@ def test_review_rejects_approval_when_write_budget_is_spent(
         def decide(self, version, *, run_id, reviewer):
             return type("D", (), {"outcome": "approved", "note": "ok"})()
 
-    ctx.reviewer = _Approver()
+    ctx.reviewer = cast(ReviewService, _Approver())
     state = base_state.model_copy(
         update={
             "draft": _draft().model_dump(mode="json"),

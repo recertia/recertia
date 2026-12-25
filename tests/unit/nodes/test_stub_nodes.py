@@ -7,6 +7,7 @@ test strategy of nodes as pure ``(state) -> (delta, route)`` functions with fake
 from __future__ import annotations
 
 from datetime import UTC
+from typing import Any, Literal, cast
 
 from contracts.branch import BranchState
 from contracts.budget import Budget
@@ -23,7 +24,9 @@ from recertia.nodes.review import review
 from recertia.nodes.store import store
 
 
-def _branch(branch_id: str, status: str) -> BranchState:
+def _branch(
+    branch_id: str, status: Literal["dispatched", "running", "succeeded", "failed", "timed_out"]
+) -> BranchState:
     return BranchState(
         branch_id=branch_id,
         kind="portfolio",
@@ -119,7 +122,7 @@ def test_store_writes_skill_and_ledger(base_state: RunState, ctx: NodeContext, t
     assert outcome.route == "always"
     assert outcome.state.spent.versions_written == 1
     assert ctx.store.get_status("unit-demo-skill", 1).lifecycle == "candidate"
-    entries = ctx.ledger.entries()
+    entries = cast(Any, ctx.ledger).entries()
     assert entries[-1].action == "write"
     assert "unit-demo-skill" in entries[-1].target
 
@@ -134,7 +137,7 @@ def test_record_dead_end_surfaces_the_failure_class(base_state: RunState, ctx: N
     )
     outcome = record_dead_end(state, ctx)
     assert outcome.route == "always"
-    assert "execution" in outcome.note
+    assert "execution" in cast(str, outcome.note)
 
 
 def test_reject_draft_records_ledger(base_state: RunState, ctx: NodeContext) -> None:
@@ -142,7 +145,7 @@ def test_reject_draft_records_ledger(base_state: RunState, ctx: NodeContext) -> 
     outcome = reject_draft(state, ctx)
     assert outcome.state == state
     assert outcome.route == "always"
-    assert ctx.ledger.entries()[-1].action == "policy_change"
+    assert cast(Any, ctx.ledger).entries()[-1].action == "policy_change"
 
 
 def test_finalize_maps_predecessor_to_terminal(base_state: RunState, ctx: NodeContext) -> None:

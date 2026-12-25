@@ -16,7 +16,9 @@ from recertia.graph.persistence import open_run_persistence
 try:
     from recertia.runtime.errors import LeaseLost
 except ImportError:
-    class LeaseLost(Exception): pass
+    _LeaseLostFallback = type("LeaseLost", (Exception,), {})
+
+    globals()["LeaseLost"] = _LeaseLostFallback
 
 from datetime import datetime, timezone
 from contracts.criteria import TaskCriterion

@@ -87,4 +87,4 @@ def test_session_user_becomes_principal() -> None:
 
 def test_require_dependency_shape_is_http() -> None:
     # The dependency raises HTTPException, which the existing routes already catch.
-    assert HTTPException
+    assert HTTPException is not None

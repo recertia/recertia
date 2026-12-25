@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -12,6 +13,7 @@ from recertia.bootstrap import build_default_orchestrator
 from recertia.errors import ExecutionUnavailable, Forbidden, NotFound
 from recertia.ports.identity import Principal, TenantId
 from recertia.settings import Settings
+from recertia.solver.tools import ToolRuntime
 
 
 def _policy(**kwargs: object) -> Policy:
@@ -141,7 +143,7 @@ def test_bootstrap_wires_approval_flag_and_skips_local_blanket(tmp_path: Path) -
         approve_default_tools=False,
     )
     try:
-        gate = limited.orchestrator.tools.approval_gate
+        gate = cast(ToolRuntime, limited.orchestrator.tools).approval_gate
         assert gate is not None
         assert gate.is_approved("read_file", "step")
         assert not gate.is_approved("shell", "step")

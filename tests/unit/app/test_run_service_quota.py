@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import ast
 from pathlib import Path
+from typing import cast
 
-from recertia.app.runs import RunService
+from recertia.app.runs import RunQuota, RunService
 
 API = Path(__file__).resolve().parents[3] / "src" / "recertia" / "api"
 RUN_SERVICE = API.parent / "app" / "runs.py"
@@ -44,7 +45,7 @@ def test_service_admit_is_the_quota_call() -> None:
             seen.append(f"complete:{tenant_id}:{cost_usd}")
 
     runs: dict[tuple[str, str], object] = {}
-    service = RunService(_Quota(), runs, lambda tenant, run_id: None)
+    service = RunService(cast(RunQuota, _Quota()), runs, lambda tenant, run_id: None)
     service.admit("t1")
     service.complete("t1", cost_usd=1.5)
     service.release("t1")
