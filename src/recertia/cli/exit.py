@@ -32,14 +32,15 @@ _A2 = {
 }
 
 
-def principal_from_ctx(ctx: typer.Context | None = None) -> Principal:
+def principal_from_ctx(ctx: object | None = None) -> Principal:
     """Bound CLI principal, or ``Principal.local_operator()`` when none is on the context."""
 
     from recertia.ports.identity import Principal
 
-    if ctx is None or not isinstance(ctx.obj, dict) or ctx.obj.get("principal") is None:
+    obj = getattr(ctx, "obj", None)
+    if not isinstance(obj, dict) or obj.get("principal") is None:
         return Principal.local_operator()
-    return ctx.obj["principal"]
+    return obj["principal"]
 
 
 def exit_code_for(exc: BaseException) -> int:
