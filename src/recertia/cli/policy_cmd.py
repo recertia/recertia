@@ -8,6 +8,8 @@ from typing import Any
 
 import typer
 
+from recertia.cli.exit import principal_from_ctx
+
 policy_app = typer.Typer(
     help="Show loaded T2 policy or file a proposal (does not apply).",
     invoke_without_command=True,
@@ -16,14 +18,6 @@ policy_app = typer.Typer(
 
 def register_policy_commands(app: typer.Typer) -> None:
     app.add_typer(policy_app, name="policy")
-
-
-def _principal(ctx: typer.Context | None):
-    from recertia.ports.identity import Principal
-
-    if ctx is None or not isinstance(ctx.obj, dict) or ctx.obj.get("principal") is None:
-        return Principal.local_operator()
-    return ctx.obj["principal"]
 
 
 @policy_app.callback(invoke_without_command=True)
@@ -48,7 +42,7 @@ def policy_show(
 
     try:
         payload = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).get_policy(
-            _principal(ctx), path=path
+            principal_from_ctx(ctx), path=path
         )
     except RecertiaError as exc:
         from recertia.cli.exit import raise_exit
@@ -116,7 +110,7 @@ def policy_propose(
     ledger = HashChainLedger(runs_root / "runs" / tenant / "ledger.jsonl")
     try:
         rec = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).propose_policy(
-            _principal(ctx),
+            principal_from_ctx(ctx),
             store=store,
             tenant_id=tenant,
             policy_diff=policy_diff,

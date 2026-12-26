@@ -27,15 +27,11 @@ def proposals_queue(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
-    from recertia.ports.identity import Principal
     from recertia.proposals.store import ProposalStore
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     store = ProposalStore(runs_root / "proposals.sqlite")
     try:
         items = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).list_proposals(

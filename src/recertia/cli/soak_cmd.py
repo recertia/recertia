@@ -7,21 +7,13 @@ from pathlib import Path
 
 import typer
 
+from recertia.cli.exit import principal_from_ctx
+
 soak_app = typer.Typer(help="Record and inspect soak weeks (does not declare GA).")
 
 
 def register_soak_commands(app: typer.Typer) -> None:
     app.add_typer(soak_app, name="soak")
-
-
-def _principal(ctx: typer.Context):
-    from recertia.ports.identity import Principal
-
-    return (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
 
 
 @soak_app.command("record")
@@ -41,7 +33,7 @@ def soak_record(
 
     try:
         classified = OpsService(pdp=PolicyDecisionPoint.load(surface="cli")).soak_record(
-            _principal(ctx),
+            principal_from_ctx(ctx),
             metrics=metrics,
             log_path=log_path,
             week=week,
@@ -71,7 +63,7 @@ def soak_status(
 
     try:
         payload = OpsService(pdp=PolicyDecisionPoint.load(surface="cli")).soak_status(
-            _principal(ctx), log_path=log_path, tabletop=tabletop
+            principal_from_ctx(ctx), log_path=log_path, tabletop=tabletop
         )
     except RecertiaError as exc:
         from recertia.cli.exit import raise_exit

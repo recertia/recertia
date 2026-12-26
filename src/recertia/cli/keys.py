@@ -7,21 +7,13 @@ from pathlib import Path
 
 import typer
 
+from recertia.cli.exit import principal_from_ctx
+
 keys_app = typer.Typer(help="Issue, inspect, and revoke durable API keys.")
 
 
 def register_keys_commands(app: typer.Typer) -> None:
     app.add_typer(keys_app, name="keys")
-
-
-def _principal(ctx: typer.Context):
-    from recertia.ports.identity import Principal
-
-    return (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
 
 
 @keys_app.command("issue")
@@ -41,7 +33,7 @@ def keys_issue(
 
     try:
         issued = KeyService(pdp=PolicyDecisionPoint.load(surface="cli")).issue(
-            _principal(ctx),
+            principal_from_ctx(ctx),
             store=ApiKeyStore(db),
             tenant_id=tenant_id,
             scopes={scope.strip() for scope in scopes.split(",") if scope.strip()},
@@ -74,7 +66,7 @@ def keys_revoke(
 
     try:
         KeyService(pdp=PolicyDecisionPoint.load(surface="cli")).revoke(
-            _principal(ctx), store=ApiKeyStore(db), key_id=key_id, actor=actor
+            principal_from_ctx(ctx), store=ApiKeyStore(db), key_id=key_id, actor=actor
         )
     except RecertiaError as exc:
         from recertia.cli.exit import raise_exit
@@ -97,7 +89,7 @@ def keys_list(
 
     try:
         records = KeyService(pdp=PolicyDecisionPoint.load(surface="cli")).list(
-            _principal(ctx), store=ApiKeyStore(db)
+            principal_from_ctx(ctx), store=ApiKeyStore(db)
         )
     except RecertiaError as exc:
         from recertia.cli.exit import raise_exit

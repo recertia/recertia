@@ -28,16 +28,12 @@ def canary_cmd(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.evals import EvalService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.config import load_model_config
     from recertia.errors import RecertiaError
     from recertia.evals.canary import LiveCanaryError
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     cfg = load_model_config()
     if cfg.verifier_model_id and cfg.model_id and cfg.verifier_model_id == cfg.model_id:
         typer.echo(

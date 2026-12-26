@@ -28,14 +28,10 @@ def trajectory_import_cmd(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         result = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).import_trajectory(
@@ -70,15 +66,11 @@ def trajectory_distill_cmd(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.memory.procedural.store import SkillStore
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     store = SkillStore(skills_root)
     try:
         payload = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).distill_trajectory(

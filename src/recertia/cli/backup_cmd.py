@@ -50,15 +50,11 @@ def backup_verify(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.ops_service import OpsService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.ops.backup import BackupError
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     try:
         manifest = OpsService(pdp=PolicyDecisionPoint.load(surface="cli")).verify_backup(
             principal, archive=archive
@@ -77,13 +73,11 @@ def backup_verify(
 def _backup(root: Path, output: Path | None, *, ctx: typer.Context | None = None) -> None:
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.ops_service import OpsService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.ops.backup import BackupError
-    from recertia.ports.identity import Principal
 
-    principal = Principal.local_operator()
-    if ctx is not None and isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None:
-        principal = ctx.obj["principal"]
+    principal = principal_from_ctx(ctx)
     try:
         dest = OpsService(pdp=PolicyDecisionPoint.load(surface="cli")).backup(
             principal, root=root, output=output
@@ -108,15 +102,11 @@ def restore_cmd(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.ops_service import OpsService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.ops.backup import BackupError
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     try:
         path = OpsService(pdp=PolicyDecisionPoint.load(surface="cli")).restore(
             principal, archive=archive, dest=dest, overwrite=overwrite

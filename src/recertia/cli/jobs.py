@@ -109,19 +109,15 @@ def jobs_run(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.jobs import JobDispatch, JobService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.jobs import JobBudget, build_job_runner
     from recertia.jobs.enablement import attach_enablement
     from recertia.memory.procedural.lineage import LineageServices
     from recertia.memory.procedural.store import SkillStore
     from recertia.policy_load import load_policy
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     policy = load_policy()
     lineage = LineageServices.open(runs_root / "lineage")
     store = SkillStore(
