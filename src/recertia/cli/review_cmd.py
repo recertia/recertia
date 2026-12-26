@@ -7,21 +7,13 @@ from pathlib import Path
 
 import typer
 
+from recertia.cli.exit import principal_from_ctx
+
 review_app = typer.Typer(help="Distill-review queue (alias of proposals until volume splits).")
 
 
 def register_review_commands(app: typer.Typer) -> None:
     app.add_typer(review_app, name="review")
-
-
-def _principal(ctx: typer.Context):
-    from recertia.ports.identity import Principal
-
-    return (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
 
 
 @review_app.command("queue")
@@ -42,7 +34,7 @@ def review_queue(
     store = ProposalStore(runs_root / "proposals.sqlite")
     try:
         payload = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).list_reviews(
-            _principal(ctx), store=store, tenant_id=tenant, status=status, limit=limit
+            principal_from_ctx(ctx), store=store, tenant_id=tenant, status=status, limit=limit
         )
     except RecertiaError as exc:
         from recertia.cli.exit import raise_exit
@@ -74,7 +66,7 @@ def review_approve(
     ledger = HashChainLedger(runs_root / "runs" / tenant / "ledger.jsonl")
     try:
         updated = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).decide_review(
-            _principal(ctx),
+            principal_from_ctx(ctx),
             store=store,
             decision_id=decision_id,
             tenant_id=tenant,

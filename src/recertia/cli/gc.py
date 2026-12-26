@@ -23,14 +23,10 @@ def gc_cmd(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.ops_service import OpsService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     try:
         report = OpsService(pdp=PolicyDecisionPoint.load(surface="cli")).gc(
             principal, root=runs_root, older_than_days=older_than_days, dry_run=dry_run

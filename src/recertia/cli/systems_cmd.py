@@ -22,14 +22,10 @@ def systems_cmd(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.ops_service import OpsService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     try:
         payload = OpsService(pdp=PolicyDecisionPoint.load(surface="cli")).systems(
             principal, spans=spans, brief=brief

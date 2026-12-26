@@ -6,6 +6,7 @@ from pathlib import Path
 
 import typer
 
+from recertia.cli.exit import principal_from_ctx
 from recertia.workspaces.registry import WorkspaceRegistry
 
 workspaces_app = typer.Typer(help="Registered host workspaces (Pilot / API bind allowlist).")
@@ -13,16 +14,6 @@ workspaces_app = typer.Typer(help="Registered host workspaces (Pilot / API bind 
 
 def register_workspaces_commands(app: typer.Typer) -> None:
     app.add_typer(workspaces_app, name="workspaces")
-
-
-def _principal(ctx: typer.Context):
-    from recertia.ports.identity import Principal
-
-    return (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
 
 
 @workspaces_app.command("register")
@@ -45,7 +36,7 @@ def workspaces_register(
     registry = WorkspaceRegistry(runs_root / "workspaces_registry.sqlite")
     try:
         ws = WorkspaceService(pdp=PolicyDecisionPoint.load(surface="cli")).register(
-            _principal(ctx),
+            principal_from_ctx(ctx),
             registry=registry,
             tenant_id=tenant,
             workspace_id=workspace_id,
@@ -83,7 +74,7 @@ def workspaces_list(
     registry = WorkspaceRegistry(runs_root / "workspaces_registry.sqlite")
     try:
         items = WorkspaceService(pdp=PolicyDecisionPoint.load(surface="cli")).list(
-            _principal(ctx), registry=registry, tenant_id=tenant
+            principal_from_ctx(ctx), registry=registry, tenant_id=tenant
         )
     except RecertiaError as exc:
         from recertia.cli.exit import raise_exit
@@ -113,7 +104,7 @@ def workspaces_disable(
     registry = WorkspaceRegistry(runs_root / "workspaces_registry.sqlite")
     try:
         ws = WorkspaceService(pdp=PolicyDecisionPoint.load(surface="cli")).disable(
-            _principal(ctx),
+            principal_from_ctx(ctx),
             registry=registry,
             tenant_id=tenant,
             workspace_id=workspace_id,

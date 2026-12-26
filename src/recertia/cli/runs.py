@@ -16,7 +16,7 @@ from contracts.criteria import TaskCriterion
 from contracts.goal import Goal, compile_goal
 from contracts.run import Task
 from recertia.bootstrap import build_default_orchestrator, resolve_task_class
-from recertia.cli.exit import raise_exit
+from recertia.cli.exit import principal_from_ctx, raise_exit
 from recertia.config import load_model_config
 from recertia.errors import ConfigError, RecertiaError
 from recertia.ids import InvalidIdError, validate_run_id
@@ -428,13 +428,8 @@ def ledger_verify(
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
     from recertia.errors import RecertiaError
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     ledger = HashChainLedger(_ledger_path(runs_root, tenant))
     try:
         report = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).verify_ledger(
@@ -495,11 +490,7 @@ def ledger_repair(
 ) -> None:
     """Truncate a partial EOF and record ``ledger_repaired``. Mid-chain damage is refused."""
 
-    principal = (ctx.obj or {}).get("principal") if isinstance(ctx.obj, dict) else None
-    if principal is None:
-        from recertia.ports.identity import Principal
-
-        principal = Principal.local_operator()
+    principal = principal_from_ctx(ctx)
     if not principal.has_role("platform_admin"):
         typer.echo("forbidden: ledger repair requires platform_admin", err=True)
         raise typer.Exit(code=3)

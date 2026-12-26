@@ -25,15 +25,11 @@ def cases_show(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.memory.episodic import EpisodicStore
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     store = EpisodicStore(runs_root / "runs" / tenant / "episodic")
     try:
         rec = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).get_case(

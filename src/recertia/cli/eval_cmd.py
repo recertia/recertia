@@ -34,10 +34,10 @@ def eval_run(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.evals import EvalService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.evals.golden import PublicGoldenPathError, require_public_golden_path
     from recertia.evals.store import EvalStore
-    from recertia.ports.identity import Principal
 
     try:
         require_public_golden_path(golden_root)
@@ -47,11 +47,7 @@ def eval_run(
         typer.echo(f"EVAL REFUSED: {exc}", err=True)
         raise typer.Exit(code=2) from None
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     service = EvalService(pdp=PolicyDecisionPoint.load(surface="cli"))
     store = EvalStore(eval_db)
     try:

@@ -23,15 +23,11 @@ def skills_lint(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.memory.procedural.store import SkillStore
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     store = SkillStore(skills_root)
     try:
         report = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).lint_skills(
@@ -69,16 +65,12 @@ def skills_search(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.memory.procedural.store import SkillStore
-    from recertia.ports.identity import Principal
     from recertia.retrieval.index import SkillIndex
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     store = SkillStore(skills_root)
     index = SkillIndex(index_path)
     env_fp = json.loads(env) if env else {}
@@ -153,21 +145,17 @@ def skills_promote(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.promotion import PromotionService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.memory.procedural.promote import PromotionError
     from recertia.memory.procedural.store import SkillStore
-    from recertia.ports.identity import Principal
     from recertia.review.promotion_audit import AuditSinkUnavailable, open_operator_audit
 
     if golden_dir is None and golden_root is None:
         typer.echo("provide --golden-dir and/or --golden-root", err=True)
         raise typer.Exit(code=2)
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     store = SkillStore(skills_root)
     repo_root = Path.cwd()
     if audit_root is None:
@@ -245,15 +233,11 @@ def skills_list(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.memory.procedural.store import SkillStore
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     store = SkillStore(skills_root)
     try:
         items = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).list_skills(
@@ -294,17 +278,13 @@ def skills_show(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.library import LibraryService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
     from recertia.memory.procedural.store import SkillStore
-    from recertia.ports.identity import Principal
 
     skill_id, version = _parse_skill_ref(ref)
     store = SkillStore(skills_root)
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     try:
         payload = LibraryService(pdp=PolicyDecisionPoint.load(surface="cli")).get_skill(
             principal, store=store, skill_id=skill_id, version=version

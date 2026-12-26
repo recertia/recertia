@@ -150,14 +150,10 @@ def faithfulness_run(
 
     from recertia.app.authz import PolicyDecisionPoint
     from recertia.app.evals import EvalService
+    from recertia.cli.exit import principal_from_ctx
     from recertia.errors import RecertiaError
-    from recertia.ports.identity import Principal
 
-    principal = (
-        ctx.obj["principal"]
-        if isinstance(ctx.obj, dict) and ctx.obj.get("principal") is not None
-        else Principal.local_operator()
-    )
+    principal = principal_from_ctx(ctx)
     try:
         report = EvalService(pdp=PolicyDecisionPoint.load(surface="cli")).faithfulness(
             principal,

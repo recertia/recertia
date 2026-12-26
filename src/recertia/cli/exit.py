@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from typing import NoReturn
+from typing import TYPE_CHECKING, NoReturn
 
 import typer
 
 from recertia.errors import RecertiaError
+
+if TYPE_CHECKING:
+    from recertia.ports.identity import Principal
 
 _A2 = {
     "not_found": 1,
@@ -27,6 +30,16 @@ _A2 = {
     "state_corrupt": 7,
     "unavailable": 7,
 }
+
+
+def principal_from_ctx(ctx: typer.Context | None = None) -> Principal:
+    """Bound CLI principal, or ``Principal.local_operator()`` when none is on the context."""
+
+    from recertia.ports.identity import Principal
+
+    if ctx is None or not isinstance(ctx.obj, dict) or ctx.obj.get("principal") is None:
+        return Principal.local_operator()
+    return ctx.obj["principal"]
 
 
 def exit_code_for(exc: BaseException) -> int:
